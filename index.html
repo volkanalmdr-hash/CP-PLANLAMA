@@ -1337,3 +1337,23 @@
       content.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
       content.addEventListener("touchend", onEnd);
     })();
+
+    /* BOTTOM TAB NAVIGATION */
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function renderAll() {
+      renderRapor();
+      renderHatChips();
+      renderSaha();
+      renderGecmis();
+      renderKatalogDatalist();
+    }
+
+    // Uygulamayı başlat
+    renderAll();
+    fetchData();
+  </script>
+</body>
+</html>
