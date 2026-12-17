@@ -1217,6 +1217,16 @@
     });
 
     /* DETAIL VIEWS */
+    function formatDuration(minutes) {
+      if (minutes === null || isNaN(minutes) || minutes < 0) return "-";
+      const rounded = Math.round(minutes);
+      const hrs = Math.floor(rounded / 60);
+      const mins = rounded % 60;
+      if (hrs > 0 && mins > 0) return `${hrs} sa ${mins} dk`;
+      if (hrs > 0) return `${hrs} sa`;
+      return `${mins} dk`;
+    }
+
     function openEmirDetail(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
       if (!e) return;
@@ -1269,32 +1279,147 @@
 
     function openRaporDetail() {
       const done = getDoneInPeriod(state.period);
-      const total = done.reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
-      const byHat = {};
-      done.forEach((e) => {
-        const h = e.Hat || "Diğer";
-        byHat[h] = (byHat[h] || 0) + Number(e.Uretilen_Miktar || 0);
+      const totalPlan = done.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
+      const totalUretilen = done.reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
+      const genelVerim = totalPlan > 0 ? Math.round((totalUretilen / totalPlan) * 100) : 0;
+
+      // Genel ortalama tamamlanma süresi
+      const genelSureler = done
+        .map((e) => {
+          if (!e.Baslama_Tarihi || !e.Bitis_Tarihi) return null;
+          const dStart = parseDateValue(e.Baslama_Tarihi);
+          const dEnd = parseDateValue(e.Bitis_Tarihi);
+          if (!dStart || !dEnd || dEnd < dStart) return null;
+          return (dEnd - dStart) / (1000 * 60);
+        })
+        .filter((v) => v !== null);
+      const genelOrtSure = genelSureler.length
+        ? genelSureler.reduce((a, b) => a + b, 0) / genelSureler.length
+        : null;
+
+      const hatList = HATLAR.filter((h) => h !== "Tümü");
+      const hatStats = hatList.map((hat) => {
+        const items = done.filter((e) => (e.Hat || "") === hat);
+        const plan = items.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
+        const gercek = items.reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
+        const yuzde = plan > 0 ? Math.round((gercek / plan) * 100) : (gercek > 0 ? 100 : 0);
+        const sureler = items
+          .map((e) => {
+            if (!e.Baslama_Tarihi || !e.Bitis_Tarihi) return null;
+            const dStart = parseDateValue(e.Baslama_Tarihi);
+            const dEnd = parseDateValue(e.Bitis_Tarihi);
+            if (!dStart || !dEnd || dEnd < dStart) return null;
+            return (dEnd - dStart) / (1000 * 60);
+          })
+          .filter((v) => v !== null);
+        const ortSure = sureler.length
+          ? sureler.reduce((a, b) => a + b, 0) / sureler.length
+          : null;
+        return { hat, count: items.length, plan, gercek, yuzde, ortSure };
       });
-      const entries = Object.entries(byHat).sort((a, b) => b[1] - a[1]);
-      const maxVal = entries.length ? entries[0][1] : 1;
+
+      const periodLabels = { gun: "Bugün", hafta: "Bu Hafta", ay: "Bu Ay", yil: "Bu Yıl" };
+      const periodLabel = periodLabels[state.period] || state.period.toUpperCase();
 
       const html = `
-        <div class="info-card">
-          <div class="info-row"><span>Dönem</span><span>${state.period.toUpperCase()}</span></div>
-          <div class="info-row"><span>Biten İş Emri</span><span>${done.length}</span></div>
-          <div class="info-row"><span>Toplam Üretilen</span><span>${total.toLocaleString("tr-TR")} ad</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-primary" id="btnExportCsv">📥 Excel / CSV İndir</button>
+          <button class="btn btn-outline" id="btnCopySummary">📋 Özeti Kopyala</button>
         </div>
+
         <div class="info-card">
-          <div class="section-title" style="margin-bottom:10px;">Hat Bazında Üretim</div>
-          ${entries.length ? entries.map(([hat, qty]) => `
-            <div class="bar-row">
-              <div class="bar-head"><span>${escapeHtml(hat)}</span><span>${qty.toLocaleString("tr-TR")} ad</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, (qty / maxVal) * 100)}%"></div></div>
+          <div class="info-row"><span>Dönem</span><span>${escapeHtml(periodLabel)}</span></div>
+          <div class="info-row"><span>Biten İş Emri</span><span>${done.length} ad</span></div>
+          <div class="info-row"><span>Planlanan / Gerçekleşen</span><span>${totalPlan.toLocaleString("tr-TR")} / ${totalUretilen.toLocaleString("tr-TR")} ad</span></div>
+          <div class="info-row"><span>Genel Verimlilik</span><span>%${genelVerim}</span></div>
+          <div class="info-row"><span>Ort. Tamamlanma Süresi</span><span>${formatDuration(genelOrtSure)}</span></div>
+        </div>
+
+        <div class="section-title" style="margin: 12px 2px 8px;">Hat Bazında Performans</div>
+        ${hatStats.map((st) => `
+          <div class="info-card" style="margin-bottom:10px; padding:12px;">
+            <div class="card-top" style="margin-bottom:6px;">
+              <div style="font-size:14px; font-weight:800; color:var(--primary);">${escapeHtml(st.hat)}</div>
+              <span class="badge ${st.yuzde >= 100 ? "badge-bitti" : (st.gercek > 0 ? "badge-basladi" : "badge-bekliyor")}">%${st.yuzde}</span>
             </div>
-          `).join("") : `<div class="empty-state">Bu dönemde tamamlanan üretim yok.</div>`}
-        </div>
+            <div class="bar-track" style="margin-bottom:8px;">
+              <div class="bar-fill" style="width:${Math.min(100, Math.max(0, st.yuzde))}%"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569; margin-bottom:4px;">
+              <span>Planlanan: <b style="color:var(--text);">${st.plan.toLocaleString("tr-TR")} ad</b></span>
+              <span>Gerçekleşen: <b style="color:var(--success);">${st.gercek.toLocaleString("tr-TR")} ad</b></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+              <span>Tamamlanan: <b style="color:#334155;">${st.count} iş emri</b></span>
+              <span>Ort. Süre: <b style="color:#334155;">${formatDuration(st.ortSure)}</b></span>
+            </div>
+          </div>
+        `).join("")}
       `;
       openDetail("Rapor Detayı", html);
+
+      // Excel / CSV İndir
+      $("btnExportCsv").onclick = () => {
+        if (!done.length) {
+          showToast("İndirilecek tamamlanmış iş emri yok");
+          return;
+        }
+        const headers = [
+          "ID", "İş Emri No", "Hat", "Ürün Kodu", "Ürün Adı",
+          "Planlanan Miktar", "Üretilen Miktar", "Durum",
+          "Açılış Tarihi", "Başlama Tarihi", "Bitiş Tarihi", "Notlar"
+        ];
+        const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = done.map((e) => [
+          e.ID, e.Is_Emri_No, e.Hat, e.Urun_Kodu, e.Urun_Adi,
+          Number(e.Uretilecek_Miktar || 0), Number(e.Uretilen_Miktar || 0), e.Durum,
+          e.Acilis_Tarihi, e.Baslama_Tarihi, e.Bitis_Tarihi, e.Notlar
+        ].map(escapeCsv).join(";"));
+
+        const csvContent = "\uFEFF" + headers.map(escapeCsv).join(";") + "\r\n" + rows.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const fileName = `CP_Uretim_Raporu_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`;
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        showToast("CSV raporu indirildi");
+      };
+
+      // WhatsApp / Vardiya Özeti Kopyala
+      $("btnCopySummary").onclick = async () => {
+        const lines = [
+          `📊 Çetinkaya Pano Üretim Özeti (${periodLabel})`,
+          `• Tamamlanan İş Emri: ${done.length} ad`,
+          `• Planlanan / Üretilen: ${totalPlan.toLocaleString("tr-TR")} / ${totalUretilen.toLocaleString("tr-TR")} ad (%${genelVerim})`,
+          `• Ort. Tamamlanma Süresi: ${formatDuration(genelOrtSure)}`,
+          ``,
+          `🏭 Hat Bazında Dağılım:`
+        ];
+        hatStats.forEach((st) => {
+          lines.push(`- ${st.hat}: ${st.gercek.toLocaleString("tr-TR")} / ${st.plan.toLocaleString("tr-TR")} ad (%${st.yuzde}) | Ort: ${formatDuration(st.ortSure)}`);
+        });
+        const text = lines.join("\n");
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Rapor özeti panoya kopyalandı");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Rapor özeti panoya kopyalandı");
+        }
+      };
     }
 
     function openGecmisDetail() {
@@ -1614,6 +1739,12 @@
     });
 
     /* INIT */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     const hasCache = loadFromCache();
     renderAll();
     if ((!hasCache || !sessionStorage.getItem(STORAGE_KEYS.FETCHED_ONCE)) && getApiUrl()) {
