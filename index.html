@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#102a43" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ÇP Saha" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Çetinkaya Pano Saha Takip</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -391,6 +398,11 @@
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
     .btn-start { background: #dbeafe; color: #1d4ed8; }
     .btn-done { background: var(--success); color: #fff; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -896,12 +908,12 @@
     }
 
     function badgeClass(durum) {
-      if (durum === "Bitti") return "badge badge-bitti";
-      if (durum === "Başladı") return "badge badge-basladi";
+      const d = String(durum || "").trim();
+      if (d === "Bitti") return "badge badge-bitti";
+      if (d === "Başladı") return "badge badge-basladi";
       return "badge badge-bekliyor";
     }
 
-    /* CACHE & API */
     function loadFromCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CACHE);
@@ -916,20 +928,11 @@
       return false;
     }
 
-    function saveToCache() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEYS.CACHE,
-          JSON.stringify({ emirler: state.emirler, katalog: state.katalog })
-        );
-        sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
-      } catch (_) {}
-    }
-
     async function fetchData() {
       const baseUrl = getApiUrl();
-      if (!baseUrl) {
-        showToast("Sağ üst ⋮ Ayarlar'dan Webhook URL girin");
+      if (!baseUrl) return;
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        showToast("Bağlantı hatası, lütfen tekrar deneyin");
         return;
       }
       setLoading(true);
@@ -937,31 +940,54 @@
         const pass = getApiPass();
         const sep = baseUrl.includes("?") ? "&" : "?";
         const url = pass ? `${baseUrl}${sep}sifre=${encodeURIComponent(pass)}` : baseUrl;
-
         const res = await fetch(url, { method: "GET", redirect: "follow" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         if (json && json.ok !== false) {
           state.emirler = json.Uretim_Is_Emirleri || [];
           state.katalog = json.Urun_Katalogu || [];
-          saveToCache();
+          try {
+            localStorage.setItem(
+              STORAGE_KEYS.CACHE,
+              JSON.stringify({ emirler: state.emirler, katalog: state.katalog })
+            );
+            sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
+          } catch (_) {}
           renderAll();
         } else {
-          showToast(json.error || "API yanıt hatası");
+          showToast((json && json.error) || "API yanıt hatası");
         }
       } catch (e) {
-        showToast("API bağlantısı kurulamadı");
+        showToast("API bağlantısı bekleniyor (Sağ üst : Ayarlar'dan kontrol edin)");
       } finally {
         setLoading(false);
       }
     }
 
-    async function postAction(payload) {
+    async function postAction(payload, triggerBtn = null) {
       const baseUrl = getApiUrl();
       if (!baseUrl) {
         showToast("Önce ⋮ Ayarlar'dan Webhook URL kaydedin");
         return null;
       }
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        showToast("Bağlantı hatası, lütfen tekrar deneyin");
+        return null;
+      }
+
+      let originalText = "";
+      let originalDisabled = false;
+      if (triggerBtn) {
+        if (triggerBtn.disabled) return null;
+        originalText = triggerBtn.innerHTML;
+        originalDisabled = triggerBtn.disabled;
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "İşleniyor...";
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
       setLoading(true);
       try {
         const pass = getApiPass();
@@ -969,21 +995,33 @@
         const res = await fetch(baseUrl, {
           method: "POST",
           redirect: "follow",
-          body: JSON.stringify(body)
+          body: JSON.stringify(body),
+          signal: controller.signal
         });
+
+        if (!res.ok) {
+          showToast("Sunucu hatası (HTTP " + res.status + "), lütfen tekrar deneyin");
+          return null;
+        }
+
         const json = await res.json();
-        if (json && json.ok !== false) {
+        if (json && json.ok === true) {
           showToast(json.message || "İşlem tamamlandı");
           await fetchData();
           return json;
         } else {
-          showToast(json.error || "İşlem başarısız");
+          showToast((json && json.error) || "İşlem sunucu tarafından reddedildi");
           return null;
         }
       } catch (e) {
-        showToast("Sunucuya ulaşılamadı");
+        showToast("Bağlantı hatası, lütfen tekrar deneyin");
         return null;
       } finally {
+        clearTimeout(timeoutId);
+        if (triggerBtn) {
+          triggerBtn.disabled = originalDisabled;
+          triggerBtn.innerHTML = originalText;
+        }
         setLoading(false);
       }
     }
@@ -1080,7 +1118,7 @@
             ev.stopPropagation();
             const id = btn.dataset.id;
             if (btn.dataset.action === "baslat") {
-              postAction({ action: "baslat", ID: id });
+              postAction({ action: "baslat", ID: id }, btn);
             } else if (btn.dataset.action === "bitir") {
               openBitirSheet(id);
             }
@@ -1212,8 +1250,8 @@
       openDetail("İş Emri Detayı", html);
 
       $("detBtnStart").onclick = async () => {
-        const res = await postAction({ action: "baslat", ID: e.ID });
-        if (res) closeDetail();
+        const res = await postAction({ action: "baslat", ID: e.ID }, $("detBtnStart"));
+        if (res && res.ok === true) closeDetail();
       };
       $("detBtnDone").onclick = () => {
         closeDetail(true);
@@ -1348,6 +1386,7 @@
 
       $("newEmirForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
         const res = await postAction({
           action: "addEmir",
           Hat: $("newHat").value,
@@ -1355,8 +1394,8 @@
           Urun_Adi: $("newAd").value.trim(),
           Uretilecek_Miktar: Number($("newMiktar").value || 0),
           Notlar: $("newNot").value.trim()
-        });
-        if (res) closeDetail();
+        }, submitBtn);
+        if (res && res.ok === true) closeDetail();
       });
     }
 
@@ -1404,13 +1443,14 @@
       openSheet("İş Emrini Bitir", html);
       $("bitirForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
         const res = await postAction({
           action: "bitir",
           ID: e.ID,
           Uretilen_Miktar: Number($("bitirMiktar").value || 0),
           Notlar: $("bitirNot").value.trim()
-        });
-        if (res) closeSheet();
+        }, submitBtn);
+        if (res && res.ok === true) closeSheet();
       });
     }
 
@@ -1455,6 +1495,7 @@
       openSheet("İş Emrini Düzenle", html);
       $("editEmirForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
         const res = await postAction({
           action: "editEmir",
           ID: e.ID,
@@ -1464,8 +1505,8 @@
           Uretilecek_Miktar: Number($("edMiktar").value || 0),
           Durum: $("edDurum").value,
           Notlar: $("edNot").value.trim()
-        });
-        if (res) closeSheet();
+        }, submitBtn);
+        if (res && res.ok === true) closeSheet();
       });
     }
 
@@ -1484,8 +1525,8 @@
       openSheet("Silme Onayı", html);
       $("delCancel").onclick = () => closeSheet();
       $("delConfirm").onclick = async () => {
-        const res = await postAction({ action: "sil", ID: e.ID });
-        if (res) closeSheet();
+        const res = await postAction({ action: "sil", ID: e.ID }, $("delConfirm"));
+        if (res && res.ok === true) closeSheet();
       };
     }
 
