@@ -141,6 +141,28 @@
     .operator-chip:active {
       background: rgba(255, 255, 255, 0.26);
     }
+    .admin-chip {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .admin-chip.active {
+      background: #0d9488;
+      border-color: #5eead4;
+      color: #fff;
+    }
+    .admin-chip:active {
+      opacity: 0.85;
+    }
     .icon-btn {
       width: 38px;
       height: 38px;
@@ -1067,6 +1089,7 @@
       </div>
       <div class="header-right">
         <button type="button" class="operator-chip" id="headerOperatorChip" title="Operatörü değiştirmek için dokunun"></button>
+        <button type="button" class="admin-chip" id="btnAdminToggle" title="Admin Girişi / Çıkışı">🔒 Operatör</button>
         <button class="icon-btn" id="btnSettings" aria-label="Ayarlar" title="Webhook Ayarları">⋮</button>
       </div>
     </header>
@@ -1169,41 +1192,27 @@
       CACHE: "cp_saha_data_cache",
       FETCHED_ONCE: "cp_saha_fetched_once",
       LAST_HAT: "cp_last_hat",
-      OPERATOR_NAME: "cp_operator_name"
+      OPERATOR_NAME: "cp_operator_name",
+      ADMIN_PIN: "cp_admin_pin"
     };
 
-    const ADIM_TANIMLARI = [
-      {
-        key: "pres",
-        title: "1. PRES HATTI",
-        desc: "Tüm parçaların basılması + kesilmesi, dosyaların referans alınması ve ölçüsel kontroller."
-      },
-      {
-        key: "hat",
-        title: "2. HAT BÜKÜM / KAYNAK / MONTAJ TESLİM",
-        desc: "Seçilen hatta göre parçaların bükülüp kaynak/montaja teslim edilmesi."
-      },
-      {
-        key: "boya",
-        title: "3. BOYA",
-        desc: "Tüm parçaların boyanması, uygun olmayanların ayrılması ve gözle kontrol."
-      }
-    ];
-
-    function getOperatorName() {
-      return (localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || "").trim();
+    function getAdminPin() {
+      return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
     }
 
-    function renderOperatorChip() {
-      const chip = $("headerOperatorChip");
-      if (!chip) return;
-      const op = getOperatorName();
-      if (op) {
-        chip.textContent = `👤 ${op}`;
-        chip.classList.add("visible");
+    function isAdmin() {
+      return Boolean(getAdminPin());
+    }
+
+    function renderAdminChip() {
+      const btn = $("btnAdminToggle");
+      if (!btn) return;
+      if (isAdmin()) {
+        btn.textContent = "🔓 Admin Aktif";
+        btn.classList.add("active");
       } else {
-        chip.textContent = "";
-        chip.classList.remove("visible");
+        btn.textContent = "🔒 Operatör";
+        btn.classList.remove("active");
       }
     }
 
@@ -1453,7 +1462,10 @@
       setLoading(true);
       try {
         const pass = getApiPass();
-        const body = pass ? { ...payload, sifre: pass } : payload;
+        const body = pass ? { ...payload, sifre: pass } : { ...payload };
+        if (body.action === "editEmir" || body.action === "sil") {
+          body.adminPin = getAdminPin();
+        }
         const res = await fetch(baseUrl, {
           method: "POST",
           redirect: "follow",
@@ -1469,10 +1481,22 @@
         const json = await res.json();
         if (json && json.ok === true) {
           showToast(json.message || "İşlem tamamlandı");
-          await fetchData();
+          if (body.action !== "adminLogin") {
+            await fetchData();
+          }
           return json;
         } else {
-          showToast((json && json.error) || "İşlem sunucu tarafından reddedildi");
+          const errMsg = (json && json.error) || "İşlem sunucu tarafından reddedildi";
+          if (
+            (body.action === "editEmir" || body.action === "sil") &&
+            String(errMsg).toLowerCase().includes("admin")
+          ) {
+            localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+            renderAdminChip();
+            showToast("Admin yetkisi geçersiz, oturum kapatıldı");
+          } else {
+            showToast(errMsg);
+          }
           return null;
         }
       } catch (e) {
@@ -1640,6 +1664,7 @@
 
     function renderAll() {
       renderOperatorChip();
+      renderAdminChip();
       renderRapor();
       renderHatChips();
       renderSaha();
@@ -1789,10 +1814,12 @@
             <button class="btn btn-done" id="detBtnDone">✓ Bitti</button>
           </div>
         `}
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="btn btn-outline" id="detBtnEdit">✎ Düzenle</button>
-          <button class="btn btn-danger" id="detBtnDelete">🗑 Sil</button>
-        </div>
+        ${isAdmin() ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn btn-outline" id="detBtnEdit">✎ Düzenle</button>
+            <button class="btn btn-danger" id="detBtnDelete">🗑 Sil</button>
+          </div>
+        ` : ""}
       `;
       openDetail("İş Emri Detayı", html);
 
@@ -1811,14 +1838,6 @@
           }, triggerBtn);
           if (res && res.ok === true) {
             e.Adimlar = jsonStr;
-            try {
-              localStorage.setItem(
-                STORAGE_KEYS.CACHE,
-                JSON.stringify({ emirler: state.emirler, katalog: state.katalog })
-              );
-              sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
-            } catch (_) {}
-            closeDetail(true);
             openEmirDetail(e.ID);
           }
         };
@@ -1897,14 +1916,18 @@
           openBitirSheet(e.ID);
         };
       }
-      $("detBtnEdit").onclick = () => {
-        closeDetail(true);
-        openEditEmirSheet(e.ID);
-      };
-      $("detBtnDelete").onclick = () => {
-        closeDetail(true);
-        openDeleteConfirmSheet(e.ID);
-      };
+      if (isAdmin() && $("detBtnEdit")) {
+        $("detBtnEdit").onclick = () => {
+          closeDetail(true);
+          openEditEmirSheet(e.ID);
+        };
+      }
+      if (isAdmin() && $("detBtnDelete")) {
+        $("detBtnDelete").onclick = () => {
+          closeDetail(true);
+          openDeleteConfirmSheet(e.ID);
+        };
+      }
     }
 
     function printEmirForm(e) {
@@ -2366,33 +2389,92 @@
     }
 
     /* BOTTOM SHEETS */
+    function openAdminLoginSheet() {
+      if (isAdmin()) {
+        const html = `
+          <p style="font-size:14px; color:#334155; margin:0 0 16px;">
+            Şu an <b>Admin Modu</b> aktif. Oturumu kapatıp <b>Operatör Modu</b>na dönmek istiyor musunuz?
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-outline" id="admLogoutCancel">Vazgeç</button>
+            <button type="button" class="btn btn-danger-solid" id="admLogoutConfirm">Çıkış Yap</button>
+          </div>
+        `;
+        openSheet("Admin Oturumu", html);
+        $("admLogoutCancel").onclick = () => closeSheet();
+        $("admLogoutConfirm").onclick = () => {
+          localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+          renderAdminChip();
+          closeSheet();
+          showToast("Admin oturumu kapatıldı");
+        };
+        return;
+      }
+
+      const html = `
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label class="form-label">Admin PIN Kodu</label>
+            <input type="password" id="admPinInput" class="form-control" inputmode="numeric" pattern="[0-9]*" placeholder="PIN kodunu girin" required autofocus />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">🔓 Giriş Yap</button>
+        </form>
+      `;
+      openSheet("Admin Girişi", html);
+      $("adminLoginForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const pin = $("admPinInput").value.trim();
+        if (!pin) return;
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
+        const res = await postAction({ action: "adminLogin", pin }, submitBtn);
+        if (res && res.ok === true) {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, pin);
+          renderAdminChip();
+          closeSheet();
+        }
+      });
+    }
+
     function openSettingsSheet() {
+      const adminActive = isAdmin();
       const html = `
         <form id="settingsForm">
           <div class="form-group">
             <label class="form-label">Varsayılan Operatör Adı / Sicil</label>
             <input type="text" id="cfgOperator" class="form-control" placeholder="Örn: Ahmet Yılmaz" value="${escapeHtml(getOperatorName())}" />
           </div>
-          <div class="form-group">
-            <label class="form-label">Webhook / Apps Script URL</label>
-            <input type="url" id="cfgUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(getApiUrl())}" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Bağlantı Şifresi / Token (Opsiyonel)</label>
-            <input type="password" id="cfgPass" class="form-control" placeholder="Boş bırakılabilir" value="${escapeHtml(getApiPass())}" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Kaydet ve Bağlan</button>
+          ${adminActive ? `
+            <div class="form-group">
+              <label class="form-label">Webhook / Apps Script URL</label>
+              <input type="url" id="cfgUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(getApiUrl())}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bağlantı Şifresi / Token (Opsiyonel)</label>
+              <input type="password" id="cfgPass" class="form-control" placeholder="Boş bırakılabilir" value="${escapeHtml(getApiPass())}" />
+            </div>
+          ` : `
+            <div class="empty-state" style="margin-bottom:12px; padding:12px; font-size:12px;">
+              🔒 Webhook URL ve bağlantı ayarları yalnızca <b>Admin Modu</b>nda düzenlenebilir.
+            </div>
+          `}
+          <button type="submit" class="btn btn-primary" style="width:100%;">${adminActive ? "Kaydet ve Bağlan" : "Operatör Adını Kaydet"}</button>
         </form>
       `;
-      openSheet("Webhook Ayarları", html);
+      openSheet(adminActive ? "Admin & Webhook Ayarları" : "Operatör Ayarları", html);
       $("settingsForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
         localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, $("cfgOperator").value.trim());
-        localStorage.setItem(STORAGE_KEYS.API_URL, $("cfgUrl").value.trim());
-        localStorage.setItem(STORAGE_KEYS.API_PASS, $("cfgPass").value.trim());
+        if (adminActive && $("cfgUrl")) {
+          localStorage.setItem(STORAGE_KEYS.API_URL, $("cfgUrl").value.trim());
+          localStorage.setItem(STORAGE_KEYS.API_PASS, $("cfgPass").value.trim());
+        }
         renderOperatorChip();
         closeSheet();
-        await fetchData();
+        if (adminActive) {
+          await fetchData();
+        } else {
+          showToast("Operatör adı kaydedildi");
+        }
       });
     }
 
@@ -2570,6 +2652,7 @@
 
     /* EVENT LISTENERS */
     $("btnSettings").addEventListener("click", openSettingsSheet);
+    $("btnAdminToggle").addEventListener("click", openAdminLoginSheet);
     $("headerOperatorChip").addEventListener("click", openSettingsSheet);
     $("btnDetailBack").addEventListener("click", () => closeDetail());
     $("detailBackdrop").addEventListener("click", () => closeDetail());
