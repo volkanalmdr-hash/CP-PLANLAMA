@@ -113,6 +113,34 @@
       color: rgba(255, 255, 255, 0.75);
       margin-top: 2px;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .operator-chip {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+    }
+    .operator-chip.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .operator-chip:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
     .icon-btn {
       width: 38px;
       height: 38px;
@@ -927,6 +955,106 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    /* A4 Yazdırma / PDF Formu */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#print-area) {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100%;
+        background: #ffffff;
+        color: #000000;
+        font-family: 'Inter', Arial, sans-serif;
+        font-size: 11.5pt;
+        line-height: 1.35;
+      }
+      .pf-header {
+        text-align: center;
+        border: 2px solid #000;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+      .pf-header h1 {
+        margin: 0;
+        font-size: 16pt;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+      .pf-header p {
+        margin: 4px 0 0;
+        font-size: 9.5pt;
+        color: #222;
+      }
+      .pf-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+      }
+      .pf-table th,
+      .pf-table td {
+        border: 1px solid #000;
+        padding: 8px 10px;
+        vertical-align: top;
+        text-align: left;
+      }
+      .pf-table th {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+        font-size: 10pt;
+      }
+      .pf-label {
+        width: 22%;
+        font-weight: 700;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 9.5pt;
+      }
+      .pf-val {
+        width: 28%;
+        font-size: 10.5pt;
+      }
+      .pf-section-title {
+        font-size: 11.5pt;
+        font-weight: 800;
+        margin: 14px 0 6px;
+        padding-bottom: 4px;
+        border-bottom: 1.5px solid #000;
+      }
+      .pf-sign-box {
+        height: 28px;
+        border: 1px dashed #666;
+        background: #fff;
+      }
+      .pf-footer {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9pt;
+        color: #333;
+      }
+    }
   </style>
 </head>
 <body>
@@ -937,7 +1065,10 @@
         <div class="header-title">Çetinkaya Pano</div>
         <div class="header-sub" id="headerSub">Saha Takip & Üretim Özeti</div>
       </div>
-      <button class="icon-btn" id="btnSettings" aria-label="Ayarlar" title="Webhook Ayarları">⋮</button>
+      <div class="header-right">
+        <button type="button" class="operator-chip" id="headerOperatorChip" title="Operatörü değiştirmek için dokunun"></button>
+        <button class="icon-btn" id="btnSettings" aria-label="Ayarlar" title="Webhook Ayarları">⋮</button>
+      </div>
     </header>
 
     <!-- Pull-to-refresh Indicator -->
@@ -1027,6 +1158,9 @@
     <div class="toast" id="toast"></div>
   </div>
 
+  <!-- Gizli A4 Yazdırma Şablonu -->
+  <div id="print-area"></div>
+
   <script>
     const DEFAULT_API_URL = "";
     const STORAGE_KEYS = {
@@ -1055,6 +1189,23 @@
         desc: "Tüm parçaların boyanması, uygun olmayanların ayrılması ve gözle kontrol."
       }
     ];
+
+    function getOperatorName() {
+      return (localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || "").trim();
+    }
+
+    function renderOperatorChip() {
+      const chip = $("headerOperatorChip");
+      if (!chip) return;
+      const op = getOperatorName();
+      if (op) {
+        chip.textContent = `👤 ${op}`;
+        chip.classList.add("visible");
+      } else {
+        chip.textContent = "";
+        chip.classList.remove("visible");
+      }
+    }
 
     function parseAdimlar(raw) {
       const def = {
@@ -1488,6 +1639,7 @@
     }
 
     function renderAll() {
+      renderOperatorChip();
       renderRapor();
       renderHatChips();
       renderSaha();
@@ -1564,7 +1716,7 @@
       if (!e) return;
       const isBitti = String(e.Durum || "").trim() === "Bitti";
       const adimlarObj = parseAdimlar(e.Adimlar);
-      const lastOp = (localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || "").trim();
+      const savedOp = getOperatorName();
 
       const adimlarHtml = ADIM_TANIMLARI.map((adim) => {
         const st = adimlarObj[adim.key] || { onay: false, isim: "", tarih: "" };
@@ -1587,10 +1739,10 @@
               ` : ""}
             ` : (!isBitti ? `
               <div class="adim-actions" data-adim-trigger-wrap="${adim.key}">
-                <button type="button" class="btn-adim-ok" data-adim-open="${adim.key}">✓ Onayla</button>
+                <button type="button" class="btn-adim-ok" data-adim-open="${adim.key}">✓ Onayla${savedOp ? ` (${escapeHtml(savedOp)})` : ""}</button>
               </div>
               <div class="adim-inline-form" data-adim-form="${adim.key}">
-                <input type="text" class="adim-inline-input" data-adim-input="${adim.key}" placeholder="Onaylayan İsim (Örn: Ahmet Y.)" value="${escapeHtml(lastOp)}" />
+                <input type="text" class="adim-inline-input" data-adim-input="${adim.key}" placeholder="Onaylayan İsim (Örn: Ahmet Y.)" value="${escapeHtml(savedOp)}" />
                 <button type="button" class="btn-adim-ok" data-adim-save="${adim.key}">Kaydet</button>
                 <button type="button" class="btn-adim-cancel" data-adim-close="${adim.key}">İptal</button>
               </div>
@@ -1623,6 +1775,10 @@
           ${adimlarHtml}
         </div>
 
+        <div style="margin-bottom:8px;">
+          <button type="button" class="btn btn-primary" id="detBtnPrint" style="width:100%;">🖨 Yazdır / PDF</button>
+        </div>
+
         ${isBitti ? `
           <div style="margin-bottom:8px; text-align:center;">
             <span class="badge badge-bitti" style="padding:10px 14px; font-size:13px; width:100%; justify-content:center;">✓ Tamamlandı (Kapalı)</span>
@@ -1640,34 +1796,11 @@
       `;
       openDetail("İş Emri Detayı", html);
 
+      $("detBtnPrint").onclick = () => printEmirForm(e);
+
       // 3 Aşamalı Onay Blokları etkileşimleri
       if (!isBitti) {
         const bodyEl = $("detailBody");
-
-        bodyEl.querySelectorAll("[data-adim-open]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const key = btn.dataset.adimOpen;
-            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
-            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
-            const input = bodyEl.querySelector(`[data-adim-input="${key}"]`);
-            if (wrap) wrap.style.display = "none";
-            if (form) form.classList.add("open");
-            if (input) {
-              input.focus();
-              input.select();
-            }
-          });
-        });
-
-        bodyEl.querySelectorAll("[data-adim-close]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const key = btn.dataset.adimClose;
-            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
-            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
-            if (form) form.classList.remove("open");
-            if (wrap) wrap.style.display = "flex";
-          });
-        });
 
         const submitAdimlar = async (nextObj, triggerBtn) => {
           const jsonStr = JSON.stringify(nextObj);
@@ -1690,6 +1823,40 @@
           }
         };
 
+        bodyEl.querySelectorAll("[data-adim-open]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const key = btn.dataset.adimOpen;
+            const currentOp = getOperatorName();
+            // Varsayılan operatör adı kayıtlıysa tek dokunuşla doğrudan onayla
+            if (currentOp) {
+              const nextObj = parseAdimlar(e.Adimlar);
+              nextObj[key] = { onay: true, isim: currentOp, tarih: formatNowTr() };
+              await submitAdimlar(nextObj, btn);
+              return;
+            }
+            // Kayıtlı operatör yoksa satır içi isim girişini aç
+            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
+            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
+            const input = bodyEl.querySelector(`[data-adim-input="${key}"]`);
+            if (wrap) wrap.style.display = "none";
+            if (form) form.classList.add("open");
+            if (input) {
+              input.focus();
+              input.select();
+            }
+          });
+        });
+
+        bodyEl.querySelectorAll("[data-adim-close]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.adimClose;
+            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
+            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
+            if (form) form.classList.remove("open");
+            if (wrap) wrap.style.display = "flex";
+          });
+        });
+
         bodyEl.querySelectorAll("[data-adim-save]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const key = btn.dataset.adimSave;
@@ -1703,6 +1870,7 @@
             try {
               localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, isim);
             } catch (_) {}
+            renderOperatorChip();
             const nextObj = parseAdimlar(e.Adimlar);
             nextObj[key] = { onay: true, isim, tarih: formatNowTr() };
             await submitAdimlar(nextObj, btn);
@@ -1737,6 +1905,101 @@
         closeDetail(true);
         openDeleteConfirmSheet(e.ID);
       };
+    }
+
+    function printEmirForm(e) {
+      const adimlarObj = parseAdimlar(e.Adimlar);
+      const printArea = $("print-area");
+      if (!printArea) return;
+
+      const onayRowsHtml = ADIM_TANIMLARI.map((adim) => {
+        const st = adimlarObj[adim.key] || { onay: false, isim: "", tarih: "" };
+        const approved = Boolean(st.onay);
+        return `
+          <tr>
+            <td style="font-weight:700; width:22%;">${escapeHtml(adim.title)}</td>
+            <td style="width:32%; font-size:9.5pt;">${escapeHtml(adim.desc)}</td>
+            <td style="width:15%; text-align:center; font-weight:700;">
+              ${approved ? "✅ Onaylandı" : '<div class="pf-sign-box"></div>'}
+            </td>
+            <td style="width:16%; text-align:center;">
+              ${approved ? escapeHtml(st.isim || "-") : '<div class="pf-sign-box"></div>'}
+            </td>
+            <td style="width:15%; text-align:center; font-size:9.5pt;">
+              ${approved ? escapeHtml(st.tarih || "-") : '<div class="pf-sign-box"></div>'}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      printArea.innerHTML = `
+        <div class="pf-header">
+          <h1>ÇETİNKAYA PANO - ÜRETİM İŞ EMRİ FORMU</h1>
+          <p>Üretim Saha Takip ve Kalite Onay Belgesi</p>
+        </div>
+
+        <table class="pf-table">
+          <tbody>
+            <tr>
+              <td class="pf-label">İş Emri No</td>
+              <td class="pf-val"><strong>${escapeHtml(e.Is_Emri_No || e.ID || "-")}</strong></td>
+              <td class="pf-label">Tarih</td>
+              <td class="pf-val">${formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No)}</td>
+            </tr>
+            <tr>
+              <td class="pf-label">Hedef Hat</td>
+              <td class="pf-val"><strong>${escapeHtml(e.Hat || "-")}</strong></td>
+              <td class="pf-label">Durum</td>
+              <td class="pf-val"><strong>${escapeHtml(e.Durum || "Bekliyor")}</strong></td>
+            </tr>
+            <tr>
+              <td class="pf-label">Ürün Kodu</td>
+              <td class="pf-val"><strong>${escapeHtml(e.Urun_Kodu || "-")}</strong></td>
+              <td class="pf-label">Ürün Adı</td>
+              <td class="pf-val">${escapeHtml(e.Urun_Adi || "-")}</td>
+            </tr>
+            <tr>
+              <td class="pf-label">Üretilecek Miktar</td>
+              <td class="pf-val"><strong>${Number(e.Uretilecek_Miktar || 0)} ad</strong></td>
+              <td class="pf-label">Üretilen Miktar</td>
+              <td class="pf-val"><strong>${Number(e.Uretilen_Miktar || 0)} ad</strong></td>
+            </tr>
+            <tr>
+              <td class="pf-label">Başlama Tarihi</td>
+              <td class="pf-val">${e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-"}</td>
+              <td class="pf-label">Bitiş Tarihi</td>
+              <td class="pf-val">${e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-"}</td>
+            </tr>
+            <tr>
+              <td class="pf-label">Notlar</td>
+              <td class="pf-val" colspan="3">${escapeHtml(e.Notlar || "-")}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pf-section-title">Üretim Süreç ve Kalite Onayları</div>
+        <table class="pf-table">
+          <thead>
+            <tr>
+              <th>Aşama Adı</th>
+              <th>Kontrol Maddeleri</th>
+              <th style="text-align:center;">Onay Durumu</th>
+              <th style="text-align:center;">Onaylayan Operatör</th>
+              <th style="text-align:center;">Tarih / Saat</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${onayRowsHtml}
+          </tbody>
+        </table>
+
+        <div class="pf-footer">
+          <span>Yazdırma Tarihi: ${formatNowTr()}</span>
+          <span>Form Kodu: CP-UIF-01</span>
+        </div>
+      `;
+
+      window.print();
     }
 
     function openRaporDetail() {
@@ -2107,6 +2370,10 @@
       const html = `
         <form id="settingsForm">
           <div class="form-group">
+            <label class="form-label">Varsayılan Operatör Adı / Sicil</label>
+            <input type="text" id="cfgOperator" class="form-control" placeholder="Örn: Ahmet Yılmaz" value="${escapeHtml(getOperatorName())}" />
+          </div>
+          <div class="form-group">
             <label class="form-label">Webhook / Apps Script URL</label>
             <input type="url" id="cfgUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHtml(getApiUrl())}" required />
           </div>
@@ -2120,8 +2387,10 @@
       openSheet("Webhook Ayarları", html);
       $("settingsForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
+        localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, $("cfgOperator").value.trim());
         localStorage.setItem(STORAGE_KEYS.API_URL, $("cfgUrl").value.trim());
         localStorage.setItem(STORAGE_KEYS.API_PASS, $("cfgPass").value.trim());
+        renderOperatorChip();
         closeSheet();
         await fetchData();
       });
@@ -2301,6 +2570,7 @@
 
     /* EVENT LISTENERS */
     $("btnSettings").addEventListener("click", openSettingsSheet);
+    $("headerOperatorChip").addEventListener("click", openSettingsSheet);
     $("btnDetailBack").addEventListener("click", () => closeDetail());
     $("detailBackdrop").addEventListener("click", () => closeDetail());
     $("btnSheetClose").addEventListener("click", () => closeSheet());
