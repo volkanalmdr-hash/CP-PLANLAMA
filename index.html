@@ -127,13 +127,13 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       padding: 12px 12px 92px;
-      scrollbar-width: none; /* Firefox */
-      -ms-overflow-style: none; /* IE/Edge */
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
     .app-content::-webkit-scrollbar,
     .detail-body::-webkit-scrollbar,
     .sheet-body::-webkit-scrollbar {
-      display: none; /* Chrome, Safari, Opera */
+      display: none;
       width: 0;
       height: 0;
     }
@@ -164,19 +164,9 @@
       opacity: 0;
       transition: transform 0.2s var(--ease), opacity 0.2s ease;
     }
-    .ptr-indicator.visible {
-      opacity: 1;
-    }
-    .ptr-indicator.refreshing svg {
-      animation: ptrSpin 0.8s linear infinite;
-    }
-    @keyframes ptrSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; animation: fadeIn 0.18s ease; }
-    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .ptr-indicator.visible { opacity: 1; }
+    .ptr-indicator.refreshing svg { animation: ptrSpin 0.8s linear infinite; }
+    @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     /* SEGMENT & CHIPS */
     .period-tabs {
@@ -288,30 +278,11 @@
       justify-content: space-between;
       align-items: center;
     }
-    .line-stat {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
+    .line-stat { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     .line-stat:last-child { margin-bottom: 0; }
-    .line-stat-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .bar-bg {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), #38bdf8);
-      border-radius: 999px;
-    }
+    .line-stat-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .bar-bg { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #38bdf8); border-radius: 999px; }
 
     /* SEARCH */
     .search-box { position: relative; margin-bottom: 10px; }
@@ -344,24 +315,11 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       cursor: pointer;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      min-width: 0;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-width: 0; }
     .card-top > div { flex: 1; min-width: 0; }
     .card-title { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
     .card-code { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-top: 9px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 9px; font-size: 12px; color: var(--muted); }
     .card-meta strong { color: var(--text); }
     .card-dates {
       display: flex;
@@ -375,12 +333,7 @@
     }
     .card-dates strong { color: var(--text); font-weight: 700; }
 
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .act-btn {
       height: 40px;
       border: none;
@@ -396,30 +349,13 @@
     .act-btn:active { transform: scale(0.97); }
     .act-start { background: var(--accent-soft); color: #1d4ed8; }
     .act-done { background: var(--success); color: #fff; }
-    .act-edit { background: #f1f5f9; color: var(--primary); border: 1px solid var(--border); }
-    .act-del { background: var(--danger-soft); color: var(--danger); }
     .act-full { grid-column: 1 / -1; }
-    .card-actions-sub {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .act-btn-sm {
-      height: 34px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
     .b-wait { background: var(--warning-soft); color: #b45309; }
     .b-start { background: var(--accent-soft); color: #1d4ed8; }
     .b-done { background: var(--success-soft); color: #047857; }
 
     /* FORM */
-    .hat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .hat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .hat-pick {
       height: 44px;
       border-radius: 12px;
@@ -430,20 +366,10 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .hat-pick.selected {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .hat-pick.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
 
     .form-group { margin-bottom: 12px; }
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .form-control {
       width: 100%;
       height: 44px;
@@ -458,39 +384,15 @@
     .form-control:focus { border-color: var(--accent); background: #fff; }
     textarea.form-control { height: 74px; padding: 10px 12px; resize: vertical; }
 
-    .btn-primary {
+    .btn-primary, .btn-success, .btn-danger {
       width: 100%;
-      height: 48px;
       border: none;
-      border-radius: 13px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-success {
-      width: 100%;
-      height: 48px;
-      border: none;
-      border-radius: 13px;
-      background: var(--success);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-danger {
-      width: 100%;
-      height: 44px;
-      border: none;
-      border-radius: 12px;
-      background: var(--danger-soft);
-      color: var(--danger);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-primary { height: 48px; border-radius: 13px; background: var(--primary); color: #fff; font-size: 15px; }
+    .btn-success { height: 48px; border-radius: 13px; background: var(--success); color: #fff; font-size: 15px; }
+    .btn-danger { height: 44px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
 
     .empty-state {
       text-align: center;
@@ -501,34 +403,6 @@
       border-radius: 16px;
       font-size: 13px;
     }
-
-    /* BOTTOM TAB BAR */
-    .bottom-tabbar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--tab-h);
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active { color: var(--accent); }
 
     /* SLIDE-OVER DETAIL PANEL */
     .backdrop {
@@ -561,13 +435,11 @@
     .detail-panel.open { transform: translateX(0); }
     .detail-panel.dragging { transition: none !important; }
     .app-header,
-    .app-content,
-    .bottom-tabbar {
+    .app-content {
       transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
     }
     .app-shell.detail-open .app-header,
-    .app-shell.detail-open .app-content,
-    .app-shell.detail-open .bottom-tabbar {
+    .app-shell.detail-open .app-content {
       transform: translateX(-28%);
       filter: brightness(0.92);
     }
@@ -625,25 +497,9 @@
       box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.25);
     }
     .bottom-sheet.open { transform: translateY(0); }
-    .sheet-handle {
-      width: 44px;
-      height: 5px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      margin: 10px auto 6px;
-    }
-    .sheet-header {
-      padding: 6px 16px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .sheet-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--primary);
-    }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #cbd5e1; margin: 10px auto 6px; }
+    .sheet-header { padding: 6px 16px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .sheet-title { font-size: 15px; font-weight: 800; color: var(--primary); }
     .sheet-close {
       width: 32px;
       height: 32px;
@@ -658,43 +514,13 @@
       justify-content: center;
       cursor: pointer;
     }
-    .sheet-body {
-      padding: 14px 16px 24px;
-      overflow-y: auto;
-    }
-    .badge {
-      flex-shrink: 0;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 12px 2px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .link-btn {
-      border: none;
-      background: transparent;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
+    .sheet-body { padding: 14px 16px 24px; overflow-y: auto; }
+    .badge { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 12px 2px 8px; font-size: 12px; font-weight: 800; color: var(--primary); }
+    .link-btn { border: none; background: transparent; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
 
     /* COMPACT HISTORY STRIP */
-    .mini-done-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .mini-done-list { display: flex; flex-direction: column; gap: 6px; }
     .mini-done-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -710,15 +536,7 @@
     .mini-done-left { min-width: 0; }
     .mini-done-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-done-sub { font-size: 11px; color: var(--muted); }
-    .mini-done-qty {
-      flex-shrink: 0;
-      background: var(--success-soft);
-      color: #047857;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
+    .mini-done-qty { flex-shrink: 0; background: var(--success-soft); color: #047857; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
 
     /* FAB (+ BUTTON) */
     .fab-btn {
@@ -740,11 +558,7 @@
       transition: transform 0.2s var(--ease), opacity 0.2s ease;
     }
     .fab-btn:active { transform: scale(0.92); }
-    .app-shell.detail-open .fab-btn {
-      transform: translateX(-28%) scale(0.85);
-      opacity: 0.4;
-      pointer-events: none;
-    }
+    .app-shell.detail-open .fab-btn { transform: translateX(-28%) scale(0.85); opacity: 0.4; pointer-events: none; }
 
     /* TOAST */
     .toast {
@@ -798,7 +612,6 @@
 
     <!-- SINGLE COMPACT DASHBOARD CONTENT -->
     <main class="app-content" id="appContent">
-      <!-- 1. Dönem Seçici -->
       <div class="period-tabs" id="periodTabs" style="margin-bottom:8px;">
         <button class="period-btn active" data-p="today" type="button">Bugün</button>
         <button class="period-btn" data-p="week" type="button">Hafta</button>
@@ -806,7 +619,6 @@
         <button class="period-btn" data-p="year" type="button">Yıl</button>
       </div>
 
-      <!-- 2. 4'lü Kompakt KPI Bar -->
       <div class="kpi-grid-4">
         <div class="kpi-mini" id="kpiUretilen" title="Rapor detayını aç">
           <div class="kpi-mini-val" id="repTotalQty" style="color:var(--success)">0</div>
@@ -826,32 +638,28 @@
         </div>
       </div>
 
-      <!-- 3. Hat Filtresi ve Arama -->
       <div class="chip-row" id="hatChips"></div>
       <div class="search-box">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="searchSaha" type="search" placeholder="Ürün kodu, ad veya iş emri ara..." />
       </div>
 
-      <!-- 4. Aktif İş Emirleri -->
       <div class="section-head">
         <span>Sahadaki İş Emirleri</span>
         <button type="button" class="link-btn" id="btnOpenRaporDetail">Rapor Detayı →</button>
       </div>
       <div class="card-list" id="listSaha"></div>
 
-      <!-- 5. Son Bitenler (Kompakt Geçmiş) -->
       <div class="section-head" style="margin-top:16px;">
         <span>Son Bitenler</span>
         <button type="button" class="link-btn" id="btnOpenGecmisDetail">Tümünü Gör →</button>
       </div>
       <div class="mini-done-list" id="miniDoneList"></div>
 
-      <!-- Katalog Autocomplete Listesi (Yeni İş Emri ve Düzenle için ortak) -->
       <datalist id="katalogList"></datalist>
     </main>
 
-    <!-- YÜZEN "+" BUTONU (YENİ İŞ EMRİ AÇ) -->
+    <!-- YÜZEN "+" BUTONU -->
     <button type="button" class="fab-btn" id="btnFabNew" aria-label="Yeni İş Emri Aç">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -869,7 +677,7 @@
       <div class="detail-body" id="detailBody"></div>
     </aside>
 
-    <!-- BOTTOM SHEET (BITTI ONAY) -->
+    <!-- BOTTOM SHEET -->
     <div class="backdrop" id="sheetBackdrop" style="z-index:80"></div>
     <section class="bottom-sheet" id="bottomSheet" aria-hidden="true">
       <div class="sheet-handle"></div>
@@ -884,7 +692,7 @@
   </div>
 
   <script>
-    const DEFAULT_API_URL = "https://google.com"; // Varsayılan Apps Script Web App URL'i
+    const DEFAULT_API_URL = "https://google.com";
     const STORAGE_KEYS = {
       API_URL: "cp_saha_api_url",
       API_PASS: "cp_saha_api_pass"
@@ -900,12 +708,11 @@
 
     const HATLAR = ["Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
     const PERIOD_LABELS = { today: "Bugün", week: "Bu Hafta", month: "Bu Ay", year: "Bu Yıl" };
-    const TAB_TITLES = { rapor: "Rapor", saha: "Saha Takip", ac: "İş Emri Aç", gecmis: "Geçmiş" };
 
     const state = {
       period: "today",
       selectedHat: "Tümü",
-      statusFilter: "all", // all | basladi | bekliyor
+      statusFilter: "all",
       emirler: [],
       katalog: []
     };
@@ -1060,22 +867,13 @@
       });
     }
 
-    /* NAVIGATION, DETAIL & SHEET HELPERS */
-    function switchTab(tab) {
-      state.activeTab = tab;
-      $("headerTitle").textContent = TAB_TITLES[tab] || "Rapor";
-      document.querySelectorAll(".tab-view").forEach((el) => {
-        el.classList.toggle("active", el.id === `tab-${tab}`);
-      });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-    }
     /* DETAIL & SHEET HELPERS */
     function openDetail(title, html, skipHistory = false) {
       $("detailTitle").textContent = title || "Detay";
       $("detailBody").innerHTML = html;
+      $("detailBackdrop").style.opacity = "";
       $("detailBackdrop").classList.add("open");
+      $("detailPanel").classList.remove("dragging");
       $("detailPanel").style.transform = "";
       $("detailPanel").classList.add("open");
       $("detailPanel").setAttribute("aria-hidden", "false");
@@ -1087,10 +885,20 @@
 
     function closeDetail(fromPopState = false) {
       const wasOpen = $("detailPanel").classList.contains("open");
+      const bgLayers = [
+        document.querySelector(".app-header"),
+        document.querySelector(".app-content")
+      ].filter(Boolean);
+      $("detailBackdrop").style.opacity = "";
       $("detailBackdrop").classList.remove("open");
+      $("detailPanel").classList.remove("dragging");
       $("detailPanel").style.transform = "";
       $("detailPanel").classList.remove("open");
       $("detailPanel").setAttribute("aria-hidden", "true");
+      bgLayers.forEach((el) => {
+        el.style.transition = "";
+        el.style.transform = "";
+      });
       document.querySelector(".app-shell").classList.remove("detail-open");
       if (wasOpen && !fromPopState && history.state && history.state.panel === "detail") {
         try { history.back(); } catch (_) {}
@@ -1103,14 +911,24 @@
       const backdrop = $("detailBackdrop");
       const bgLayers = [
         document.querySelector(".app-header"),
-        document.querySelector(".app-content"),
-        document.querySelector(".bottom-tabbar")
+        document.querySelector(".app-content")
       ].filter(Boolean);
       let startX = 0;
       let startY = 0;
       let dx = 0;
       let dragging = false;
       let axisLocked = false;
+
+      function resetSwipeVisuals() {
+        dragging = false;
+        axisLocked = false;
+        panel.classList.remove("dragging");
+        backdrop.style.opacity = "";
+        bgLayers.forEach((el) => {
+          el.style.transition = "";
+          el.style.transform = "";
+        });
+      }
 
       panel.addEventListener("touchstart", (e) => {
         if (!panel.classList.contains("open")) return;
@@ -1157,20 +975,21 @@
 
       panel.addEventListener("touchend", () => {
         if (!dragging) return;
-        dragging = false;
-        panel.classList.remove("dragging");
-        backdrop.style.opacity = "";
-        bgLayers.forEach((el) => {
-          el.style.transition = "";
-          el.style.transform = "";
-        });
-        if (dx > 80) {
+        const shouldClose = dx > 80;
+        resetSwipeVisuals();
+        if (shouldClose) {
           closeDetail();
         } else {
           panel.style.transform = "";
         }
         dx = 0;
-        axisLocked = false;
+      });
+
+      panel.addEventListener("touchcancel", () => {
+        if (!dragging) return;
+        resetSwipeVisuals();
+        panel.style.transform = "";
+        dx = 0;
       });
     })();
 
@@ -1195,7 +1014,6 @@
       }
     }
 
-    /* TELEFON SİSTEM GERİ HAREKETİ (ANDROID/iOS KENAR KAYDIRMA VE GERİ TUŞU) */
     window.addEventListener("popstate", () => {
       if ($("bottomSheet").classList.contains("open")) {
         closeSheet(true);
@@ -1210,7 +1028,6 @@
         .join("");
     }
 
-    /* YARDIMCI: DÖNEME GÖRE BİTEN İŞLER */
     function getDoneInPeriod() {
       return state.emirler.filter((e) => {
         if (String(e.Durum || "").trim().toLowerCase() !== "bitti") return false;
@@ -1224,7 +1041,6 @@
       });
     }
 
-    /* RENDER: ÜST 4'LÜ KPI */
     function renderRapor() {
       const doneInPeriod = getDoneInPeriod();
       const totalQty = doneInPeriod.reduce(
@@ -1241,7 +1057,6 @@
       $("kpiBekliyor").classList.toggle("active", state.statusFilter === "bekliyor");
     }
 
-    /* DETAY SAYFASI: RAPOR DETAYI (SOLA KAYAR) */
     function openRaporDetail() {
       const doneInPeriod = getDoneInPeriod();
       const totalQty = doneInPeriod.reduce(
@@ -1290,23 +1105,9 @@
           </div>
           ${barsHtml}
         </div>
-        <div class="section-card">
-          <div class="section-title"><span>Sahadaki Aktif İşler</span></div>
-          <div class="kpi-grid-2" style="margin-bottom:0">
-            <div class="kpi-big" style="background:var(--accent-soft);border-color:transparent">
-              <div class="kpi-big-val" style="color:#1d4ed8">${state.emirler.filter((e) => e.Durum === "Başladı").length}</div>
-              <div class="kpi-big-lbl" style="color:#1d4ed8">Başladı</div>
-            </div>
-            <div class="kpi-big" style="background:var(--warning-soft);border-color:transparent">
-              <div class="kpi-big-val" style="color:#b45309">${state.emirler.filter((e) => e.Durum !== "Bitti" && e.Durum !== "Başladı").length}</div>
-              <div class="kpi-big-lbl" style="color:#b45309">Bekliyor</div>
-            </div>
-          </div>
-        </div>
       `);
     }
 
-    /* RENDER: HAT CHIPS */
     function renderHatChips() {
       const chips = ["Tümü", ...HATLAR];
       $("hatChips").innerHTML = chips
@@ -1388,7 +1189,7 @@
         });
       });
     }
-    /* RENDER: SON BİTENLER (ANA SAYFA KOMPAKT ŞERİT) */
+
     function renderGecmis() {
       const doneAll = state.emirler
         .filter((e) => e.Durum === "Bitti")
@@ -1418,7 +1219,6 @@
       });
     }
 
-    /* DETAY SAYFASI: TÜM GEÇMİŞ (SOLA KAYAR) */
     function openGecmisDetail() {
       openDetail("Tüm Biten İşler", `
         <div class="search-box" style="margin-bottom:4px;">
@@ -1586,7 +1386,6 @@
       });
     }
 
-    /* DETAY SAYFASI: YENİ İŞ EMRİ AÇ (SOLA KAYAR) */
     function openNewEmirDetail() {
       const hatBtns = HATLAR.map((h, i) => `
         <button type="button" class="hat-pick ${i === 0 ? "selected" : ""}" data-hat="${esc(h)}" ${h === "-5 Pres" ? 'style="grid-column: 1 / -1;"' : ""}>${esc(h)}</button>
@@ -1640,16 +1439,12 @@
         if (hit) {
           $("newAd").value = hit.Stok_Adi || "";
           const rawHat = String(hit.Varsayilan_Hat || "").trim();
-          if (rawHat && HATLAR.includes(rawHat)) {
-            selectHatPick(rawHat);
-          }
+          if (rawHat && HATLAR.includes(rawHat)) selectHatPick(rawHat);
           const eslesenEmir = state.emirler.find((e) =>
             String(e.Urun_Kodu || "").trim().toUpperCase() === val && (e.Notlar || e.Durum)
           );
           const aciklama = String(eslesenEmir?.Notlar || eslesenEmir?.Durum || "").trim();
-          if (aciklama && $("newNot").dataset.manualEdit !== "true") {
-            $("newNot").value = aciklama;
-          }
+          if (aciklama && $("newNot").dataset.manualEdit !== "true") $("newNot").value = aciklama;
         }
       });
 
@@ -1667,7 +1462,6 @@
       });
     }
 
-    /* PERIOD TABS & KPI CLICKS */
     $("periodTabs").querySelectorAll(".period-btn").forEach((b) => {
       b.addEventListener("click", () => {
         state.period = b.dataset.p;
@@ -1695,12 +1489,12 @@
 
     $("searchSaha").addEventListener("input", renderSaha);
     $("btnSettings").addEventListener("click", openSettingsSheet);
-    $("btnDetailBack").addEventListener("click", closeDetail);
-    $("detailBackdrop").addEventListener("click", closeDetail);
-    $("btnSheetClose").addEventListener("click", closeSheet);
-    $("sheetBackdrop").addEventListener("click", closeSheet);
+    $("btnDetailBack").addEventListener("click", () => closeDetail());
+    $("detailBackdrop").addEventListener("click", () => closeDetail());
+    $("btnSheetClose").addEventListener("click", () => closeSheet());
+    $("sheetBackdrop").addEventListener("click", () => closeSheet());
 
-    /* PULL TO REFRESH (Aşağı çekerek yenileme) */
+    /* PULL TO REFRESH */
     (function initPullToRefresh() {
       const content = $("appContent");
       const indicator = $("ptrIndicator");
@@ -1758,11 +1552,6 @@
       content.addEventListener("touchend", onEnd);
     })();
 
-    /* BOTTOM TAB NAVIGATION */
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
     function renderAll() {
       renderRapor();
       renderHatChips();
@@ -1771,7 +1560,6 @@
       renderKatalogDatalist();
     }
 
-    // Uygulamayı başlat
     renderAll();
     fetchData();
   </script>
