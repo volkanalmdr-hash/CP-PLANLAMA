@@ -1196,6 +1196,41 @@
       ADMIN_PIN: "cp_admin_pin"
     };
 
+    const ADIM_TANIMLARI = [
+      {
+        key: "pres",
+        title: "1. PRES HATTI",
+        desc: "Tüm parçaların basılması + kesilmesi, dosyaların referans alınması ve ölçüsel kontroller."
+      },
+      {
+        key: "hat",
+        title: "2. HAT BÜKÜM / KAYNAK / MONTAJ TESLİM",
+        desc: "Seçilen hatta göre parçaların bükülüp kaynak/montaja teslim edilmesi."
+      },
+      {
+        key: "boya",
+        title: "3. BOYA",
+        desc: "Tüm parçaların boyanması, uygun olmayanların ayrılması ve gözle kontrol."
+      }
+    ];
+
+    function getOperatorName() {
+      return (localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || "").trim();
+    }
+
+    function renderOperatorChip() {
+      const chip = $("headerOperatorChip");
+      if (!chip) return;
+      const op = getOperatorName();
+      if (op) {
+        chip.textContent = "👤 " + op;
+        chip.classList.add("visible");
+      } else {
+        chip.textContent = "";
+        chip.classList.remove("visible");
+      }
+    }
+
     function getAdminPin() {
       return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
     }
@@ -1206,13 +1241,19 @@
 
     function renderAdminChip() {
       const btn = $("btnAdminToggle");
-      if (!btn) return;
+      const fab = $("btnFabAdd");
       if (isAdmin()) {
-        btn.textContent = "🔓 Admin Aktif";
-        btn.classList.add("active");
+        if (btn) {
+          btn.textContent = "🔓 Admin Aktif";
+          btn.classList.add("active");
+        }
+        if (fab) fab.style.display = "inline-flex";
       } else {
-        btn.textContent = "🔒 Operatör";
-        btn.classList.remove("active");
+        if (btn) {
+          btn.textContent = "🔒 Operatör";
+          btn.classList.remove("active");
+        }
+        if (fab) fab.style.display = "none";
       }
     }
 
@@ -1463,7 +1504,7 @@
       try {
         const pass = getApiPass();
         const body = pass ? { ...payload, sifre: pass } : { ...payload };
-        if (body.action === "editEmir" || body.action === "sil") {
+        if (body.action === "addEmir" || body.action === "editEmir" || body.action === "sil") {
           body.adminPin = getAdminPin();
         }
         const res = await fetch(baseUrl, {
@@ -1488,7 +1529,7 @@
         } else {
           const errMsg = (json && json.error) || "İşlem sunucu tarafından reddedildi";
           if (
-            (body.action === "editEmir" || body.action === "sil") &&
+            (body.action === "addEmir" || body.action === "editEmir" || body.action === "sil") &&
             String(errMsg).toLowerCase().includes("admin")
           ) {
             localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
@@ -2220,6 +2261,10 @@
     }
 
     function openNewEmirDetail() {
+      if (!isAdmin()) {
+        showToast("Yeni iş emri açmak için Admin girişi yapın");
+        return;
+      }
       const lastHat = localStorage.getItem(STORAGE_KEYS.LAST_HAT) || "";
       const validHats = HATLAR.filter((h) => h !== "Tümü");
       const defaultHat = validHats.includes(lastHat) ? lastHat : validHats[0];
