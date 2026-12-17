@@ -583,6 +583,15 @@
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
         </svg>
       </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" id="btnSettings" type="button" aria-label="Ayarlar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1.5"></circle>
+            <circle cx="12" cy="12" r="1.5"></circle>
+            <circle cx="12" cy="19" r="1.5"></circle>
+          </svg>
+        </button>
+      </div>
     </header>
     <div class="loading-bar" id="loadingBar"></div>
 
@@ -738,7 +747,20 @@
   </div>
 
   <script>
-    const API_URL = "https://google.com"; // Kendi Apps Script Web App URL'inizle değiştirin
+    const DEFAULT_API_URL = "https://google.com"; // Varsayılan Apps Script Web App URL'i
+    const STORAGE_KEYS = {
+      API_URL: "cp_saha_api_url",
+      API_PASS: "cp_saha_api_pass"
+    };
+
+    function getApiUrl() {
+      return (localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL).trim();
+    }
+
+    function getApiPass() {
+      return (localStorage.getItem(STORAGE_KEYS.API_PASS) || "").trim();
+    }
+
     const HATLAR = ["Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
     const PERIOD_LABELS = { today: "Bugün", week: "Bu Hafta", month: "Bu Ay", year: "Bu Yıl" };
     const TAB_TITLES = { rapor: "Rapor", saha: "Saha Takip", ac: "İş Emri Aç", gecmis: "Geçmiş" };
@@ -801,16 +823,23 @@
     async function fetchData() {
       setLoading(true);
       try {
-        const res = await fetch(API_URL, { method: "GET", redirect: "follow" });
+        const baseUrl = getApiUrl();
+        const pass = getApiPass();
+        const sep = baseUrl.includes("?") ? "&" : "?";
+        const url = pass ? `${baseUrl}${sep}sifre=${encodeURIComponent(pass)}` : baseUrl;
+
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         if (json && json.ok !== false) {
           state.emirler = json.Uretim_Is_Emirleri || [];
           state.katalog = json.Urun_Katalogu || [];
           renderAll();
+        } else {
+          showToast(json.error || "API yanıt hatası");
         }
       } catch (e) {
-        showToast("API bağlantısı bekleniyor (Code.gs URL kontrol edin)");
+        showToast("API bağlantısı bekleniyor (Sağ üst ⋮ Ayarlar'dan kontrol edin)");
       } finally {
         setLoading(false);
       }
@@ -819,11 +848,12 @@
     async function postData(payload) {
       setLoading(true);
       try {
-        const res = await fetch(API_URL, {
+        const bodyData = Object.assign({}, payload, { sifre: getApiPass() });
+        const res = await fetch(getApiUrl(), {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyData)
         });
         const json = await res.json().catch(() => ({ ok: true }));
         if (json.ok === false) throw new Error(json.error || "İşlem başarısız");
@@ -836,131 +866,141 @@
       }
     }
 
-    /* NAV */
+    function openSettingsSheet() {
+      const currentUrl = getApiUrl() === DEFAULT_API_URL ? "" : getApiUrl();
+      const currentPass = getApiPass();
+
+      openSheet("Bağlantı ve Webhook Ayarları", `
+        <form id="formSettings">
+          <div class="form-group">
+            <label class="form-label">Webhook / Apps Script URL</label>
+            <input class="form-control" id="setApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(currentUrl)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bağlantı Şifresi / Token (Opsiyonel)</label>
+            <input class="form-control" id="setApiPass" type="password" placeholder="Varsa gizli şifre..." value="${esc(currentPass)}" />
+          </div>
+          <button type="submit" class="btn-primary" style="margin-bottom:8px;">Kaydet ve Bağlan</button>
+          <button type="button" class="btn-danger" id="btnResetSettings">Ayarları Sıfırla</button>
+        </form>
+      `);
+
+      $("formSettings").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const urlVal = $("setApiUrl").value.trim();
+        const passVal = $("setApiPass").value.trim();
+        localStorage.setItem(STORAGE_KEYS.API_URL, urlVal);
+        localStorage.setItem(STORAGE_KEYS.API_PASS, passVal);
+        closeSheet();
+        showToast("Bağlantı ayarları kaydedildi");
+        await fetchData();
+      });
+
+      $("btnResetSettings").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEYS.API_URL);
+        localStorage.removeItem(STORAGE_KEYS.API_PASS);
+        closeSheet();
+        showToast("Ayarlar sıfırlandı");
+      });
+    }
+
+    /* NAVIGATION, DETAIL & SHEET HELPERS */
     function switchTab(tab) {
       state.activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === "tab-" + tab));
-      $("headerTitle").textContent = TAB_TITLES[tab];
+      $("headerTitle").textContent = TAB_TITLES[tab] || "Rapor";
+      document.querySelectorAll(".tab-view").forEach((el) => {
+        el.classList.toggle("active", el.id === `tab-${tab}`);
+      });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
     }
-    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-
-    /* SLIDE-OVER + EDGE SWIPE-TO-BACK */
-    const detailPanel = $("detailPanel");
-    const detailBackdrop = $("detailBackdrop");
-    let detailOpen = false;
 
     function openDetail(title, html) {
-      $("detailTitle").textContent = title;
+      $("detailTitle").textContent = title || "Detay";
       $("detailBody").innerHTML = html;
-      detailPanel.style.transform = "";
-      detailBackdrop.style.opacity = "";
-      detailPanel.classList.add("open");
-      detailBackdrop.classList.add("open");
-      detailOpen = true;
+      $("detailBackdrop").classList.add("open");
+      $("detailPanel").classList.add("open");
+      $("detailPanel").setAttribute("aria-hidden", "false");
     }
+
     function closeDetail() {
-      detailPanel.style.transform = "";
-      detailBackdrop.style.opacity = "";
-      detailPanel.classList.remove("open");
-      detailBackdrop.classList.remove("open");
-      detailOpen = false;
+      $("detailBackdrop").classList.remove("open");
+      $("detailPanel").classList.remove("open");
+      $("detailPanel").setAttribute("aria-hidden", "true");
     }
-    $("btnDetailBack").addEventListener("click", closeDetail);
-    detailBackdrop.addEventListener("click", closeDetail);
 
-    (function setupEdgeSwipe() {
-      let sx = 0, sy = 0, dx = 0, tracking = false, decided = false;
-      detailPanel.addEventListener("touchstart", (e) => {
-        if (!detailOpen || e.touches.length !== 1) return;
-        const rect = detailPanel.getBoundingClientRect();
-        if (e.touches[0].clientX - rect.left <= 42) {
-          sx = e.touches[0].clientX;
-          sy = e.touches[0].clientY;
-          dx = 0; tracking = true; decided = false;
-        }
-      }, { passive: true });
-      detailPanel.addEventListener("touchmove", (e) => {
-        if (!tracking) return;
-        const ndx = e.touches[0].clientX - sx;
-        const ndy = e.touches[0].clientY - sy;
-        if (!decided) {
-          if (Math.abs(ndx) > 8 || Math.abs(ndy) > 8) {
-            if (ndx > 0 && Math.abs(ndx) > Math.abs(ndy)) {
-              decided = true;
-              detailPanel.classList.add("dragging");
-            } else { tracking = false; return; }
-          } else return;
-        }
-        if (ndx > 0) {
-          dx = ndx;
-          detailPanel.style.transform = `translateX(${ndx}px)`;
-          detailBackdrop.style.opacity = String(Math.max(0, 1 - ndx / 360));
-          if (e.cancelable) e.preventDefault();
-        }
-      }, { passive: false });
-      detailPanel.addEventListener("touchend", () => {
-        if (!tracking) return;
-        tracking = false;
-        detailPanel.classList.remove("dragging");
-        if (decided && dx > 95) closeDetail();
-        else { detailPanel.style.transform = ""; detailBackdrop.style.opacity = ""; }
-      }, { passive: true });
-    })();
-
-    /* BOTTOM SHEET */
     function openSheet(title, html) {
-      $("sheetTitle").textContent = title;
+      $("sheetTitle").textContent = title || "";
       $("sheetBody").innerHTML = html;
-      $("bottomSheet").classList.add("open");
       $("sheetBackdrop").classList.add("open");
+      $("bottomSheet").classList.add("open");
+      $("bottomSheet").setAttribute("aria-hidden", "false");
     }
+
     function closeSheet() {
-      $("bottomSheet").classList.remove("open");
       $("sheetBackdrop").classList.remove("open");
+      $("bottomSheet").classList.remove("open");
+      $("bottomSheet").setAttribute("aria-hidden", "true");
     }
-    $("btnSheetClose").addEventListener("click", closeSheet);
-    $("sheetBackdrop").addEventListener("click", closeSheet);
 
     /* RENDER: RAPOR */
     function renderRapor() {
-      $("repPeriodLabel").textContent = PERIOD_LABELS[state.period];
-      const doneInPeriod = state.emirler.filter((e) => e.Durum === "Bitti" && inPeriod(e.Bitis_Tarihi, state.period));
-      const totalQty = doneInPeriod.reduce((sum, e) => sum + (Number(e.Uretilen_Miktar) || Number(e.Uretilecek_Miktar) || 0), 0);
+      $("repPeriodLabel").textContent = PERIOD_LABELS[state.period] || "Bugün";
+
+      const doneInPeriod = state.emirler.filter(
+        (e) => e.Durum === "Bitti" && inPeriod(e.Bitis_Tarihi || e.Baslama_Tarihi, state.period)
+      );
+
+      const totalQty = doneInPeriod.reduce(
+        (sum, e) => sum + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0),
+        0
+      );
 
       $("repTotalQty").textContent = totalQty.toLocaleString("tr-TR");
       $("repDoneCount").textContent = doneInPeriod.length;
       $("repStartedCount").textContent = state.emirler.filter((e) => e.Durum === "Başladı").length;
-      $("repWaitingCount").textContent = state.emirler.filter((e) => e.Durum === "Bekliyor").length;
+      $("repWaitingCount").textContent = state.emirler.filter((e) => e.Durum !== "Bitti" && e.Durum !== "Başladı").length;
 
-      const byHat = {};
-      HATLAR.forEach((h) => byHat[h] = 0);
+      const lineTotals = {};
+      HATLAR.forEach((h) => { lineTotals[h] = 0; });
       doneInPeriod.forEach((e) => {
-        const h = HATLAR.includes(e.Hat) ? e.Hat : "Seri İmalat";
-        byHat[h] += Number(e.Uretilen_Miktar) || Number(e.Uretilecek_Miktar) || 0;
+        const hat = e.Hat || "Diğer";
+        lineTotals[hat] = (lineTotals[hat] || 0) + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0);
       });
-      const maxVal = Math.max(1, ...Object.values(byHat));
-      $("repLineBars").innerHTML = HATLAR.map((h) => {
-        const val = byHat[h];
-        const pct = Math.round((val / maxVal) * 100);
-        return `
-          <div class="line-stat">
-            <div class="line-stat-top"><span>${esc(h)}</span><span>${val.toLocaleString("tr-TR")} adet</span></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
+
+      const maxQty = Math.max(1, ...Object.values(lineTotals));
+      $("repLineBars").innerHTML = Object.entries(lineTotals)
+        .map(([hat, qty]) => {
+          const pct = Math.round((qty / maxQty) * 100);
+          return `
+            <div class="line-stat">
+              <div class="line-stat-top">
+                <span>${esc(hat)}</span>
+                <strong>${qty.toLocaleString("tr-TR")} adet</strong>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
-    /* RENDER: SAHA TAKİP */
+    /* RENDER: HAT CHIPS */
     function renderHatChips() {
       const chips = ["Tümü", ...HATLAR];
-      $("hatChips").innerHTML = chips.map((h) =>
-        `<button type="button" class="chip ${state.selectedHat === h ? "active" : ""}" data-hat="${esc(h)}">${esc(h)}</button>`
-      ).join("");
-      $("hatChips").querySelectorAll(".chip").forEach((c) => {
-        c.addEventListener("click", () => {
-          state.selectedHat = c.dataset.hat;
+      $("hatChips").innerHTML = chips
+        .map(
+          (h) =>
+            `<button type="button" class="chip ${state.selectedHat === h ? "active" : ""}" data-hat="${esc(h)}">${esc(h)}</button>`
+        )
+        .join("");
+
+      $("hatChips").querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedHat = btn.dataset.hat;
           renderHatChips();
           renderSaha();
         });
@@ -1188,6 +1228,15 @@
     $("searchSaha").addEventListener("input", renderSaha);
     $("searchGecmis").addEventListener("input", renderGecmis);
     $("btnRefresh").addEventListener("click", fetchData);
+    $("btnSettings").addEventListener("click", openSettingsSheet);
+    $("btnDetailBack").addEventListener("click", closeDetail);
+    $("detailBackdrop").addEventListener("click", closeDetail);
+    $("btnSheetClose").addEventListener("click", closeSheet);
+    $("sheetBackdrop").addEventListener("click", closeSheet);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
 
     function renderAll() {
       renderRapor();
