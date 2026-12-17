@@ -6,85 +6,350 @@
   <meta name="theme-color" content="#0f172a">
   <title>Çetinkaya Pano - Planlama</title>
   <link rel="manifest" href="manifest.json">
-  <script src="https://tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f1f5f9; padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: 85px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Üst Bar */
+    .header {
+      background-color: #0f172a;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    .header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .btn-refresh {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    /* Özet Kartlar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .stat-box { padding: 8px 4px; border-radius: 10px; }
+    .stat-blue { background: #eff6ff; color: #1d4ed8; }
+    .stat-red { background: #fef2f2; color: #dc2626; }
+    .stat-amber { background: #fffbeb; color: #b45309; }
+    .stat-green { background: #ecfdf5; color: #047857; }
+    .stat-num { font-size: 17px; font-weight: 800; }
+    .stat-lbl { font-size: 10px; color: #475569; margin-top: 2px; font-weight: 600; }
+
+    /* Ana Alan */
+    .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+    .search-input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    /* Filtre Hapları */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+    }
+    .pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+    /* Alt Sekme Geçişi */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .sub-tab {
+      padding: 8px;
+      border: none;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      cursor: pointer;
+    }
+    .sub-tab.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* Kartlar */
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #2563eb;
+    }
+    .card.ozel { border-left-color: #7c3aed; }
+    .card.kritik { border-left-color: #dc2626; background: #fffafa; }
+    .card.amber { border-left-color: #d97706; }
+    .card.green { border-left-color: #059669; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    .card-title { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+    .card-sub { font-size: 12px; color: #475569; }
+    .note-box {
+      margin-top: 8px;
+      font-size: 11px;
+      background: #fffbeb;
+      color: #92400e;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #fde68a;
+    }
+
+    /* İlerleme Çubuğu */
+    .progress-wrap { margin-top: 10px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-bottom: 4px; }
+    .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #2563eb; border-radius: 99px; }
+
+    /* Mini Veri Izgarası */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 10px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .mini-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .mini-lbl { font-size: 10px; color: #64748b; }
+    .mini-val { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+    .card-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-action {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-blue { background: #2563eb; }
+    .btn-amber { background: #d97706; }
+    .btn-green { background: #059669; }
+
+    /* Yüzen Ekle Butonu */
+    .fab {
+      position: fixed;
+      bottom: 78px;
+      right: 16px;
+      z-index: 30;
+      background: #2563eb;
+      color: #ffffff;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      font-size: 28px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+      cursor: pointer;
+    }
+
+    /* Alt Menü */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-top: 3px solid transparent;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: #2563eb; border-top-color: #2563eb; }
+    .nav-icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .modal-card { border-radius: 16px; }
+    }
+    .form-lbl { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-inp {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .modal-btns { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-cancel { flex: 1; padding: 11px; background: #f1f5f9; border: none; border-radius: 10px; font-weight: 700; color: #475569; cursor: pointer; }
+    .btn-save { flex: 1; padding: 11px; background: #2563eb; border: none; border-radius: 10px; font-weight: 700; color: #ffffff; cursor: pointer; }
+    .empty-msg { text-align: center; padding: 32px 16px; color: #64748b; font-size: 14px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .spin { display: inline-block; animation: spin 1s linear infinite; }
   </style>
 </head>
 <body>
 
-  <!-- Üst Başlık -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md px-4 py-3 flex justify-between items-center">
+  <header class="header">
     <div>
-      <h1 class="font-bold text-base tracking-wide">ÇETİNKAYA PANO</h1>
-      <p class="text-[11px] text-slate-400">Metal & Üretim Planlama Sistemi</p>
+      <h1>ÇETİNKAYA PANO</h1>
+      <p>Metal & Üretim Planlama Sistemi</p>
     </div>
-    <button onclick="fetchData()" id="refreshBtn" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 active:scale-95 transition">
+    <button onclick="fetchData()" class="btn-refresh">
       <span id="syncIcon">🔄</span> Yenile
     </button>
   </header>
 
-  <!-- Özet Göstergeler -->
-  <div class="grid grid-cols-4 gap-2 p-3 bg-white border-b border-slate-200 text-center">
-    <div class="bg-blue-50 p-2 rounded-lg">
-      <div id="statUretim" class="font-bold text-blue-700 text-base">-</div>
-      <div class="text-[10px] text-slate-600">Aktif İş Emri</div>
+  <div class="stats-grid">
+    <div class="stat-box stat-blue">
+      <div id="statUretim" class="stat-num">-</div>
+      <div class="stat-lbl">Aktif İş Emri</div>
     </div>
-    <div class="bg-red-50 p-2 rounded-lg">
-      <div id="statKritik" class="font-bold text-red-600 text-base">-</div>
-      <div class="text-[10px] text-slate-600">Kritik Stok</div>
+    <div class="stat-box stat-red">
+      <div id="statKritik" class="stat-num">-</div>
+      <div class="stat-lbl">Kritik Stok</div>
     </div>
-    <div class="bg-amber-50 p-2 rounded-lg">
-      <div id="statSatinAlma" class="font-bold text-amber-700 text-base">-</div>
-      <div class="text-[10px] text-slate-600">Açık Tedarik</div>
+    <div class="stat-box stat-amber">
+      <div id="statSatinAlma" class="stat-num">-</div>
+      <div class="stat-lbl">Açık Tedarik</div>
     </div>
-    <div class="bg-emerald-50 p-2 rounded-lg">
-      <div id="statSatis" class="font-bold text-emerald-700 text-base">-</div>
-      <div class="text-[10px] text-slate-600">Özel/Termin</div>
+    <div class="stat-box stat-green">
+      <div id="statSatis" class="stat-num">-</div>
+      <div class="stat-lbl">Özel/Termin</div>
     </div>
   </div>
 
-  <!-- Ana İçerik Alanı -->
-  <main id="appContent" class="p-3 space-y-3"></main>
+  <main id="appContent" class="container"></main>
 
-  <!-- Yüzen Ekleme Butonu (+) -->
-  <button onclick="openAddModal()" class="fixed bottom-20 right-4 z-30 bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl font-bold active:scale-95 transition">
-    +
-  </button>
+  <button onclick="openAddModal()" class="fab">+</button>
 
-  <!-- Alt Navigasyon Menüsü -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-4 text-[11px] font-medium text-slate-500 shadow-lg">
-    <button onclick="switchTab('uretim')" id="nav-uretim" class="py-2.5 flex flex-col items-center gap-1 text-blue-600 border-t-2 border-blue-600">
-      <span class="text-lg">🏭</span>
+  <nav class="bottom-nav">
+    <button onclick="switchTab('uretim')" id="nav-uretim" class="nav-btn active">
+      <span class="nav-icon">🏭</span>
       <span>Üretim & Hat</span>
     </button>
-    <button onclick="switchTab('stok')" id="nav-stok" class="py-2.5 flex flex-col items-center gap-1">
-      <span class="text-lg">📦</span>
+    <button onclick="switchTab('stok')" id="nav-stok" class="nav-btn">
+      <span class="nav-icon">📦</span>
       <span>Stok & Sac</span>
     </button>
-    <button onclick="switchTab('satinalma')" id="nav-satinalma" class="py-2.5 flex flex-col items-center gap-1">
-      <span class="text-lg">🛒</span>
+    <button onclick="switchTab('satinalma')" id="nav-satinalma" class="nav-btn">
+      <span class="nav-icon">🛒</span>
       <span>Satın Alma</span>
     </button>
-    <button onclick="switchTab('satis')" id="nav-satis" class="py-2.5 flex flex-col items-center gap-1">
-      <span class="text-lg">📅</span>
+    <button onclick="switchTab('satis')" id="nav-satis" class="nav-btn">
+      <span class="nav-icon">📅</span>
       <span>Satış Termin</span>
     </button>
   </nav>
 
-  <!-- Modal (Yeni Kayıt / Güncelleme) -->
-  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modalBox" class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+  <div id="modalBackdrop" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox" class="modal-card"></div>
   </div>
 
-  <!-- Ürün Kodu Otomatik Tamamlama Listesi -->
   <datalist id="stokKodListesi"></datalist>
   <datalist id="hammaddeKodListesi"></datalist>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwP1RnIKV9Opnk11lGTddCZuODArfaXgdNTJXbZYoE6CyNH_SwvGgkppgUPtCOLJhAeNw/exec";
+    const API_URL = "https://google.com";
     
     let db = { uretim: [], stok: [], hammadde: [], talepler: [], satinalma: [], satis: [] };
     let currentTab = 'uretim';
@@ -98,7 +363,7 @@
 
     async function fetchData() {
       const icon = document.getElementById('syncIcon');
-      icon.classList.add('animate-spin');
+      icon.classList.add('spin');
       try {
         const res = await fetch(API_URL);
         db = await res.json();
@@ -114,20 +379,16 @@
           updateStats();
           render();
         }
-        alert("Bağlantı yenilenemedi, önbellek verileri gösteriliyor.");
       } finally {
-        icon.classList.remove('animate-spin');
+        icon.classList.remove('spin');
       }
     }
 
     async function postData(payload) {
       closeModal();
-      document.getElementById('appContent').innerHTML = `<div class="text-center py-12 text-slate-500">Kaydediliyor, lütfen bekleyin...</div>`;
+      document.getElementById('appContent').innerHTML = `<div class="empty-msg">Kaydediliyor, lütfen bekleyin...</div>`;
       try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
         await fetchData();
       } catch (err) {
         alert("Kayıt sırasında hata oluştu: " + err);
@@ -136,11 +397,8 @@
     }
 
     function populateDatalists() {
-      const stokList = document.getElementById('stokKodListesi');
-      stokList.innerHTML = (db.stok || []).map(s => `<option value="${s.Stok_Kodu}">${s.Stok_Adi} (${s.Hat})</option>`).join('');
-      
-      const hmList = document.getElementById('hammaddeKodListesi');
-      hmList.innerHTML = (db.hammadde || []).map(h => `<option value="${h.Stok_Kodu}">${h.Stok_Adi}</option>`).join('');
+      document.getElementById('stokKodListesi').innerHTML = (db.stok || []).map(s => `<option value="${s.Stok_Kodu}">${s.Stok_Adi} (${s.Hat})</option>`).join('');
+      document.getElementById('hammaddeKodListesi').innerHTML = (db.hammadde || []).map(h => `<option value="${h.Stok_Kodu}">${h.Stok_Adi}</option>`).join('');
     }
 
     function updateStats() {
@@ -154,27 +412,16 @@
       currentTab = tab;
       searchQuery = '';
       ['uretim', 'stok', 'satinalma', 'satis'].forEach(t => {
-        const el = document.getElementById('nav-' + t);
-        if (t === tab) {
-          el.classList.add('text-blue-600', 'border-t-2', 'border-blue-600');
-        } else {
-          el.classList.remove('text-blue-600', 'border-t-2', 'border-blue-600');
-        }
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
       });
       render();
     }
 
     function render() {
-      const container = document.getElementById('appContent');
-      
-      // Arama Çubuğu
-      let html = `
-        <div class="relative">
-          <input type="text" oninput="searchQuery=this.value.toLowerCase(); renderListOnly();" value="${searchQuery}" placeholder="Kod, ürün adı, sipariş veya müşteri ara..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
-        </div>
-        <div id="listArea" class="space-y-3"></div>
+      document.getElementById('appContent').innerHTML = `
+        <input type="text" class="search-input" oninput="searchQuery=this.value.toLowerCase(); renderListOnly();" value="${searchQuery}" placeholder="🔍 Kod, ürün adı, sipariş veya müşteri ara...">
+        <div id="listArea"></div>
       `;
-      container.innerHTML = html;
       renderListOnly();
     }
 
@@ -186,60 +433,48 @@
       else if (currentTab === 'satis') renderSatis(listArea);
     }
 
-    // 1. ÜRETİM & HATLAR SEKMESİ
     function renderUretim(el) {
-      let pills = `<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        ${['TÜMÜ', ...HATLAR].map(h => `
-          <button onclick="hatFilter='${h}'; renderListOnly();" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium ${hatFilter === h ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${h}</button>
-        `).join('')}
+      const pills = `<div class="pills">
+        ${['TÜMÜ', ...HATLAR].map(h => `<button onclick="hatFilter='${h}'; renderListOnly();" class="pill ${hatFilter===h?'active':''}">${h}</button>`).join('')}
       </div>`;
 
-      const items = (db.uretim || []).filter(u => {
-        const matchHat = hatFilter === 'TÜMÜ' || u.Hat === hatFilter;
-        const matchSearch = !searchQuery || JSON.stringify(u).toLowerCase().includes(searchQuery);
-        return matchHat && matchSearch;
-      });
+      const items = (db.uretim || []).filter(u => (hatFilter === 'TÜMÜ' || u.Hat === hatFilter) && (!searchQuery || JSON.stringify(u).toLowerCase().includes(searchQuery)));
 
       const cards = items.map(u => {
         const pct = u.Uretilecek_Miktar > 0 ? Math.min(100, Math.round((u.Uretilen_Miktar / u.Uretilecek_Miktar) * 100)) : 0;
         const isOzel = u.Tur === 'Özel Proje';
         return `
-          <div class="bg-white rounded-xl p-3.5 shadow-sm border-l-4 ${isOzel ? 'border-purple-600' : 'border-blue-600'}">
-            <div class="flex justify-between items-start mb-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${u.Hat}</span>
-              <span class="text-[11px] font-semibold ${isOzel ? 'text-purple-700 bg-purple-50 px-2 py-0.5 rounded' : 'text-slate-500'}">${u.Is_Emri_No} • ${u.Tur}</span>
+          <div class="card ${isOzel ? 'ozel' : ''}">
+            <div class="card-top">
+              <span class="badge">${u.Hat}</span>
+              <span class="badge ${isOzel ? 'badge-purple' : ''}">${u.Is_Emri_No} • ${u.Tur}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-sm mt-1">${u.Urun_Kodu}</h3>
-            <p class="text-xs text-slate-600">${u.Urun_Adi || ''}</p>
-            ${u.Notlar ? `<div class="mt-1.5 text-[11px] bg-amber-50 text-amber-800 px-2 py-1 rounded border border-amber-200">📌 ${u.Notlar}</div>` : ''}
-            
-            <div class="mt-3">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-500">İlerleme: <b>${u.Uretilen_Miktar} / ${u.Uretilecek_Miktar}</b></span>
-                <span class="text-slate-600">Termin: <b>${u.Termin_Tarihi}</b></span>
+            <div class="card-title">${u.Urun_Kodu}</div>
+            <div class="card-sub">${u.Urun_Adi || ''}</div>
+            ${u.Notlar ? `<div class="note-box">📌 ${u.Notlar}</div>` : ''}
+            <div class="progress-wrap">
+              <div class="progress-labels">
+                <span>İlerleme: <b>${u.Uretilen_Miktar} / ${u.Uretilecek_Miktar}</b> (%${pct})</span>
+                <span>Termin: <b>${u.Termin_Tarihi}</b></span>
               </div>
-              <div class="w-full bg-slate-200 rounded-full h-2">
-                <div class="bg-blue-600 h-2 rounded-full" style="width: ${pct}%"></div>
-              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
-
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
-              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">📍 ${u.Mevcut_Istasyon}</span>
-              <button onclick='openIstasyonModal(${JSON.stringify(u)})' class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-lg font-medium active:scale-95">İstasyon / Adet Güncelle</button>
+            <div class="card-footer">
+              <span class="badge badge-green">📍 ${u.Mevcut_Istasyon}</span>
+              <button onclick='openIstasyonModal(${JSON.stringify(u)})' class="btn-action">İstasyon / Adet Güncelle</button>
             </div>
           </div>
         `;
       }).join('');
 
-      el.innerHTML = pills + (cards || `<div class="text-center py-8 text-slate-400 text-sm">Kayıt bulunamadı.</div>`);
+      el.innerHTML = pills + (cards || `<div class="empty-msg">Kayıt bulunamadı.</div>`);
     }
 
-    // 2. STOK & HAMMADDE SEKMESİ
     function renderStok(el) {
-      let toggle = `
-        <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-xl text-xs font-bold">
-          <button onclick="stokSubTab='mamul'; renderListOnly();" class="py-2 rounded-lg ${stokSubTab==='mamul' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Mamül / Yarı Mamül (${(db.stok||[]).length})</button>
-          <button onclick="stokSubTab='hammadde'; renderListOnly();" class="py-2 rounded-lg ${stokSubTab==='hammadde' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Rulo & Plaka Sac (${(db.hammadde||[]).length})</button>
+      const toggle = `
+        <div class="sub-tabs">
+          <button onclick="stokSubTab='mamul'; renderListOnly();" class="sub-tab ${stokSubTab==='mamul'?'active':''}">Mamül / Yarı Mamül (${(db.stok||[]).length})</button>
+          <button onclick="stokSubTab='hammadde'; renderListOnly();" class="sub-tab ${stokSubTab==='hammadde'?'active':''}">Rulo & Plaka Sac (${(db.hammadde||[]).length})</button>
         </div>
       `;
 
@@ -248,154 +483,148 @@
         const cards = items.map(s => {
           const isKritik = String(s.Durum).includes('Acil') || String(s.Durum).includes('Altinda');
           return `
-            <div class="bg-white rounded-xl p-3.5 shadow-sm border ${isKritik ? 'border-red-300 bg-red-50/20' : 'border-slate-200'}">
-              <div class="flex justify-between items-start">
-                <div>
-                  <span class="text-[10px] font-bold text-slate-500 uppercase">${s.Hat}</span>
-                  <h3 class="font-bold text-slate-900 text-sm">${s.Stok_Kodu}</h3>
-                  <p class="text-xs text-slate-600">${s.Stok_Adi}</p>
-                </div>
-                <span class="text-[11px] font-bold px-2 py-1 rounded-lg ${isKritik ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${s.Durum}</span>
+            <div class="card ${isKritik ? 'kritik' : 'green'}">
+              <div class="card-top">
+                <span class="badge">${s.Hat}</span>
+                <span class="badge ${isKritik ? 'badge-red' : 'badge-green'}">${s.Durum}</span>
               </div>
-              <div class="grid grid-cols-4 gap-1 text-center bg-slate-50 rounded-lg p-2 mt-2.5 text-xs">
-                <div><div class="text-[10px] text-slate-400">Depo</div><div class="font-bold text-slate-800">${s.Mevcut_Depo}</div></div>
-                <div><div class="text-[10px] text-slate-400">Emniyet</div><div class="font-bold text-slate-800">${s.Emniyet_Stok}</div></div>
-                <div><div class="text-[10px] text-slate-400">Açık Sip.</div><div class="font-bold text-amber-700">${s.Acik_Satis_Sip}</div></div>
-                <div><div class="text-[10px] text-slate-400">Önerilen</div><div class="font-bold text-blue-700">${s.Onerilen_Uretim}</div></div>
+              <div class="card-title">${s.Stok_Kodu}</div>
+              <div class="card-sub">${s.Stok_Adi}</div>
+              <div class="mini-grid">
+                <div><div class="mini-lbl">Depo</div><div class="mini-val">${s.Mevcut_Depo}</div></div>
+                <div><div class="mini-lbl">Emniyet</div><div class="mini-val">${s.Emniyet_Stok}</div></div>
+                <div><div class="mini-lbl">Açık Sip.</div><div class="mini-val" style="color:#b45309">${s.Acik_Satis_Sip}</div></div>
+                <div><div class="mini-lbl">Önerilen</div><div class="mini-val" style="color:#1d4ed8">${s.Onerilen_Uretim}</div></div>
               </div>
-              <div class="mt-2.5 flex justify-end">
-                <button onclick='openUretimFromStok(${JSON.stringify(s)})' class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg font-medium active:scale-95">+ Üretim İş Emri Aç</button>
+              <div class="card-footer" style="justify-content:flex-end;">
+                <button onclick='openUretimFromStok(${JSON.stringify(s)})' class="btn-action btn-blue">+ Üretim İş Emri Aç</button>
               </div>
             </div>
           `;
         }).join('');
-        el.innerHTML = toggle + (cards || `<div class="text-center py-8 text-slate-400 text-sm">Stok kaydı yok.</div>`);
+        el.innerHTML = toggle + (cards || `<div class="empty-msg">Stok kaydı yok.</div>`);
       } else {
         const items = (db.hammadde || []).filter(h => !searchQuery || JSON.stringify(h).toLowerCase().includes(searchQuery));
         const cards = items.map(h => {
           const isZero = Number(h.Ana_Depo_Kg) <= 0;
           return `
-            <div class="bg-white rounded-xl p-3.5 shadow-sm border ${isZero ? 'border-amber-300' : 'border-slate-200'}">
-              <div class="flex justify-between items-start">
-                <div>
-                  <span class="text-[10px] font-bold text-blue-600">${h.Kategori} • ${h.Grup}</span>
-                  <h3 class="font-bold text-slate-900 text-sm">${h.Stok_Kodu} — ${h.Stok_Adi}</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Yer: ${h.Kullanildigi_Yer} | Sorumlu: <b>${h.Sorumlu}</b></p>
-                </div>
+            <div class="card ${isZero ? 'amber' : ''}">
+              <div class="card-top">
+                <span class="badge">${h.Kategori} • ${h.Grup}</span>
+                <span class="badge">👤 ${h.Sorumlu}</span>
               </div>
-              <div class="grid grid-cols-3 gap-1 text-center bg-slate-50 rounded-lg p-2 mt-2 text-xs">
-                <div><div class="text-[10px] text-slate-400">Ana Depo</div><div class="font-bold ${isZero ? 'text-red-600' : 'text-slate-800'}">${h.Ana_Depo_Kg} kg</div></div>
-                <div><div class="text-[10px] text-slate-400">Açık S.Alma</div><div class="font-bold text-emerald-700">${h.Acik_Satin_Alma_Kg} kg</div></div>
-                <div><div class="text-[10px] text-slate-400">Sarım</div><div class="font-bold text-slate-700">${h.Sarim}</div></div>
+              <div class="card-title">${h.Stok_Kodu} — ${h.Stok_Adi}</div>
+              <div class="card-sub">Kullanım Yeri: ${h.Kullanildigi_Yer}</div>
+              <div class="mini-grid cols-3">
+                <div><div class="mini-lbl">Ana Depo</div><div class="mini-val" style="color:${isZero?'#dc2626':'#0f172a'}">${h.Ana_Depo_Kg} kg</div></div>
+                <div><div class="mini-lbl">Açık S.Alma</div><div class="mini-val" style="color:#047857">${h.Acik_Satin_Alma_Kg} kg</div></div>
+                <div><div class="mini-lbl">Sarım</div><div class="mini-val">${h.Sarim}</div></div>
               </div>
-              <div class="mt-2.5 flex justify-end">
-                <button onclick='openTalepFromHammadde(${JSON.stringify(h)})' class="text-xs bg-amber-600 text-white px-3 py-1.5 rounded-lg font-medium active:scale-95">+ Satın Alma Talebi Aç</button>
+              <div class="card-footer" style="justify-content:flex-end;">
+                <button onclick='openTalepFromHammadde(${JSON.stringify(h)})' class="btn-action btn-amber">+ Satın Alma Talebi Aç</button>
               </div>
             </div>
           `;
         }).join('');
-        el.innerHTML = toggle + (cards || `<div class="text-center py-8 text-slate-400 text-sm">Hammadde kaydı yok.</div>`);
+        el.innerHTML = toggle + (cards || `<div class="empty-msg">Hammadde kaydı yok.</div>`);
       }
     }
 
-    // 3. SATIN ALMA SEKMESİ (Siparişler + Talepler)
     function renderSatinAlma(el) {
-      let toggle = `
-        <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-xl text-xs font-bold">
-          <button onclick="saSubTab='siparis'; renderListOnly();" class="py-2 rounded-lg ${saSubTab==='siparis' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Açık Siparişler (${(db.satinalma||[]).length})</button>
-          <button onclick="saSubTab='talep'; renderListOnly();" class="py-2 rounded-lg ${saSubTab==='talep' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Talepler (${(db.talepler||[]).length})</button>
+      const toggle = `
+        <div class="sub-tabs">
+          <button onclick="saSubTab='siparis'; renderListOnly();" class="sub-tab ${saSubTab==='siparis'?'active':''}">Açık Siparişler (${(db.satinalma||[]).length})</button>
+          <button onclick="saSubTab='talep'; renderListOnly();" class="sub-tab ${saSubTab==='talep'?'active':''}">Talepler (${(db.talepler||[]).length})</button>
         </div>
       `;
 
       if (saSubTab === 'siparis') {
         const items = (db.satinalma || []).filter(s => !searchQuery || JSON.stringify(s).toLowerCase().includes(searchQuery));
         const cards = items.map(s => `
-          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
-            <div class="flex justify-between items-start">
-              <span class="text-xs font-bold text-blue-700">${s.Siparis_No}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded ${s.Durum === 'Teslim Alındı' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${s.Durum}</span>
+          <div class="card amber">
+            <div class="card-top">
+              <span class="badge">${s.Siparis_No}</span>
+              <span class="badge ${s.Durum === 'Teslim Alındı' ? 'badge-green' : 'badge-amber'}">${s.Durum}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-sm mt-1">${s.Malzeme_Kodu} — ${s.Malzeme_Adi}</h3>
-            <p class="text-xs text-slate-600 font-medium mt-0.5">🏢 ${s.Tedarikci}</p>
-            ${s.Aciklama ? `<p class="text-[11px] text-slate-500 mt-1">Not: ${s.Aciklama}</p>` : ''}
-            <div class="grid grid-cols-3 gap-1 text-center bg-slate-50 rounded-lg p-2 mt-2 text-xs">
-              <div><div class="text-[10px] text-slate-400">Sipariş</div><div class="font-bold">${s.Siparis_Kg}</div></div>
-              <div><div class="text-[10px] text-slate-400">Gelen</div><div class="font-bold text-emerald-600">${s.Sevk_Edilen_Kg}</div></div>
-              <div><div class="text-[10px] text-slate-400">Kalan</div><div class="font-bold text-red-600">${s.Kalan_Kg}</div></div>
+            <div class="card-title">${s.Malzeme_Kodu} — ${s.Malzeme_Adi}</div>
+            <div class="card-sub">🏢 ${s.Tedarikci}</div>
+            ${s.Aciklama ? `<div class="note-box">📌 ${s.Aciklama}</div>` : ''}
+            <div class="mini-grid cols-3">
+              <div><div class="mini-lbl">Sipariş</div><div class="mini-val">${s.Siparis_Kg}</div></div>
+              <div><div class="mini-lbl">Gelen</div><div class="mini-val" style="color:#047857">${s.Sevk_Edilen_Kg}</div></div>
+              <div><div class="mini-lbl">Kalan</div><div class="mini-val" style="color:#dc2626">${s.Kalan_Kg}</div></div>
             </div>
             ${s.Durum !== 'Teslim Alındı' ? `
-              <div class="mt-2.5 flex justify-end">
-                <button onclick="postData({action:'updateSatinAlma', ID:'${s.ID}', Durum:'Teslim Alındı'})" class="text-xs bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-medium">✓ Teslim Alındı İşaretle</button>
+              <div class="card-footer" style="justify-content:flex-end;">
+                <button onclick="postData({action:'updateSatinAlma', ID:'${s.ID}', Durum:'Teslim Alındı'})" class="btn-action btn-green">✓ Teslim Alındı İşaretle</button>
               </div>
             ` : ''}
           </div>
         `).join('');
-        el.innerHTML = toggle + (cards || `<div class="text-center py-8 text-slate-400 text-sm">Açık sipariş bulunamadı.</div>`);
+        el.innerHTML = toggle + (cards || `<div class="empty-msg">Açık sipariş bulunamadı.</div>`);
       } else {
         const items = (db.talepler || []).filter(t => !searchQuery || JSON.stringify(t).toLowerCase().includes(searchQuery));
         const cards = items.map(t => `
-          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center">
-              <span class="text-xs font-bold text-amber-700">${t.Talep_No}</span>
-              <span class="text-[11px] text-slate-500">${t.Tarih}</span>
+          <div class="card amber">
+            <div class="card-top">
+              <span class="badge badge-amber">${t.Talep_No}</span>
+              <span class="card-sub">${t.Tarih}</span>
             </div>
-            <h3 class="font-bold text-slate-900 text-sm mt-1">${t.Stok_Kodu} — ${t.Stok_Adi}</h3>
-            <p class="text-xs text-slate-700 mt-1">Miktar: <b>${t.Miktar} ${t.Birim}</b></p>
-            ${t.Aciklama && t.Aciklama !== '-' ? `<p class="text-[11px] text-slate-500 mt-1 bg-slate-50 p-1.5 rounded">📌 ${t.Aciklama}</p>` : ''}
+            <div class="card-title">${t.Stok_Kodu} — ${t.Stok_Adi}</div>
+            <div class="card-sub" style="margin-top:4px;">Miktar: <b>${t.Miktar} ${t.Birim}</b></div>
+            ${t.Aciklama && t.Aciklama !== '-' ? `<div class="note-box">📌 ${t.Aciklama}</div>` : ''}
           </div>
         `).join('');
-        el.innerHTML = toggle + (cards || `<div class="text-center py-8 text-slate-400 text-sm">Açık talep bulunamadı.</div>`);
+        el.innerHTML = toggle + (cards || `<div class="empty-msg">Açık talep bulunamadı.</div>`);
       }
     }
 
-    // 4. SATIŞ TERMİN & ÖZEL PROJELER SEKMESİ
     function renderSatis(el) {
       const items = (db.satis || []).filter(s => !searchQuery || JSON.stringify(s).toLowerCase().includes(searchQuery));
       const cards = items.map(s => `
-        <div class="bg-white rounded-xl p-3.5 shadow-sm border-l-4 border-emerald-600">
-          <div class="flex justify-between items-start">
-            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">👤 ${s.Satis_Temsilcisi}</span>
-            <span class="text-xs font-bold text-slate-700">Termin: ${s.Verilen_Termin_Tarihi}</span>
+        <div class="card green">
+          <div class="card-top">
+            <span class="badge badge-green">👤 ${s.Satis_Temsilcisi}</span>
+            <span class="badge">Termin: ${s.Verilen_Termin_Tarihi}</span>
           </div>
-          <h3 class="font-bold text-slate-900 text-sm mt-1.5">${s.Musteri_Proje_Adi}</h3>
-          <p class="text-xs text-slate-600 mt-0.5">Ürün: <b>${s.Stok_Kodu}</b> • Adet: <b>${s.Adet}</b></p>
-          <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
-            <span>Bağlı İş Emri: <b>${s.Bagli_Is_Emri_No}</b></span>
-            <span class="font-semibold text-blue-600">${s.Durum}</span>
+          <div class="card-title">${s.Musteri_Proje_Adi}</div>
+          <div class="card-sub">Ürün: <b>${s.Stok_Kodu}</b> • Adet: <b>${s.Adet}</b></div>
+          <div class="card-footer">
+            <span class="card-sub">İş Emri: <b>${s.Bagli_Is_Emri_No}</b></span>
+            <span class="badge">${s.Durum}</span>
           </div>
         </div>
       `).join('');
-      el.innerHTML = cards || `<div class="text-center py-8 text-slate-400 text-sm">Kayıt bulunamadı.</div>`;
+      el.innerHTML = cards || `<div class="empty-msg">Kayıt bulunamadı.</div>`;
     }
 
-    // MODALLAR
     function openModal(html) {
       document.getElementById('modalBox').innerHTML = html;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.getElementById('modalBackdrop').classList.add('open');
     }
     function closeModal() {
-      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBackdrop').classList.remove('open');
     }
 
     function openIstasyonModal(u) {
       openModal(`
-        <h3 class="font-bold text-base text-slate-900 mb-1">${u.Is_Emri_No} Güncelle</h3>
-        <p class="text-xs text-slate-500 mb-4">${u.Urun_Kodu} - ${u.Urun_Adi}</p>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Mevcut İstasyon</label>
-        <select id="updIstasyon" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-3">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:4px;">${u.Is_Emri_No} Güncelle</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:14px;">${u.Urun_Kodu} - ${u.Urun_Adi}</p>
+        <label class="form-lbl">Mevcut İstasyon</label>
+        <select id="updIstasyon" class="form-inp">
           ${ISTASYONLAR.map(i => `<option value="${i}" ${u.Mevcut_Istasyon===i?'selected':''}>${i}</option>`).join('')}
         </select>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Üretilen Miktar (Hedef: ${u.Uretilecek_Miktar})</label>
-        <input type="number" id="updMiktar" value="${u.Uretilen_Miktar}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-3">
-        <label class="block text-xs font-bold text-slate-700 mb-1">Genel Durum</label>
-        <select id="updDurum" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
+        <label class="form-lbl">Üretilen Miktar (Hedef: ${u.Uretilecek_Miktar})</label>
+        <input type="number" id="updMiktar" value="${u.Uretilen_Miktar}" class="form-inp">
+        <label class="form-lbl">Genel Durum</label>
+        <select id="updDurum" class="form-inp">
           <option value="Devam Ediyor" ${u.Durum==='Devam Ediyor'?'selected':''}>Devam Ediyor</option>
           <option value="Bekliyor" ${u.Durum==='Bekliyor'?'selected':''}>Bekliyor</option>
           <option value="Tamamlandı" ${u.Durum==='Tamamlandı'?'selected':''}>Tamamlandı</option>
         </select>
-        <div class="flex gap-2">
-          <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-          <button onclick="postData({action:'updateIstasyon', ID:'${u.ID}', Mevcut_Istasyon:document.getElementById('updIstasyon').value, Uretilen_Miktar:Number(document.getElementById('updMiktar').value), Durum:document.getElementById('updDurum').value})" class="flex-1 py-2.5 bg-blue-600 rounded-xl text-sm font-bold text-white">Kaydet</button>
+        <div class="modal-btns">
+          <button onclick="closeModal()" class="btn-cancel">İptal</button>
+          <button onclick="postData({action:'updateIstasyon', ID:'${u.ID}', Mevcut_Istasyon:document.getElementById('updIstasyon').value, Uretilen_Miktar:Number(document.getElementById('updMiktar').value), Durum:document.getElementById('updDurum').value})" class="btn-save">Kaydet</button>
         </div>
       `);
     }
@@ -403,19 +632,26 @@
     function openUretimFromStok(s) {
       const today = new Date().toISOString().split('T')[0];
       openModal(`
-        <h3 class="font-bold text-base text-slate-900 mb-3">Üretim İş Emri Aç</h3>
-        <input type="text" id="ieNo" value="IE-2026-${Math.floor(100+Math.random()*899)}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5" placeholder="İş Emri No">
-        <select id="ieHat" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Üretim İş Emri Aç</h3>
+        <label class="form-lbl">İş Emri No</label>
+        <input type="text" id="ieNo" value="IE-2026-${Math.floor(100+Math.random()*899)}" class="form-inp">
+        <label class="form-lbl">Üretim Hattı</label>
+        <select id="ieHat" class="form-inp">
           ${HATLAR.map(h => `<option value="${h}" ${s.Hat===h?'selected':''}>${h}</option>`).join('')}
         </select>
-        <input type="text" id="ieKod" value="${s.Stok_Kodu}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="text" id="ieAd" value="${s.Stok_Adi}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="number" id="ieMiktar" value="${s.Onerilen_Uretim || 100}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5" placeholder="Üretilecek Adet">
-        <input type="date" id="ieTermin" value="${today}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="text" id="ieNot" placeholder="Not (Örn: KAPI BEKLİYOR, İHR)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
-        <div class="flex gap-2">
-          <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-          <button onclick="postData({action:'addUretim', Is_Emri_No:document.getElementById('ieNo').value, Hat:document.getElementById('ieHat').value, Urun_Kodu:document.getElementById('ieKod').value, Urun_Adi:document.getElementById('ieAd').value, Tur:'Stok Üretim', Uretilecek_Miktar:Number(document.getElementById('ieMiktar').value), Termin_Tarihi:document.getElementById('ieTermin').value, Notlar:document.getElementById('ieNot').value})" class="flex-1 py-2.5 bg-blue-600 rounded-xl text-sm font-bold text-white">İş Emri Oluştur</button>
+        <label class="form-lbl">Ürün Kodu</label>
+        <input type="text" id="ieKod" value="${s.Stok_Kodu}" class="form-inp">
+        <label class="form-lbl">Ürün Adı</label>
+        <input type="text" id="ieAd" value="${s.Stok_Adi}" class="form-inp">
+        <label class="form-lbl">Üretilecek Adet</label>
+        <input type="number" id="ieMiktar" value="${s.Onerilen_Uretim || 100}" class="form-inp">
+        <label class="form-lbl">Termin Tarihi</label>
+        <input type="date" id="ieTermin" value="${today}" class="form-inp">
+        <label class="form-lbl">Not</label>
+        <input type="text" id="ieNot" placeholder="Örn: KAPI BEKLİYOR, İHR" class="form-inp">
+        <div class="modal-btns">
+          <button onclick="closeModal()" class="btn-cancel">İptal</button>
+          <button onclick="postData({action:'addUretim', Is_Emri_No:document.getElementById('ieNo').value, Hat:document.getElementById('ieHat').value, Urun_Kodu:document.getElementById('ieKod').value, Urun_Adi:document.getElementById('ieAd').value, Tur:'Stok Üretim', Uretilecek_Miktar:Number(document.getElementById('ieMiktar').value), Termin_Tarihi:document.getElementById('ieTermin').value, Notlar:document.getElementById('ieNot').value})" class="btn-save">İş Emri Oluştur</button>
         </div>
       `);
     }
@@ -423,15 +659,20 @@
     function openTalepFromHammadde(h) {
       const today = new Date().toISOString().split('T')[0];
       openModal(`
-        <h3 class="font-bold text-base text-slate-900 mb-3">Satın Alma Talebi Aç</h3>
-        <input type="text" id="tlNo" value="TLP-2026-${Math.floor(100+Math.random()*899)}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="text" id="tlKod" value="${h.Stok_Kodu}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="text" id="tlAd" value="${h.Stok_Adi}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-        <input type="number" id="tlMiktar" value="3000" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5" placeholder="Miktar (Kg)">
-        <input type="text" id="tlNot" value="SARIM ${h.Sarim !== '-' ? h.Sarim : '1500'}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
-        <div class="flex gap-2">
-          <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-          <button onclick="postData({action:'addTalep', Talep_No:document.getElementById('tlNo').value, Tarih:'${today}', Stok_Kodu:document.getElementById('tlKod').value, Stok_Adi:document.getElementById('tlAd').value, Miktar:Number(document.getElementById('tlMiktar').value), Birim:'KG', Aciklama:document.getElementById('tlNot').value})" class="flex-1 py-2.5 bg-amber-600 rounded-xl text-sm font-bold text-white">Talep Aç</button>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Satın Alma Talebi Aç</h3>
+        <label class="form-lbl">Talep No</label>
+        <input type="text" id="tlNo" value="TLP-2026-${Math.floor(100+Math.random()*899)}" class="form-inp">
+        <label class="form-lbl">Malzeme Kodu</label>
+        <input type="text" id="tlKod" value="${h.Stok_Kodu}" class="form-inp">
+        <label class="form-lbl">Malzeme Adı</label>
+        <input type="text" id="tlAd" value="${h.Stok_Adi}" class="form-inp">
+        <label class="form-lbl">Miktar (Kg)</label>
+        <input type="number" id="tlMiktar" value="3000" class="form-inp">
+        <label class="form-lbl">Açıklama / Sarım</label>
+        <input type="text" id="tlNot" value="SARIM ${h.Sarim !== '-' ? h.Sarim : '1500'}" class="form-inp">
+        <div class="modal-btns">
+          <button onclick="closeModal()" class="btn-cancel">İptal</button>
+          <button onclick="postData({action:'addTalep', Talep_No:document.getElementById('tlNo').value, Tarih:'${today}', Stok_Kodu:document.getElementById('tlKod').value, Stok_Adi:document.getElementById('tlAd').value, Miktar:Number(document.getElementById('tlMiktar').value), Birim:'KG', Aciklama:document.getElementById('tlNot').value})" class="btn-save" style="background:#d97706;">Talep Aç</button>
         </div>
       `);
     }
@@ -440,52 +681,52 @@
       const today = new Date().toISOString().split('T')[0];
       if (currentTab === 'uretim') {
         openModal(`
-          <h3 class="font-bold text-base text-slate-900 mb-3">Yeni Üretim İş Emri</h3>
-          <input type="text" id="newIeNo" value="IE-2026-${Math.floor(100+Math.random()*899)}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <select id="newIeTur" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Yeni Üretim İş Emri</h3>
+          <input type="text" id="newIeNo" value="IE-2026-${Math.floor(100+Math.random()*899)}" class="form-inp" placeholder="İş Emri No">
+          <select id="newIeTur" class="form-inp">
             <option value="Stok Üretim">Stok Üretim</option>
             <option value="Özel Proje">Özel Proje</option>
           </select>
-          <select id="newIeHat" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
+          <select id="newIeHat" class="form-inp">
             ${HATLAR.map(h => `<option value="${h}">${h}</option>`).join('')}
           </select>
-          <input list="stokKodListesi" id="newIeKod" placeholder="Ürün Kodu Seç veya Yaz" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="newIeAd" placeholder="Ürün / Proje Açıklaması" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="number" id="newIeMiktar" placeholder="Üretilecek Adet" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="date" id="newIeTermin" value="${today}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="newIeNot" placeholder="Not (Kapı bekliyor, İHR vb.)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
-          <div class="flex gap-2">
-            <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-            <button onclick="postData({action:'addUretim', Is_Emri_No:document.getElementById('newIeNo').value, Tur:document.getElementById('newIeTur').value, Hat:document.getElementById('newIeHat').value, Urun_Kodu:document.getElementById('newIeKod').value, Urun_Adi:document.getElementById('newIeAd').value, Uretilecek_Miktar:Number(document.getElementById('newIeMiktar').value), Termin_Tarihi:document.getElementById('newIeTermin').value, Notlar:document.getElementById('newIeNot').value})" class="flex-1 py-2.5 bg-blue-600 rounded-xl text-sm font-bold text-white">Kaydet</button>
+          <input list="stokKodListesi" id="newIeKod" placeholder="Ürün Kodu Seç veya Yaz" class="form-inp">
+          <input type="text" id="newIeAd" placeholder="Ürün / Proje Açıklaması" class="form-inp">
+          <input type="number" id="newIeMiktar" placeholder="Üretilecek Adet" class="form-inp">
+          <input type="date" id="newIeTermin" value="${today}" class="form-inp">
+          <input type="text" id="newIeNot" placeholder="Not (Kapı bekliyor, İHR vb.)" class="form-inp">
+          <div class="modal-btns">
+            <button onclick="closeModal()" class="btn-cancel">İptal</button>
+            <button onclick="postData({action:'addUretim', Is_Emri_No:document.getElementById('newIeNo').value, Tur:document.getElementById('newIeTur').value, Hat:document.getElementById('newIeHat').value, Urun_Kodu:document.getElementById('newIeKod').value, Urun_Adi:document.getElementById('newIeAd').value, Uretilecek_Miktar:Number(document.getElementById('newIeMiktar').value), Termin_Tarihi:document.getElementById('newIeTermin').value, Notlar:document.getElementById('newIeNot').value})" class="btn-save">Kaydet</button>
           </div>
         `);
       } else if (currentTab === 'satinalma' || currentTab === 'stok') {
         openModal(`
-          <h3 class="font-bold text-base text-slate-900 mb-3">Yeni Satın Alma Talebi</h3>
-          <input type="text" id="newTlNo" value="TLP-2026-${Math.floor(100+Math.random()*899)}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input list="hammaddeKodListesi" id="newTlKod" placeholder="Malzeme / Sac Kodu Seç veya Yaz" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="newTlAd" placeholder="Malzeme Adı / Ölçüsü" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="number" id="newTlMiktar" placeholder="Miktar" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="newTlBirim" value="KG" placeholder="Birim (KG / ADET)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="newTlNot" placeholder="Açıklama (Sarım, Teslim edilecek usta vb.)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
-          <div class="flex gap-2">
-            <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-            <button onclick="postData({action:'addTalep', Talep_No:document.getElementById('newTlNo').value, Tarih:'${today}', Stok_Kodu:document.getElementById('newTlKod').value, Stok_Adi:document.getElementById('newTlAd').value, Miktar:Number(document.getElementById('newTlMiktar').value), Birim:document.getElementById('newTlBirim').value, Aciklama:document.getElementById('newTlNot').value})" class="flex-1 py-2.5 bg-amber-600 rounded-xl text-sm font-bold text-white">Talep Oluştur</button>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Yeni Satın Alma Talebi</h3>
+          <input type="text" id="newTlNo" value="TLP-2026-${Math.floor(100+Math.random()*899)}" class="form-inp">
+          <input list="hammaddeKodListesi" id="newTlKod" placeholder="Malzeme / Sac Kodu Seç veya Yaz" class="form-inp">
+          <input type="text" id="newTlAd" placeholder="Malzeme Adı / Ölçüsü" class="form-inp">
+          <input type="number" id="newTlMiktar" placeholder="Miktar" class="form-inp">
+          <input type="text" id="newTlBirim" value="KG" placeholder="Birim (KG / ADET)" class="form-inp">
+          <input type="text" id="newTlNot" placeholder="Açıklama (Sarım, Teslim edilecek usta vb.)" class="form-inp">
+          <div class="modal-btns">
+            <button onclick="closeModal()" class="btn-cancel">İptal</button>
+            <button onclick="postData({action:'addTalep', Talep_No:document.getElementById('newTlNo').value, Tarih:'${today}', Stok_Kodu:document.getElementById('newTlKod').value, Stok_Adi:document.getElementById('newTlAd').value, Miktar:Number(document.getElementById('newTlMiktar').value), Birim:document.getElementById('newTlBirim').value, Aciklama:document.getElementById('newTlNot').value})" class="btn-save" style="background:#d97706;">Talep Oluştur</button>
           </div>
         `);
       } else if (currentTab === 'satis') {
         openModal(`
-          <h3 class="font-bold text-base text-slate-900 mb-3">Satış Termin & Özel Proje Ekle</h3>
-          <input type="text" id="stTemsilci" placeholder="Satış Temsilcisi / Departman" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="stMusteri" placeholder="Müşteri veya Özel Proje Adı" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input list="stokKodListesi" id="stKod" placeholder="Ürün Kodu" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="number" id="stAdet" placeholder="Sipariş Adedi" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <label class="block text-xs text-slate-500 mb-1">Verilen Termin Tarihi</label>
-          <input type="date" id="stTermin" value="${today}" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-2.5">
-          <input type="text" id="stIe" placeholder="Bağlı İş Emri No (Varsa)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm mb-4">
-          <div class="flex gap-2">
-            <button onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">İptal</button>
-            <button onclick="postData({action:'addSatisTermin', Satis_Temsilcisi:document.getElementById('stTemsilci').value, Musteri_Proje_Adi:document.getElementById('stMusteri').value, Stok_Kodu:document.getElementById('stKod').value, Adet:Number(document.getElementById('stAdet').value), Verilen_Termin_Tarihi:document.getElementById('stTermin').value, Bagli_Is_Emri_No:document.getElementById('stIe').value})" class="flex-1 py-2.5 bg-emerald-600 rounded-xl text-sm font-bold text-white">Termin Kaydet</button>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Satış Termin & Özel Proje Ekle</h3>
+          <input type="text" id="stTemsilci" placeholder="Satış Temsilcisi / Departman" class="form-inp">
+          <input type="text" id="stMusteri" placeholder="Müşteri veya Özel Proje Adı" class="form-inp">
+          <input list="stokKodListesi" id="stKod" placeholder="Ürün Kodu" class="form-inp">
+          <input type="number" id="stAdet" placeholder="Sipariş Adedi" class="form-inp">
+          <label class="form-lbl">Verilen Termin Tarihi</label>
+          <input type="date" id="stTermin" value="${today}" class="form-inp">
+          <input type="text" id="stIe" placeholder="Bağlı İş Emri No (Varsa)" class="form-inp">
+          <div class="modal-btns">
+            <button onclick="closeModal()" class="btn-cancel">İptal</button>
+            <button onclick="postData({action:'addSatisTermin', Satis_Temsilcisi:document.getElementById('stTemsilci').value, Musteri_Proje_Adi:document.getElementById('stMusteri').value, Stok_Kodu:document.getElementById('stKod').value, Adet:Number(document.getElementById('stAdet').value), Verilen_Termin_Tarihi:document.getElementById('stTermin').value, Bagli_Is_Emri_No:document.getElementById('stIe').value})" class="btn-save" style="background:#059669;">Termin Kaydet</button>
           </div>
         `);
       }
