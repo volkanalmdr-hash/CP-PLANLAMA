@@ -550,16 +550,16 @@
       width: 100%;
       background: var(--bg);
       transform: translateX(100%);
-      transition: transform 0.3s var(--ease);
+      transition: transform 0.28s var(--ease);
       display: flex;
       flex-direction: column;
       z-index: 65;
       box-shadow: -8px 0 30px rgba(0, 0, 0, 0.22);
+      will-change: transform;
+      touch-action: pan-y;
     }
     .detail-panel.open { transform: translateX(0); }
-    .detail-panel.dragging { transition: none; }
-
-    /* Ana sayfa sola kayma efekti (Aile Bütçesi tarzı) */
+    .detail-panel.dragging { transition: none !important; }
     .app-header,
     .app-content,
     .bottom-tabbar {
@@ -1100,10 +1100,17 @@
     /* DETAY PANELİ SAĞA/SOLA KAYDIRARAK KAPATMA (SWIPE BACK) */
     (function initDetailSwipe() {
       const panel = $("detailPanel");
+      const backdrop = $("detailBackdrop");
+      const bgLayers = [
+        document.querySelector(".app-header"),
+        document.querySelector(".app-content"),
+        document.querySelector(".bottom-tabbar")
+      ].filter(Boolean);
       let startX = 0;
       let startY = 0;
       let dx = 0;
       let dragging = false;
+      let axisLocked = false;
 
       panel.addEventListener("touchstart", (e) => {
         if (!panel.classList.contains("open")) return;
@@ -1113,26 +1120,38 @@
         startY = e.touches[0].clientY;
         dx = 0;
         dragging = true;
-        panel.classList.add("dragging");
+        axisLocked = false;
       }, { passive: true });
 
       panel.addEventListener("touchmove", (e) => {
         if (!dragging) return;
         const moveX = e.touches[0].clientX - startX;
         const moveY = e.touches[0].clientY - startY;
-        if (Math.abs(moveY) > Math.abs(moveX) && dx === 0) {
-          dragging = false;
-          panel.classList.remove("dragging");
-          return;
+
+        if (!axisLocked) {
+          if (Math.abs(moveY) > 10 && Math.abs(moveY) > Math.abs(moveX)) {
+            dragging = false;
+            return;
+          }
+          if (Math.abs(moveX) > 10) {
+            axisLocked = true;
+            panel.classList.add("dragging");
+            bgLayers.forEach((el) => { el.style.transition = "none"; });
+          } else {
+            return;
+          }
         }
-        // Hem sağa kaydırmayı hem de sağ kenardan sola kaydırmayı destekle
+
         const isEdgeSwipeLeft = startX > window.innerWidth - 40 && moveX < 0;
-        if (moveX > 0) {
-          dx = moveX;
-          panel.style.transform = `translateX(${dx}px)`;
-        } else if (isEdgeSwipeLeft) {
+        if (moveX > 0 || isEdgeSwipeLeft) {
           dx = Math.abs(moveX);
-          panel.style.transform = `translateX(${dx}px)`;
+          const w = panel.offsetWidth || window.innerWidth || 1;
+          const progress = Math.min(dx / w, 1);
+          panel.style.transform = `translate3d(${dx}px, 0, 0)`;
+          backdrop.style.opacity = String(1 - progress * 0.65);
+          bgLayers.forEach((el) => {
+            el.style.transform = `translate3d(${-28 * (1 - progress)}%, 0, 0)`;
+          });
         }
       }, { passive: true });
 
@@ -1140,12 +1159,18 @@
         if (!dragging) return;
         dragging = false;
         panel.classList.remove("dragging");
-        if (dx > 85) {
+        backdrop.style.opacity = "";
+        bgLayers.forEach((el) => {
+          el.style.transition = "";
+          el.style.transform = "";
+        });
+        if (dx > 80) {
           closeDetail();
         } else {
           panel.style.transform = "";
         }
         dx = 0;
+        axisLocked = false;
       });
     })();
 
@@ -1465,9 +1490,9 @@
         <button type="button" class="btn-danger" id="dtSil">🗑 İş Emrini Sil</button>
       `);
       const bt = $("dtBitir");
-      if (bt) bt.addEventListener("click", () => { closeDetail(); openBitirSheet(e); });
-      $("dtDuzenle").addEventListener("click", () => { closeDetail(); openEditEmirSheet(e); });
-      $("dtSil").addEventListener("click", () => { closeDetail(); openDeleteConfirmSheet(e); });
+      if (bt) bt.addEventListener("click", () => { closeDetail(true); openBitirSheet(e); });
+      $("dtDuzenle").addEventListener("click", () => { closeDetail(true); openEditEmirSheet(e); });
+      $("dtSil").addEventListener("click", () => { closeDetail(true); openDeleteConfirmSheet(e); });
     }
 
     function openEditEmirSheet(rec) {
