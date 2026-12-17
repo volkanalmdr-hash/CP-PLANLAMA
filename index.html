@@ -333,6 +333,17 @@
       color: var(--muted);
     }
     .card-meta strong { color: var(--text); }
+    .card-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .card-dates strong { color: var(--text); font-weight: 700; }
 
     .card-actions {
       display: grid;
@@ -355,15 +366,19 @@
     .act-btn:active { transform: scale(0.97); }
     .act-start { background: var(--accent-soft); color: #1d4ed8; }
     .act-done { background: var(--success); color: #fff; }
+    .act-edit { background: #f1f5f9; color: var(--primary); border: 1px solid var(--border); }
+    .act-del { background: var(--danger-soft); color: var(--danger); }
     .act-full { grid-column: 1 / -1; }
-
-    .badge {
-      flex-shrink: 0;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+    .card-actions-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .act-btn-sm {
+      height: 34px;
+      font-size: 12px;
+      border-radius: 10px;
     }
     .b-wait { background: var(--warning-soft); color: #b45309; }
     .b-start { background: var(--accent-soft); color: #1d4ed8; }
@@ -502,17 +517,30 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 95%;
+      width: 100%;
       background: var(--bg);
-      transform: translateX(104%);
-      transition: transform 0.28s var(--ease);
+      transform: translateX(100%);
+      transition: transform 0.3s var(--ease);
       display: flex;
       flex-direction: column;
       z-index: 65;
-      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.22);
     }
     .detail-panel.open { transform: translateX(0); }
     .detail-panel.dragging { transition: none; }
+
+    /* Ana sayfa sola kayma efekti (Aile Bütçesi tarzı) */
+    .app-header,
+    .app-content,
+    .bottom-tabbar {
+      transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
+    }
+    .app-shell.detail-open .app-header,
+    .app-shell.detail-open .app-content,
+    .app-shell.detail-open .bottom-tabbar {
+      transform: translateX(-28%);
+      filter: brightness(0.92);
+    }
 
     .detail-header {
       height: var(--header-h);
@@ -843,6 +871,25 @@
       return isNaN(d.getTime()) ? null : d;
     }
 
+    function formatShortDate(v) {
+      const d = parseSheetDate(v);
+      if (!d) return v ? String(v).slice(0, 16) : "-";
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = String(d.getFullYear()).slice(-2);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}.${mm}.${yy} ${hh}:${min}`;
+    }
+
+    function getAcilisTarihi(e) {
+      if (e.Acilis_Tarihi) return formatShortDate(e.Acilis_Tarihi);
+      if (e.Termin_Tarihi) return formatShortDate(e.Termin_Tarihi);
+      const m = String(e.Is_Emri_No || "").match(/IE-(\d{2})(\d{2})(\d{2})-(\d{2})(\d{2})/);
+      if (m) return `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}`;
+      return "-";
+    }
+
     function inPeriod(dateStr, period) {
       const d = parseSheetDate(dateStr);
       if (!d) return false;
@@ -967,15 +1014,60 @@
       $("detailTitle").textContent = title || "Detay";
       $("detailBody").innerHTML = html;
       $("detailBackdrop").classList.add("open");
+      $("detailPanel").style.transform = "";
       $("detailPanel").classList.add("open");
       $("detailPanel").setAttribute("aria-hidden", "false");
+      document.querySelector(".app-shell").classList.add("detail-open");
     }
 
     function closeDetail() {
       $("detailBackdrop").classList.remove("open");
+      $("detailPanel").style.transform = "";
       $("detailPanel").classList.remove("open");
       $("detailPanel").setAttribute("aria-hidden", "true");
+      document.querySelector(".app-shell").classList.remove("detail-open");
     }
+
+    /* DETAY PANELİ SAĞA KAYDIRARAK KAPATMA (SWIPE BACK) */
+    (function initDetailSwipe() {
+      const panel = $("detailPanel");
+      let startX = 0;
+      let startY = 0;
+      let dx = 0;
+      let dragging = false;
+
+      panel.addEventListener("touchstart", (e) => {
+        if (!panel.classList.contains("open")) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dragging = true;
+      }, { passive: true });
+
+      panel.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        const curX = e.touches[0].clientX;
+        const curY = e.touches[0].clientY;
+        const diffX = curX - startX;
+        const diffY = Math.abs(curY - startY);
+        if (diffX > 10 && diffX > diffY) {
+          dx = diffX;
+          panel.classList.add("dragging");
+          panel.style.transform = `translateX(${dx}px)`;
+        }
+      }, { passive: true });
+
+      panel.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        panel.classList.remove("dragging");
+        if (dx > 90) {
+          closeDetail();
+        } else {
+          panel.style.transform = "";
+        }
+      });
+    })();
 
     function openSheet(title, html) {
       $("sheetTitle").textContent = title || "";
@@ -1083,12 +1175,21 @@
               <span>Hat: <strong>${esc(e.Hat)}</strong></span>
               <span>Hedef: <strong>${esc(e.Uretilecek_Miktar)} adet</strong></span>
             </div>
+            <div class="card-dates">
+              <span>Açılış: <strong>${esc(getAcilisTarihi(e))}</strong></span>
+              <span>Başlama: <strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></span>
+              <span>Bitiş: <strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></span>
+            </div>
             <div class="card-actions">
               ${isStarted
                 ? `<button type="button" class="act-btn act-done act-full" data-act="bitir" data-id="${esc(e.ID)}">✓ Bitti</button>`
                 : `<button type="button" class="act-btn act-start" data-act="baslat" data-id="${esc(e.ID)}">▶ Başladı</button>
                    <button type="button" class="act-btn act-done" data-act="bitir" data-id="${esc(e.ID)}">✓ Bitti</button>`
               }
+            </div>
+            <div class="card-actions-sub">
+              <button type="button" class="act-btn act-btn-sm act-edit" data-act="duzenle" data-id="${esc(e.ID)}">✎ Düzenle</button>
+              <button type="button" class="act-btn act-btn-sm act-del" data-act="sil" data-id="${esc(e.ID)}">🗑 Sil</button>
             </div>
           </article>
         `;
@@ -1100,7 +1201,9 @@
           const rec = state.emirler.find((x) => String(x.ID) === String(b.dataset.id));
           if (!rec) return;
           if (b.dataset.act === "baslat") postData({ action: "baslat", ID: rec.ID });
-          else openBitirSheet(rec);
+          else if (b.dataset.act === "bitir") openBitirSheet(rec);
+          else if (b.dataset.act === "duzenle") openEditEmirSheet(rec);
+          else if (b.dataset.act === "sil") openDeleteConfirmSheet(rec);
         });
       });
 
@@ -1165,7 +1268,12 @@
           </div>
           <div class="card-meta">
             <span>Hat: <strong>${esc(e.Hat)}</strong></span>
-            <span>Bitiş: <strong>${esc(e.Bitis_Tarihi || "-")}</strong></span>
+            <span>Hedef: <strong>${esc(e.Uretilecek_Miktar)} adet</strong></span>
+          </div>
+          <div class="card-dates">
+            <span>Açılış: <strong>${esc(getAcilisTarihi(e))}</strong></span>
+            <span>Başlama: <strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></span>
+            <span>Bitiş: <strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></span>
           </div>
         </article>
       `).join("");
@@ -1186,19 +1294,86 @@
           <div class="info-row"><span>Ürün Adı</span><strong>${esc(e.Urun_Adi || "-")}</strong></div>
           <div class="info-row"><span>Hedef / Üretilen</span><strong>${esc(e.Uretilecek_Miktar)} / ${esc(e.Uretilen_Miktar || 0)}</strong></div>
           <div class="info-row"><span>Durum</span><strong>${esc(e.Durum)}</strong></div>
-          <div class="info-row"><span>Başlama</span><strong>${esc(e.Baslama_Tarihi || "-")}</strong></div>
-          <div class="info-row"><span>Bitiş</span><strong>${esc(e.Bitis_Tarihi || "-")}</strong></div>
+          <div class="info-row"><span>Açılış Tarihi</span><strong>${esc(getAcilisTarihi(e))}</strong></div>
+          <div class="info-row"><span>Başlama Tarihi</span><strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></div>
+          <div class="info-row"><span>Bitiş Tarihi</span><strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></div>
           <div class="info-row"><span>Notlar</span><strong>${esc(e.Notlar || "-")}</strong></div>
         </div>
         ${e.Durum !== "Bitti" ? `<button type="button" class="btn-success" id="dtBitir">✓ Bitti Olarak Kapat</button>` : ""}
-        <button type="button" class="btn-danger" id="dtSil">İş Emrini Sil</button>
+        <button type="button" class="btn-primary" id="dtDuzenle">✎ İş Emrini Düzenle</button>
+        <button type="button" class="btn-danger" id="dtSil">🗑 İş Emrini Sil</button>
       `);
       const bt = $("dtBitir");
       if (bt) bt.addEventListener("click", () => { closeDetail(); openBitirSheet(e); });
-      $("dtSil").addEventListener("click", async () => {
-        closeDetail();
-        await postData({ action: "sil", ID: e.ID });
+      $("dtDuzenle").addEventListener("click", () => { closeDetail(); openEditEmirSheet(e); });
+      $("dtSil").addEventListener("click", () => { closeDetail(); openDeleteConfirmSheet(e); });
+    }
+
+    function openEditEmirSheet(rec) {
+      const hatOptions = HATLAR.map((h) => `<option value="${esc(h)}" ${rec.Hat === h ? "selected" : ""}>${esc(h)}</option>`).join("");
+      const durumOptions = ["Bekliyor", "Başladı", "Bitti"]
+        .map((d) => `<option value="${esc(d)}" ${rec.Durum === d ? "selected" : ""}>${esc(d)}</option>`)
+        .join("");
+
+      openSheet("İş Emrini Düzenle", `
+        <form id="formEditEmir">
+          <div class="form-group">
+            <label class="form-label">Hat</label>
+            <select class="form-control" id="editHat">${hatOptions}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ürün Kodu</label>
+            <input class="form-control" id="editKod" list="katalogList" value="${esc(rec.Urun_Kodu)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ürün Adı</label>
+            <input class="form-control" id="editAd" value="${esc(rec.Urun_Adi || "")}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Üretilecek Miktar</label>
+            <input class="form-control" id="editMiktar" type="number" min="1" value="${esc(rec.Uretilecek_Miktar)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durum</label>
+            <select class="form-control" id="editDurum">${durumOptions}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notlar</label>
+            <textarea class="form-control" id="editNot">${esc(rec.Notlar || "")}</textarea>
+          </div>
+          <button type="submit" class="btn-primary">Değişiklikleri Kaydet</button>
+        </form>
+      `);
+
+      $("formEditEmir").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        closeSheet();
+        await postData({
+          action: "editEmir",
+          ID: rec.ID,
+          Hat: $("editHat").value,
+          Urun_Kodu: $("editKod").value.trim(),
+          Urun_Adi: $("editAd").value.trim(),
+          Uretilecek_Miktar: Number($("editMiktar").value || 0),
+          Durum: $("editDurum").value,
+          Notlar: $("editNot").value.trim()
+        });
       });
+    }
+
+    function openDeleteConfirmSheet(rec) {
+      openSheet("İş Emrini Sil", `
+        <div style="margin-bottom:16px;font-size:14px;color:var(--text);">
+          <strong>${esc(rec.Urun_Kodu)}</strong> (${esc(rec.Hat)}) iş emrini silmek istediğinize emin misiniz?
+        </div>
+        <button type="button" class="btn-danger" id="btnConfirmDelete" style="margin-bottom:8px;">Evet, Sil</button>
+        <button type="button" class="btn-primary" id="btnCancelDelete" style="background:#e2e8f0;color:var(--text);">Vazgeç</button>
+      `);
+      $("btnConfirmDelete").addEventListener("click", async () => {
+        closeSheet();
+        await postData({ action: "sil", ID: rec.ID });
+      });
+      $("btnCancelDelete").addEventListener("click", closeSheet);
     }
 
     /* KATALOG AUTOCOMPLETE */
