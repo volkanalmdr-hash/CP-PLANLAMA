@@ -1059,7 +1059,7 @@
     function renderSaha() {
       const q = state.search.trim().toLowerCase();
       const active = state.emirler.filter((e) => {
-        if (e.Durum === "Bitti") return false;
+        if (String(e.Durum || "").trim() === "Bitti") return false;
         if (state.hatFilter !== "Tümü" && e.Hat !== state.hatFilter) return false;
         if (state.durumFilter === "Başladı" && e.Durum !== "Başladı") return false;
         if (state.durumFilter === "Bekliyor" && e.Durum === "Başladı") return false;
@@ -1230,6 +1230,7 @@
     function openEmirDetail(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
       if (!e) return;
+      const isBitti = String(e.Durum || "").trim() === "Bitti";
       const html = `
         <div class="info-card">
           <div class="card-top" style="margin-bottom:8px;">
@@ -1248,10 +1249,16 @@
           <div class="info-row"><span>Bitiş Tarihi</span><span>${e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-"}</span></div>
           <div class="info-row"><span>Notlar</span><span>${escapeHtml(e.Notlar || "-")}</span></div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-          <button class="btn btn-start" id="detBtnStart">▶ Başladı</button>
-          <button class="btn btn-done" id="detBtnDone">✓ Bitti</button>
-        </div>
+        ${isBitti ? `
+          <div style="margin-bottom:8px; text-align:center;">
+            <span class="badge badge-bitti" style="padding:10px 14px; font-size:13px; width:100%; justify-content:center;">✓ Tamamlandı (Kapalı)</span>
+          </div>
+        ` : `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button class="btn btn-start" id="detBtnStart">▶ Başladı</button>
+            <button class="btn btn-done" id="detBtnDone">✓ Bitti</button>
+          </div>
+        `}
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="btn btn-outline" id="detBtnEdit">✎ Düzenle</button>
           <button class="btn btn-danger" id="detBtnDelete">🗑 Sil</button>
@@ -1259,14 +1266,16 @@
       `;
       openDetail("İş Emri Detayı", html);
 
-      $("detBtnStart").onclick = async () => {
-        const res = await postAction({ action: "baslat", ID: e.ID }, $("detBtnStart"));
-        if (res && res.ok === true) closeDetail();
-      };
-      $("detBtnDone").onclick = () => {
-        closeDetail(true);
-        openBitirSheet(e.ID);
-      };
+      if (!isBitti) {
+        $("detBtnStart").onclick = async () => {
+          const res = await postAction({ action: "baslat", ID: e.ID }, $("detBtnStart"));
+          if (res && res.ok === true) closeDetail();
+        };
+        $("detBtnDone").onclick = () => {
+          closeDetail(true);
+          openBitirSheet(e.ID);
+        };
+      }
       $("detBtnEdit").onclick = () => {
         closeDetail(true);
         openEditEmirSheet(e.ID);
@@ -1582,6 +1591,7 @@
     function openEditEmirSheet(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
       if (!e) return;
+      const isBitti = String(e.Durum || "").trim() === "Bitti";
       const hatOpts = HATLAR.filter((h) => h !== "Tümü")
         .map((h) => `<option value="${escapeHtml(h)}" ${e.Hat === h ? "selected" : ""}>${escapeHtml(h)}</option>`).join("");
       const html = `
@@ -1603,8 +1613,8 @@
             <input type="number" id="edMiktar" class="form-control" value="${Number(e.Uretilecek_Miktar || 0)}" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Durum</label>
-            <select id="edDurum" class="form-control">
+            <label class="form-label">Durum ${isBitti ? '<span style="color:var(--muted); font-weight:500;">(Kilitli - Tamamlandı)</span>' : ''}</label>
+            <select id="edDurum" class="form-control" ${isBitti ? 'disabled style="background:#f1f5f9; color:var(--muted); cursor:not-allowed;"' : ''}>
               <option value="Bekliyor" ${e.Durum === "Bekliyor" ? "selected" : ""}>Bekliyor</option>
               <option value="Başladı" ${e.Durum === "Başladı" ? "selected" : ""}>Başladı</option>
               <option value="Bitti" ${e.Durum === "Bitti" ? "selected" : ""}>Bitti</option>
@@ -1628,7 +1638,7 @@
           Urun_Kodu: $("edKod").value.trim(),
           Urun_Adi: $("edAd").value.trim(),
           Uretilecek_Miktar: Number($("edMiktar").value || 0),
-          Durum: $("edDurum").value,
+          Durum: isBitti ? "Bitti" : $("edDurum").value,
           Notlar: $("edNot").value.trim()
         }, submitBtn);
         if (res && res.ok === true) closeSheet();
