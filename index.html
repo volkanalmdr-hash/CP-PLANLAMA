@@ -7,7 +7,1216 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Çetinkaya Pano - Saha Takip</title>
+  <link rel="manifest" href="manifest.json" /><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Çetinkaya Pano - Saha Takip</title>
   <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --primary: #0b1f3a;
+      --primary-2: #1b3b66;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --header-h: 58px;
+      --tab-h: 66px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        height: min(94vh, 860px);
+        border-radius: 30px;
+        border: 8px solid #1e293b;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* HEADER */
+    .app-header {
+      flex-shrink: 0;
+      height: var(--header-h);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    .h-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .h-sub { font-size: 11px; color: rgba(255, 255, 255, 0.78); }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.24); }
+
+    /* LOADING BAR */
+    .loading-bar {
+      position: absolute;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 20;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .loading-bar.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #38bdf8, #2563eb, transparent);
+      animation: slideLoad 0.9s infinite linear;
+    }
+    @keyframes slideLoad { 0% { left: -40%; } 100% { left: 100%; } }
+
+    /* MAIN */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px calc(var(--tab-h) + 24px);
+    }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* SEGMENT & CHIPS */
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .period-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .period-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* REPORT KPI */
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-big {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .kpi-big-val { font-size: 26px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .kpi-big-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .line-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .line-stat:last-child { margin-bottom: 0; }
+    .line-stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .bar-bg {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      border-radius: 999px;
+    }
+
+    /* SEARCH */
+    .search-box { position: relative; margin-bottom: 10px; }
+    .search-box input {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 14px 0 38px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    /* CARDS */
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card-top > div { flex: 1; min-width: 0; }
+    .card-title { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .card-code { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-meta strong { color: var(--text); }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .act-btn {
+      height: 40px;
+      border: none;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-start { background: var(--accent-soft); color: #1d4ed8; }
+    .act-done { background: var(--success); color: #fff; }
+    .act-full { grid-column: 1 / -1; }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-wait { background: var(--warning-soft); color: #b45309; }
+    .b-start { background: var(--accent-soft); color: #1d4ed8; }
+    .b-done { background: var(--success-soft); color: #047857; }
+
+    /* FORM */
+    .hat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hat-pick {
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hat-pick.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); background: #fff; }
+    textarea.form-control { height: 74px; padding: 10px 12px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-success {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: var(--success);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    /* BOTTOM TAB BAR */
+    .bottom-tabbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--tab-h);
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); }
+
+    /* SLIDE-OVER DETAIL PANEL */
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .detail-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 95%;
+      background: var(--bg);
+      transform: translateX(104%);
+      transition: transform 0.28s var(--ease);
+      display: flex;
+      flex-direction: column;
+      z-index: 65;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+    }
+    .detail-panel.open { transform: translateX(0); }
+    .detail-panel.dragging { transition: none; }
+
+    .detail-header {
+      height: var(--header-h);
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .back-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .detail-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .detail-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span { color: var(--muted); }
+    .info-row strong { text-align: right; }
+
+    /* BOTTOM SHEET */
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 85%;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      transform: translateY(105%);
+      transition: transform 0.3s var(--ease);
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.25);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 10px auto 6px;
+    }
+    .sheet-header {
+      padding: 6px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-title { font-size: 16px; font-weight: 800; }
+    .sheet-close {
+      border: none;
+      background: #f1f5f9;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .sheet-body { padding: 14px 16px 22px; overflow-y: auto; }
+
+    /* TOAST */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--tab-h) + 16px);
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div>
+        <div class="h-title" id="headerTitle">Rapor</div>
+        <div class="h-sub">Çetinkaya Pano Saha Takip</div>
+      </div>
+      <button class="icon-btn" id="btnRefresh" type="button" aria-label="Yenile">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+    </header>
+    <div class="loading-bar" id="loadingBar"></div>
+
+    <!-- CONTENT -->
+    <main class="app-content">
+      <!-- 1. RAPOR -->
+      <section class="tab-view active" id="tab-rapor">
+        <div class="period-tabs" id="periodTabs">
+          <button class="period-btn active" data-p="today" type="button">Bugün</button>
+          <button class="period-btn" data-p="week" type="button">Bu Hafta</button>
+          <button class="period-btn" data-p="month" type="button">Bu Ay</button>
+          <button class="period-btn" data-p="year" type="button">Bu Yıl</button>
+        </div>
+
+        <div class="kpi-grid-2">
+          <div class="kpi-big">
+            <div class="kpi-big-val" id="repTotalQty" style="color:var(--success)">0</div>
+            <div class="kpi-big-lbl">Üretilen Adet</div>
+          </div>
+          <div class="kpi-big">
+            <div class="kpi-big-val" id="repDoneCount">0</div>
+            <div class="kpi-big-lbl">Biten İş Emri</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>Hat Bazında Üretim</span>
+            <span id="repPeriodLabel" style="color:var(--muted);font-size:12px;">Bugün</span>
+          </div>
+          <div id="repLineBars"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Sahadaki Aktif İşler</span></div>
+          <div class="kpi-grid-2" style="margin-bottom:0">
+            <div class="kpi-big" style="background:var(--accent-soft);border-color:transparent">
+              <div class="kpi-big-val" id="repStartedCount" style="color:#1d4ed8">0</div>
+              <div class="kpi-big-lbl" style="color:#1d4ed8">Başladı</div>
+            </div>
+            <div class="kpi-big" style="background:var(--warning-soft);border-color:transparent">
+              <div class="kpi-big-val" id="repWaitingCount" style="color:#b45309">0</div>
+              <div class="kpi-big-lbl" style="color:#b45309">Bekliyor</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SAHA TAKİP -->
+      <section class="tab-view" id="tab-saha">
+        <div class="chip-row" id="hatChips"></div>
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchSaha" type="search" placeholder="Ürün kodu veya ad ara..." />
+        </div>
+        <div class="card-list" id="listSaha"></div>
+      </section>
+
+      <!-- 3. İŞ EMRİ AÇ -->
+      <section class="tab-view" id="tab-ac">
+        <form id="formNewEmir" class="section-card">
+          <div class="section-title"><span>Yeni İş Emri Aç</span></div>
+
+          <div class="form-group">
+            <label class="form-label">Hat Seç</label>
+            <div class="hat-grid" id="newHatGrid">
+              <button type="button" class="hat-pick selected" data-hat="Seri İmalat">Seri İmalat</button>
+              <button type="button" class="hat-pick" data-hat="Kollektör">Kollektör</button>
+              <button type="button" class="hat-pick" data-hat="Punch-Lazer">Punch-Lazer</button>
+              <button type="button" class="hat-pick" data-hat="Etanj-KE">Etanj-KE</button>
+              <button type="button" class="hat-pick" data-hat="-5 Pres" style="grid-column: 1 / -1;">-5 Pres</button>
+            </div>
+            <input type="hidden" id="newHat" value="Seri İmalat" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ürün Kodu</label>
+            <input class="form-control" id="newKod" list="katalogList" placeholder="Örn: ÇP 403020 Y" required />
+            <datalist id="katalogList"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ürün Adı</label>
+            <input class="form-control" id="newAd" placeholder="Ürün adı (katalogda varsa otomatik dolar)" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Üretilecek Miktar</label>
+            <input class="form-control" id="newMiktar" type="number" min="1" value="100" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Not (Opsiyonel)</label>
+            <textarea class="form-control" id="newNot" placeholder="Varsa kısa not..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">İş Emrini Kaydet</button>
+        </form>
+      </section>
+
+      <!-- 4. GEÇMİŞ -->
+      <section class="tab-view" id="tab-gecmis">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchGecmis" type="search" placeholder="Biten işlerde ara (kod, ad, hat)..." />
+        </div>
+        <div class="card-list" id="listGecmis"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="bottom-tabbar">
+      <button class="tab-btn active" data-tab="rapor" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Rapor</span>
+      </button>
+      <button class="tab-btn" data-tab="saha" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Saha Takip</span>
+      </button>
+      <button class="tab-btn" data-tab="ac" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>İş Emri Aç</span>
+      </button>
+      <button class="tab-btn" data-tab="gecmis" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>Geçmiş</span>
+      </button>
+    </nav>
+
+    <!-- SLIDE-OVER DETAIL -->
+    <div class="backdrop" id="detailBackdrop"></div>
+    <aside class="detail-panel" id="detailPanel" aria-hidden="true">
+      <div class="detail-header">
+        <button class="back-btn" id="btnDetailBack" type="button">← Geri</button>
+        <div class="detail-title" id="detailTitle">Detay</div>
+      </div>
+      <div class="detail-body" id="detailBody"></div>
+    </aside>
+
+    <!-- BOTTOM SHEET (BITTI ONAY) -->
+    <div class="backdrop" id="sheetBackdrop" style="z-index:80"></div>
+    <section class="bottom-sheet" id="bottomSheet" aria-hidden="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="sheetTitle">Üretimi Bitir</div>
+        <button class="sheet-close" id="btnSheetClose" type="button">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://google.com"; // Kendi Apps Script Web App URL'inizle değiştirin
+    const HATLAR = ["Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
+    const PERIOD_LABELS = { today: "Bugün", week: "Bu Hafta", month: "Bu Ay", year: "Bu Yıl" };
+    const TAB_TITLES = { rapor: "Rapor", saha: "Saha Takip", ac: "İş Emri Aç", gecmis: "Geçmiş" };
+
+    const state = {
+      activeTab: "rapor",
+      period: "today",
+      selectedHat: "Tümü",
+      emirler: [],
+      katalog: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function setLoading(flag) {
+      $("loadingBar").classList.toggle("active", !!flag);
+    }
+
+    function parseSheetDate(v) {
+      if (!v) return null;
+      const s = String(v).trim().replace(" ", "T");
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function inPeriod(dateStr, period) {
+      const d = parseSheetDate(dateStr);
+      if (!d) return false;
+      const now = new Date();
+      if (period === "today") {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      }
+      if (period === "week") {
+        const start = new Date(now);
+        const day = start.getDay() === 0 ? 6 : start.getDay() - 1;
+        start.setDate(start.getDate() - day);
+        start.setHours(0, 0, 0, 0);
+        return d >= start;
+      }
+      if (period === "month") {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }
+      if (period === "year") {
+        return d.getFullYear() === now.getFullYear();
+      }
+      return true;
+    }
+
+    /* API */
+    async function fetchData() {
+      setLoading(true);
+      try {
+        const res = await fetch(API_URL, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json && json.ok !== false) {
+          state.emirler = json.Uretim_Is_Emirleri || [];
+          state.katalog = json.Urun_Katalogu || [];
+          renderAll();
+        }
+      } catch (e) {
+        showToast("API bağlantısı bekleniyor (Code.gs URL kontrol edin)");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function postData(payload) {
+      setLoading(true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json().catch(() => ({ ok: true }));
+        if (json.ok === false) throw new Error(json.error || "İşlem başarısız");
+        showToast(json.message || "Kaydedildi");
+        await fetchData();
+      } catch (e) {
+        showToast("Hata: " + e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* NAV */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === "tab-" + tab));
+      $("headerTitle").textContent = TAB_TITLES[tab];
+    }
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    /* SLIDE-OVER + EDGE SWIPE-TO-BACK */
+    const detailPanel = $("detailPanel");
+    const detailBackdrop = $("detailBackdrop");
+    let detailOpen = false;
+
+    function openDetail(title, html) {
+      $("detailTitle").textContent = title;
+      $("detailBody").innerHTML = html;
+      detailPanel.style.transform = "";
+      detailBackdrop.style.opacity = "";
+      detailPanel.classList.add("open");
+      detailBackdrop.classList.add("open");
+      detailOpen = true;
+    }
+    function closeDetail() {
+      detailPanel.style.transform = "";
+      detailBackdrop.style.opacity = "";
+      detailPanel.classList.remove("open");
+      detailBackdrop.classList.remove("open");
+      detailOpen = false;
+    }
+    $("btnDetailBack").addEventListener("click", closeDetail);
+    detailBackdrop.addEventListener("click", closeDetail);
+
+    (function setupEdgeSwipe() {
+      let sx = 0, sy = 0, dx = 0, tracking = false, decided = false;
+      detailPanel.addEventListener("touchstart", (e) => {
+        if (!detailOpen || e.touches.length !== 1) return;
+        const rect = detailPanel.getBoundingClientRect();
+        if (e.touches[0].clientX - rect.left <= 42) {
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          dx = 0; tracking = true; decided = false;
+        }
+      }, { passive: true });
+      detailPanel.addEventListener("touchmove", (e) => {
+        if (!tracking) return;
+        const ndx = e.touches[0].clientX - sx;
+        const ndy = e.touches[0].clientY - sy;
+        if (!decided) {
+          if (Math.abs(ndx) > 8 || Math.abs(ndy) > 8) {
+            if (ndx > 0 && Math.abs(ndx) > Math.abs(ndy)) {
+              decided = true;
+              detailPanel.classList.add("dragging");
+            } else { tracking = false; return; }
+          } else return;
+        }
+        if (ndx > 0) {
+          dx = ndx;
+          detailPanel.style.transform = `translateX(${ndx}px)`;
+          detailBackdrop.style.opacity = String(Math.max(0, 1 - ndx / 360));
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+      detailPanel.addEventListener("touchend", () => {
+        if (!tracking) return;
+        tracking = false;
+        detailPanel.classList.remove("dragging");
+        if (decided && dx > 95) closeDetail();
+        else { detailPanel.style.transform = ""; detailBackdrop.style.opacity = ""; }
+      }, { passive: true });
+    })();
+
+    /* BOTTOM SHEET */
+    function openSheet(title, html) {
+      $("sheetTitle").textContent = title;
+      $("sheetBody").innerHTML = html;
+      $("bottomSheet").classList.add("open");
+      $("sheetBackdrop").classList.add("open");
+    }
+    function closeSheet() {
+      $("bottomSheet").classList.remove("open");
+      $("sheetBackdrop").classList.remove("open");
+    }
+    $("btnSheetClose").addEventListener("click", closeSheet);
+    $("sheetBackdrop").addEventListener("click", closeSheet);
+
+    /* RENDER: RAPOR */
+    function renderRapor() {
+      $("repPeriodLabel").textContent = PERIOD_LABELS[state.period];
+      const doneInPeriod = state.emirler.filter((e) => e.Durum === "Bitti" && inPeriod(e.Bitis_Tarihi, state.period));
+      const totalQty = doneInPeriod.reduce((sum, e) => sum + (Number(e.Uretilen_Miktar) || Number(e.Uretilecek_Miktar) || 0), 0);
+
+      $("repTotalQty").textContent = totalQty.toLocaleString("tr-TR");
+      $("repDoneCount").textContent = doneInPeriod.length;
+      $("repStartedCount").textContent = state.emirler.filter((e) => e.Durum === "Başladı").length;
+      $("repWaitingCount").textContent = state.emirler.filter((e) => e.Durum === "Bekliyor").length;
+
+      const byHat = {};
+      HATLAR.forEach((h) => byHat[h] = 0);
+      doneInPeriod.forEach((e) => {
+        const h = HATLAR.includes(e.Hat) ? e.Hat : "Seri İmalat";
+        byHat[h] += Number(e.Uretilen_Miktar) || Number(e.Uretilecek_Miktar) || 0;
+      });
+      const maxVal = Math.max(1, ...Object.values(byHat));
+      $("repLineBars").innerHTML = HATLAR.map((h) => {
+        const val = byHat[h];
+        const pct = Math.round((val / maxVal) * 100);
+        return `
+          <div class="line-stat">
+            <div class="line-stat-top"><span>${esc(h)}</span><span>${val.toLocaleString("tr-TR")} adet</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* RENDER: SAHA TAKİP */
+    function renderHatChips() {
+      const chips = ["Tümü", ...HATLAR];
+      $("hatChips").innerHTML = chips.map((h) =>
+        `<button type="button" class="chip ${state.selectedHat === h ? "active" : ""}" data-hat="${esc(h)}">${esc(h)}</button>`
+      ).join("");
+      $("hatChips").querySelectorAll(".chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          state.selectedHat = c.dataset.hat;
+          renderHatChips();
+          renderSaha();
+        });
+      });
+    }
+
+    function renderSaha() {
+      const q = ($("searchSaha").value || "").trim().toLowerCase();
+      const rows = state.emirler.filter((e) => {
+        if (e.Durum === "Bitti") return false;
+        if (state.selectedHat !== "Tümü" && e.Hat !== state.selectedHat) return false;
+        if (!q) return true;
+        return [e.Urun_Kodu, e.Urun_Adi, e.Hat, e.Is_Emri_No].join(" ").toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        $("listSaha").innerHTML = `<div class="empty-state">Sahada aktif iş emri yok.</div>`;
+        return;
+      }
+
+      $("listSaha").innerHTML = rows.map((e) => {
+        const isStarted = e.Durum === "Başladı";
+        return `
+          <article class="card" data-id="${esc(e.ID)}">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${esc(e.Urun_Kodu)}</div>
+                <div class="card-code">${esc(e.Urun_Adi || "-")}</div>
+              </div>
+              <span class="badge ${isStarted ? "b-start" : "b-wait"}">${esc(e.Durum)}</span>
+            </div>
+            <div class="card-meta">
+              <span>Hat: <strong>${esc(e.Hat)}</strong></span>
+              <span>Hedef: <strong>${esc(e.Uretilecek_Miktar)} adet</strong></span>
+            </div>
+            <div class="card-actions">
+              ${isStarted
+                ? `<button type="button" class="act-btn act-done act-full" data-act="bitir" data-id="${esc(e.ID)}">✓ Bitti</button>`
+                : `<button type="button" class="act-btn act-start" data-act="baslat" data-id="${esc(e.ID)}">▶ Başladı</button>
+                   <button type="button" class="act-btn act-done" data-act="bitir" data-id="${esc(e.ID)}">✓ Bitti</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      $("listSaha").querySelectorAll(".act-btn").forEach((b) => {
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const rec = state.emirler.find((x) => String(x.ID) === String(b.dataset.id));
+          if (!rec) return;
+          if (b.dataset.act === "baslat") postData({ action: "baslat", ID: rec.ID });
+          else openBitirSheet(rec);
+        });
+      });
+
+      $("listSaha").querySelectorAll(".card").forEach((c) => {
+        c.addEventListener("click", () => {
+          const rec = state.emirler.find((x) => String(x.ID) === String(c.dataset.id));
+          if (rec) openEmirDetail(rec);
+        });
+      });
+    }
+
+    function openBitirSheet(rec) {
+      openSheet("Üretimi Bitir", `
+        <form id="formBitir">
+          <div style="margin-bottom:12px;font-size:13px;color:var(--muted)">
+            <strong style="color:var(--text)">${esc(rec.Urun_Kodu)}</strong> • ${esc(rec.Hat)}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Üretilen Gerçek Adet</label>
+            <input class="form-control" id="bitirMiktar" type="number" min="0" value="${esc(rec.Uretilecek_Miktar)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kapanış Notu (Opsiyonel)</label>
+            <textarea class="form-control" id="bitirNot">${esc(rec.Notlar || "")}</textarea>
+          </div>
+          <button type="submit" class="btn-success">✓ Tamamlandı Olarak Kaydet</button>
+        </form>
+      `);
+      $("formBitir").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        closeSheet();
+        await postData({
+          action: "bitir",
+          ID: rec.ID,
+          Uretilen_Miktar: Number($("bitirMiktar").value || 0),
+          Notlar: $("bitirNot").value.trim()
+        });
+      });
+    }
+
+    /* RENDER: GEÇMİŞ */
+    function renderGecmis() {
+      const q = ($("searchGecmis").value || "").trim().toLowerCase();
+      const rows = state.emirler
+        .filter((e) => e.Durum === "Bitti")
+        .filter((e) => !q || [e.Urun_Kodu, e.Urun_Adi, e.Hat, e.Is_Emri_No].join(" ").toLowerCase().includes(q))
+        .sort((a, b) => String(b.Bitis_Tarihi || "").localeCompare(String(a.Bitis_Tarihi || "")));
+
+      if (!rows.length) {
+        $("listGecmis").innerHTML = `<div class="empty-state">Henüz tamamlanmış iş emri yok.</div>`;
+        return;
+      }
+
+      $("listGecmis").innerHTML = rows.map((e) => `
+        <article class="card" data-id="${esc(e.ID)}">
+          <div class="card-top">
+            <div>
+              <div class="card-title">${esc(e.Urun_Kodu)}</div>
+              <div class="card-code">${esc(e.Urun_Adi || "-")}</div>
+            </div>
+            <span class="badge b-done">${esc(e.Uretilen_Miktar || e.Uretilecek_Miktar)} adet</span>
+          </div>
+          <div class="card-meta">
+            <span>Hat: <strong>${esc(e.Hat)}</strong></span>
+            <span>Bitiş: <strong>${esc(e.Bitis_Tarihi || "-")}</strong></span>
+          </div>
+        </article>
+      `).join("");
+
+      $("listGecmis").querySelectorAll(".card").forEach((c) => {
+        c.addEventListener("click", () => {
+          const rec = state.emirler.find((x) => String(x.ID) === String(c.dataset.id));
+          if (rec) openEmirDetail(rec);
+        });
+      });
+    }
+
+    function openEmirDetail(e) {
+      openDetail(e.Urun_Kodu || "İş Emri", `
+        <div class="section-card">
+          <div class="info-row"><span>İş Emri No</span><strong>${esc(e.Is_Emri_No || "-")}</strong></div>
+          <div class="info-row"><span>Hat</span><strong>${esc(e.Hat)}</strong></div>
+          <div class="info-row"><span>Ürün Adı</span><strong>${esc(e.Urun_Adi || "-")}</strong></div>
+          <div class="info-row"><span>Hedef / Üretilen</span><strong>${esc(e.Uretilecek_Miktar)} / ${esc(e.Uretilen_Miktar || 0)}</strong></div>
+          <div class="info-row"><span>Durum</span><strong>${esc(e.Durum)}</strong></div>
+          <div class="info-row"><span>Başlama</span><strong>${esc(e.Baslama_Tarihi || "-")}</strong></div>
+          <div class="info-row"><span>Bitiş</span><strong>${esc(e.Bitis_Tarihi || "-")}</strong></div>
+          <div class="info-row"><span>Notlar</span><strong>${esc(e.Notlar || "-")}</strong></div>
+        </div>
+        ${e.Durum !== "Bitti" ? `<button type="button" class="btn-success" id="dtBitir">✓ Bitti Olarak Kapat</button>` : ""}
+        <button type="button" class="btn-danger" id="dtSil">İş Emrini Sil</button>
+      `);
+      const bt = $("dtBitir");
+      if (bt) bt.addEventListener("click", () => { closeDetail(); openBitirSheet(e); });
+      $("dtSil").addEventListener("click", async () => {
+        closeDetail();
+        await postData({ action: "sil", ID: e.ID });
+      });
+    }
+
+    /* KATALOG AUTOCOMPLETE */
+    function renderKatalogDatalist() {
+      $("katalogList").innerHTML = state.katalog.map((k) => {
+        const hatBilgi = k.Varsayilan_Hat ? ` (${esc(k.Varsayilan_Hat)})` : "";
+        return `<option value="${esc(k.Stok_Kodu)}">${esc(k.Stok_Adi)}${hatBilgi}</option>`;
+      }).join("");
+    }
+
+    function selectHatPick(hat) {
+      $("newHat").value = hat;
+      $("newHatGrid").querySelectorAll(".hat-pick").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.hat === hat);
+      });
+    }
+
+    $("newHatGrid").querySelectorAll(".hat-pick").forEach((b) => {
+      b.addEventListener("click", () => selectHatPick(b.dataset.hat));
+    });
+
+    // Kullanıcı Not alanına kendisi yazarsa otomatik üzerine yazmayı engelle
+    $("newNot").addEventListener("input", function () {
+      this.dataset.manualEdit = this.value.trim() !== "" ? "true" : "false";
+    });
+
+    $("newKod").addEventListener("input", () => {
+      const val = $("newKod").value.trim().toUpperCase();
+      const hit = state.katalog.find((k) => String(k.Stok_Kodu).trim().toUpperCase() === val);
+      if (hit) {
+        $("newAd").value = hit.Stok_Adi || "";
+        // Varsayılan hat boşsa mevcut seçime dokunma, doluysa otomatik seç
+        const rawHat = String(hit.Varsayilan_Hat || "").trim();
+        if (rawHat && HATLAR.includes(rawHat)) {
+          selectHatPick(rawHat);
+        }
+        // Tablodaki açıklamayı (Notlar veya Durum) Not alanına otomatik aktar
+        const eslesenEmir = state.emirler.find((e) =>
+          String(e.Urun_Kodu || "").trim().toUpperCase() === val && (e.Notlar || e.Durum)
+        );
+        const aciklama = String(eslesenEmir?.Notlar || eslesenEmir?.Durum || "").trim();
+        if (aciklama && $("newNot").dataset.manualEdit !== "true") {
+          $("newNot").value = aciklama;
+        }
+      }
+    });
+
+    $("formNewEmir").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await postData({
+        action: "addEmir",
+        Hat: $("newHat").value,
+        Urun_Kodu: $("newKod").value.trim(),
+        Urun_Adi: $("newAd").value.trim() || $("newKod").value.trim(),
+        Uretilecek_Miktar: Number($("newMiktar").value || 0),
+        Notlar: $("newNot").value.trim()
+      });
+      $("formNewEmir").reset();
+      $("newNot").dataset.manualEdit = "false";
+      $("newMiktar").value = "100";
+      selectHatPick($("newHat").value || "Seri İmalat");
+      switchTab("saha");
+    });
+
+    /* PERIOD TABS */
+    $("periodTabs").querySelectorAll(".period-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.period = b.dataset.p;
+        $("periodTabs").querySelectorAll(".period-btn").forEach((x) => x.classList.toggle("active", x === b));
+        renderRapor();
+      });
+    });
+
+    $("searchSaha").addEventListener("input", renderSaha);
+    $("searchGecmis").addEventListener("input", renderGecmis);
+    $("btnRefresh").addEventListener("click", fetchData);
+
+    function renderAll() {
+      renderRapor();
+      renderHatChips();
+      renderSaha();
+      renderGecmis();
+      renderKatalogDatalist();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+
+    window.addEventListener("load", () => {
+      renderAll();
+      fetchData();
+    });
+  </script>
+</body>
+</html>
   <style>
     :root {
       --bg: #f1f5f9;
