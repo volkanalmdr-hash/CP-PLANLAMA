@@ -671,6 +671,90 @@
       border-color: var(--accent);
     }
 
+    /* Smart Autocomplete Dropdown */
+    .ac-wrapper {
+      position: relative;
+    }
+    .ac-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 50;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+    .ac-list.open {
+      display: block;
+    }
+    .ac-item {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ac-item:last-child {
+      border-bottom: none;
+    }
+    .ac-item:active {
+      background: #eff6ff;
+    }
+    .ac-item-code {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .ac-item-name {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .ac-item-hat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #dbeafe;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Quick Quantity Buttons */
+    .qty-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .qty-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .qty-chip:active {
+      background: #e2e8f0;
+      transform: scale(0.97);
+    }
+    .qty-chip.reset {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
     /* Toast */
     .toast {
       position: absolute;
@@ -800,7 +884,8 @@
       API_URL: "cp_saha_api_url",
       API_PASS: "cp_saha_api_pass",
       CACHE: "cp_saha_data_cache",
-      FETCHED_ONCE: "cp_saha_fetched_once"
+      FETCHED_ONCE: "cp_saha_fetched_once",
+      LAST_HAT: "cp_last_hat"
     };
 
     const HATLAR = ["Tümü", "Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
@@ -1481,12 +1566,19 @@
     }
 
     function openNewEmirDetail() {
-      const hatOpts = HATLAR.filter((h) => h !== "Tümü").map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join("");
+      const lastHat = localStorage.getItem(STORAGE_KEYS.LAST_HAT) || "";
+      const validHats = HATLAR.filter((h) => h !== "Tümü");
+      const defaultHat = validHats.includes(lastHat) ? lastHat : validHats[0];
+      const hatOpts = validHats
+        .map((h) => `<option value="${escapeHtml(h)}" ${h === defaultHat ? "selected" : ""}>${escapeHtml(h)}</option>`)
+        .join("");
+
       const html = `
         <form id="newEmirForm" class="info-card">
-          <div class="form-group">
-            <label class="form-label">Ürün Kodu</label>
-            <input type="text" id="newKod" class="form-control" list="katalogList" placeholder="Örn: ÇP 405020 E" required />
+          <div class="form-group ac-wrapper">
+            <label class="form-label">Ürün Kodu (veya ürün adıyla ara)</label>
+            <input type="text" id="newKod" class="form-control" autocomplete="off" placeholder="Örn: ÇP 405020 E veya pano adı..." required />
+            <div class="ac-list no-scrollbar" id="newKodDropdown"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Ürün Adı</label>
@@ -1499,6 +1591,12 @@
           <div class="form-group">
             <label class="form-label">Üretilecek Miktar (Adet)</label>
             <input type="number" id="newMiktar" class="form-control" min="1" placeholder="Örn: 500" required />
+            <div class="qty-chips" id="newQtyChips">
+              <button type="button" class="qty-chip" data-add="10">+10</button>
+              <button type="button" class="qty-chip" data-add="50">+50</button>
+              <button type="button" class="qty-chip" data-add="100">+100</button>
+              <button type="button" class="qty-chip reset" data-reset="1">Sıfırla</button>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Notlar</label>
@@ -1509,27 +1607,112 @@
       `;
       openDetail("Yeni İş Emri Aç", html);
 
-      $("newKod").addEventListener("input", (ev) => {
-        const val = ev.target.value.trim().toUpperCase();
-        const found = state.katalog.find((k) => String(k.Stok_Kodu || "").toUpperCase() === val);
-        if (found) {
-          if (found.Stok_Adi) $("newAd").value = found.Stok_Adi;
-          if (found.Varsayilan_Hat) $("newHat").value = found.Varsayilan_Hat;
+      const kodInput = $("newKod");
+      const adInput = $("newAd");
+      const hatSelect = $("newHat");
+      const dropdown = $("newKodDropdown");
+
+      const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
+
+      const renderAcList = (query) => {
+        const q = toTrLower(query).trim();
+        if (!q) {
+          dropdown.classList.remove("open");
+          dropdown.innerHTML = "";
+          return;
         }
+        const matches = state.katalog
+          .filter((k) => toTrLower(k.Stok_Kodu).includes(q) || toTrLower(k.Stok_Adi).includes(q))
+          .slice(0, 15);
+
+        if (!matches.length) {
+          dropdown.classList.remove("open");
+          dropdown.innerHTML = "";
+          return;
+        }
+
+        dropdown.innerHTML = matches.map((k, idx) => `
+          <div class="ac-item" data-idx="${idx}">
+            <div style="min-width:0;">
+              <div class="ac-item-code">${escapeHtml(k.Stok_Kodu)}</div>
+              <div class="ac-item-name">${escapeHtml(k.Stok_Adi || "-")}</div>
+            </div>
+            ${k.Varsayilan_Hat ? `<span class="ac-item-hat">${escapeHtml(k.Varsayilan_Hat)}</span>` : ""}
+          </div>
+        `).join("");
+        dropdown.classList.add("open");
+
+        dropdown.querySelectorAll(".ac-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            const chosen = matches[Number(item.dataset.idx)];
+            if (!chosen) return;
+            kodInput.value = chosen.Stok_Kodu || "";
+            if (chosen.Stok_Adi) adInput.value = chosen.Stok_Adi;
+            if (chosen.Varsayilan_Hat && validHats.includes(chosen.Varsayilan_Hat)) {
+              hatSelect.value = chosen.Varsayilan_Hat;
+            }
+            dropdown.classList.remove("open");
+          });
+        });
+      };
+
+      kodInput.addEventListener("input", (ev) => {
+        renderAcList(ev.target.value);
+        const val = toTrLower(ev.target.value).trim();
+        const exact = state.katalog.find((k) => toTrLower(k.Stok_Kodu).trim() === val);
+        if (exact) {
+          if (exact.Stok_Adi) adInput.value = exact.Stok_Adi;
+          if (exact.Varsayilan_Hat && validHats.includes(exact.Varsayilan_Hat)) {
+            hatSelect.value = exact.Varsayilan_Hat;
+          }
+        }
+      });
+
+      kodInput.addEventListener("focus", () => {
+        if (kodInput.value.trim()) renderAcList(kodInput.value);
+      });
+
+      document.addEventListener("click", function closeAcOnOutside(ev) {
+        if (!$("newKodDropdown")) {
+          document.removeEventListener("click", closeAcOnOutside);
+          return;
+        }
+        if (!ev.target.closest(".ac-wrapper")) {
+          dropdown.classList.remove("open");
+        }
+      });
+
+      // Hızlı miktar butonları
+      $("newQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = $("newMiktar");
+          if (btn.dataset.reset) {
+            input.value = "";
+          } else {
+            const current = Number(input.value || 0);
+            input.value = current + Number(btn.dataset.add || 0);
+          }
+        });
       });
 
       $("newEmirForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const submitBtn = ev.target.querySelector('button[type="submit"]');
+        const selectedHat = hatSelect.value;
         const res = await postAction({
           action: "addEmir",
-          Hat: $("newHat").value,
-          Urun_Kodu: $("newKod").value.trim(),
-          Urun_Adi: $("newAd").value.trim(),
+          Hat: selectedHat,
+          Urun_Kodu: kodInput.value.trim(),
+          Urun_Adi: adInput.value.trim(),
           Uretilecek_Miktar: Number($("newMiktar").value || 0),
           Notlar: $("newNot").value.trim()
         }, submitBtn);
-        if (res && res.ok === true) closeDetail();
+        if (res && res.ok === true) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat);
+          } catch (_) {}
+          closeDetail();
+        }
       });
     }
 
@@ -1566,6 +1749,12 @@
           <div class="form-group">
             <label class="form-label">Üretilen Miktar (${escapeHtml(e.Urun_Kodu || "")})</label>
             <input type="number" id="bitirMiktar" class="form-control" min="0" value="${Number(e.Uretilecek_Miktar || 0)}" required />
+            <div class="qty-chips" id="bitirQtyChips">
+              <button type="button" class="qty-chip" data-add="10">+10</button>
+              <button type="button" class="qty-chip" data-add="50">+50</button>
+              <button type="button" class="qty-chip" data-add="100">+100</button>
+              <button type="button" class="qty-chip reset" data-reset="1">Sıfırla</button>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Not</label>
@@ -1575,6 +1764,19 @@
         </form>
       `;
       openSheet("İş Emrini Bitir", html);
+
+      $("bitirQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = $("bitirMiktar");
+          if (btn.dataset.reset) {
+            input.value = "";
+          } else {
+            const current = Number(input.value || 0);
+            input.value = current + Number(btn.dataset.add || 0);
+          }
+        });
+      });
+
       $("bitirForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const submitBtn = ev.target.querySelector('button[type="submit"]');
