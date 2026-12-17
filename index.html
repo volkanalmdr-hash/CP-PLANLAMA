@@ -429,11 +429,8 @@
       flex-direction: column;
       z-index: 65;
       box-shadow: -8px 0 30px rgba(0, 0, 0, 0.22);
-      will-change: transform;
-      touch-action: pan-y;
     }
     .detail-panel.open { transform: translateX(0); }
-    .detail-panel.dragging { transition: none !important; }
     .app-header,
     .app-content {
       transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
@@ -871,10 +868,7 @@
     function openDetail(title, html, skipHistory = false) {
       $("detailTitle").textContent = title || "Detay";
       $("detailBody").innerHTML = html;
-      $("detailBackdrop").style.opacity = "";
       $("detailBackdrop").classList.add("open");
-      $("detailPanel").classList.remove("dragging");
-      $("detailPanel").style.transform = "";
       $("detailPanel").classList.add("open");
       $("detailPanel").setAttribute("aria-hidden", "false");
       document.querySelector(".app-shell").classList.add("detail-open");
@@ -885,113 +879,14 @@
 
     function closeDetail(fromPopState = false) {
       const wasOpen = $("detailPanel").classList.contains("open");
-      const bgLayers = [
-        document.querySelector(".app-header"),
-        document.querySelector(".app-content")
-      ].filter(Boolean);
-      $("detailBackdrop").style.opacity = "";
       $("detailBackdrop").classList.remove("open");
-      $("detailPanel").classList.remove("dragging");
-      $("detailPanel").style.transform = "";
       $("detailPanel").classList.remove("open");
       $("detailPanel").setAttribute("aria-hidden", "true");
-      bgLayers.forEach((el) => {
-        el.style.transition = "";
-        el.style.transform = "";
-      });
       document.querySelector(".app-shell").classList.remove("detail-open");
       if (wasOpen && !fromPopState && history.state && history.state.panel === "detail") {
         try { history.back(); } catch (_) {}
       }
     }
-
-    /* DETAY PANELİ SAĞA/SOLA KAYDIRARAK KAPATMA (SWIPE BACK) */
-    (function initDetailSwipe() {
-      const panel = $("detailPanel");
-      const backdrop = $("detailBackdrop");
-      const bgLayers = [
-        document.querySelector(".app-header"),
-        document.querySelector(".app-content")
-      ].filter(Boolean);
-      let startX = 0;
-      let startY = 0;
-      let dx = 0;
-      let dragging = false;
-      let axisLocked = false;
-
-      function resetSwipeVisuals() {
-        dragging = false;
-        axisLocked = false;
-        panel.classList.remove("dragging");
-        backdrop.style.opacity = "";
-        bgLayers.forEach((el) => {
-          el.style.transition = "";
-          el.style.transform = "";
-        });
-      }
-
-      panel.addEventListener("touchstart", (e) => {
-        if (!panel.classList.contains("open")) return;
-        const tag = (e.target.tagName || "").toLowerCase();
-        if (tag === "input" || tag === "textarea" || tag === "select") return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        dx = 0;
-        dragging = true;
-        axisLocked = false;
-      }, { passive: true });
-
-      panel.addEventListener("touchmove", (e) => {
-        if (!dragging) return;
-        const moveX = e.touches[0].clientX - startX;
-        const moveY = e.touches[0].clientY - startY;
-
-        if (!axisLocked) {
-          if (Math.abs(moveY) > 10 && Math.abs(moveY) > Math.abs(moveX)) {
-            dragging = false;
-            return;
-          }
-          if (Math.abs(moveX) > 10) {
-            axisLocked = true;
-            panel.classList.add("dragging");
-            bgLayers.forEach((el) => { el.style.transition = "none"; });
-          } else {
-            return;
-          }
-        }
-
-        const isEdgeSwipeLeft = startX > window.innerWidth - 40 && moveX < 0;
-        if (moveX > 0 || isEdgeSwipeLeft) {
-          dx = Math.abs(moveX);
-          const w = panel.offsetWidth || window.innerWidth || 1;
-          const progress = Math.min(dx / w, 1);
-          panel.style.transform = `translate3d(${dx}px, 0, 0)`;
-          backdrop.style.opacity = String(1 - progress * 0.65);
-          bgLayers.forEach((el) => {
-            el.style.transform = `translate3d(${-28 * (1 - progress)}%, 0, 0)`;
-          });
-        }
-      }, { passive: true });
-
-      panel.addEventListener("touchend", () => {
-        if (!dragging) return;
-        const shouldClose = dx > 80;
-        resetSwipeVisuals();
-        if (shouldClose) {
-          closeDetail();
-        } else {
-          panel.style.transform = "";
-        }
-        dx = 0;
-      });
-
-      panel.addEventListener("touchcancel", () => {
-        if (!dragging) return;
-        resetSwipeVisuals();
-        panel.style.transform = "";
-        dx = 0;
-      });
-    })();
 
     function openSheet(title, html, skipHistory = false) {
       $("sheetTitle").textContent = title || "";
