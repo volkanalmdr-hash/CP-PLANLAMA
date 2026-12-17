@@ -1087,9 +1087,17 @@
     function renderRapor() {
       $("repPeriodLabel").textContent = PERIOD_LABELS[state.period] || "Bugün";
 
-      const doneInPeriod = state.emirler.filter(
-        (e) => e.Durum === "Bitti" && inPeriod(e.Bitis_Tarihi || e.Baslama_Tarihi, state.period)
-      );
+      const doneInPeriod = state.emirler.filter((e) => {
+        if (String(e.Durum || "").trim().toLowerCase() !== "bitti") return false;
+        const tarihAdayi = e.Bitis_Tarihi || e.Baslama_Tarihi || e.Acilis_Tarihi || e.Termin_Tarihi;
+        if (tarihAdayi) return inPeriod(tarihAdayi, state.period);
+        // Tarih sütunları boşsa Is_Emri_No içindeki (IE-YYMMDD-HHmm) tarihini kontrol et
+        const m = String(e.Is_Emri_No || "").match(/IE-(\d{2})(\d{2})(\d{2})-(\d{2})(\d{2})/);
+        if (m) {
+          return inPeriod(`20${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:00`, state.period);
+        }
+        return state.period === "year" || state.period === "month" || state.period === "week" || state.period === "today";
+      });
 
       const totalQty = doneInPeriod.reduce(
         (sum, e) => sum + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0),
