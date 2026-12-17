@@ -126,7 +126,7 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 12px 12px calc(var(--tab-h) + 24px);
+      padding: 12px 12px 92px;
       scrollbar-width: none; /* Firefox */
       -ms-overflow-style: none; /* IE/Edge */
     }
@@ -206,12 +206,18 @@
 
     .chip-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .chip-row::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 7px 11px;
+      flex-shrink: 0;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -225,6 +231,30 @@
       border-color: var(--primary);
       color: #fff;
     }
+
+    /* COMPACT 4-KPI BAR */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .kpi-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .kpi-mini:active { transform: scale(0.95); }
+    .kpi-mini.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .kpi-mini-val { font-size: 17px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .kpi-mini-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 700; }
 
     /* REPORT KPI */
     .kpi-grid-2 {
@@ -609,23 +639,118 @@
       justify-content: space-between;
       align-items: center;
     }
-    .sheet-title { font-size: 16px; font-weight: 800; }
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
     .sheet-close {
-      border: none;
-      background: #f1f5f9;
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: 18px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
-    .sheet-body { padding: 14px 16px 22px; overflow-y: auto; }
+    .sheet-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+    }
+    .badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* COMPACT HISTORY STRIP */
+    .mini-done-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-done-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .mini-done-item:active { background: var(--soft); }
+    .mini-done-left { min-width: 0; }
+    .mini-done-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-done-sub { font-size: 11px; color: var(--muted); }
+    .mini-done-qty {
+      flex-shrink: 0;
+      background: var(--success-soft);
+      color: #047857;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    /* FAB (+ BUTTON) */
+    .fab-btn {
+      position: absolute;
+      right: 16px;
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 35;
+      transition: transform 0.2s var(--ease), opacity 0.2s ease;
+    }
+    .fab-btn:active { transform: scale(0.92); }
+    .app-shell.detail-open .fab-btn {
+      transform: translateX(-28%) scale(0.85);
+      opacity: 0.4;
+      pointer-events: none;
+    }
 
     /* TOAST */
     .toast {
       position: absolute;
       left: 50%;
-      bottom: calc(var(--tab-h) + 16px);
+      bottom: 24px;
       transform: translateX(-50%) translateY(16px);
       background: rgba(15, 23, 42, 0.94);
       color: #fff;
@@ -648,8 +773,8 @@
     <!-- HEADER -->
     <header class="app-header">
       <div>
-        <div class="h-title" id="headerTitle">Rapor</div>
-        <div class="h-sub">Çetinkaya Pano Saha Takip</div>
+        <div class="h-title" id="headerTitle">Çetinkaya Pano</div>
+        <div class="h-sub">Saha Takip & Üretim Özeti</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button class="icon-btn" id="btnSettings" type="button" aria-label="Ayarlar">
@@ -671,131 +796,68 @@
       <span id="ptrText">Yenilemek için çekin</span>
     </div>
 
-    <!-- CONTENT -->
+    <!-- SINGLE COMPACT DASHBOARD CONTENT -->
     <main class="app-content" id="appContent">
-      <section class="tab-view active" id="tab-rapor">
-        <div class="period-tabs" id="periodTabs">
-          <button class="period-btn active" data-p="today" type="button">Bugün</button>
-          <button class="period-btn" data-p="week" type="button">Bu Hafta</button>
-          <button class="period-btn" data-p="month" type="button">Bu Ay</button>
-          <button class="period-btn" data-p="year" type="button">Bu Yıl</button>
+      <!-- 1. Dönem Seçici -->
+      <div class="period-tabs" id="periodTabs" style="margin-bottom:8px;">
+        <button class="period-btn active" data-p="today" type="button">Bugün</button>
+        <button class="period-btn" data-p="week" type="button">Hafta</button>
+        <button class="period-btn" data-p="month" type="button">Ay</button>
+        <button class="period-btn" data-p="year" type="button">Yıl</button>
+      </div>
+
+      <!-- 2. 4'lü Kompakt KPI Bar -->
+      <div class="kpi-grid-4">
+        <div class="kpi-mini" id="kpiUretilen" title="Rapor detayını aç">
+          <div class="kpi-mini-val" id="repTotalQty" style="color:var(--success)">0</div>
+          <div class="kpi-mini-lbl">Üretilen</div>
         </div>
-
-        <div class="kpi-grid-2">
-          <div class="kpi-big">
-            <div class="kpi-big-val" id="repTotalQty" style="color:var(--success)">0</div>
-            <div class="kpi-big-lbl">Üretilen Adet</div>
-          </div>
-          <div class="kpi-big">
-            <div class="kpi-big-val" id="repDoneCount">0</div>
-            <div class="kpi-big-lbl">Biten İş Emri</div>
-          </div>
+        <div class="kpi-mini" id="kpiBiten" title="Tüm geçmişi aç">
+          <div class="kpi-mini-val" id="repDoneCount">0</div>
+          <div class="kpi-mini-lbl">Biten</div>
         </div>
-
-        <div class="section-card">
-          <div class="section-title">
-            <span>Hat Bazında Üretim</span>
-            <span id="repPeriodLabel" style="color:var(--muted);font-size:12px;">Bugün</span>
-          </div>
-          <div id="repLineBars"></div>
+        <div class="kpi-mini" id="kpiBasladi" title="Başladı olanları filtrele">
+          <div class="kpi-mini-val" id="repStartedCount" style="color:#1d4ed8">0</div>
+          <div class="kpi-mini-lbl">Başladı</div>
         </div>
-
-        <div class="section-card">
-          <div class="section-title"><span>Sahadaki Aktif İşler</span></div>
-          <div class="kpi-grid-2" style="margin-bottom:0">
-            <div class="kpi-big" style="background:var(--accent-soft);border-color:transparent">
-              <div class="kpi-big-val" id="repStartedCount" style="color:#1d4ed8">0</div>
-              <div class="kpi-big-lbl" style="color:#1d4ed8">Başladı</div>
-            </div>
-            <div class="kpi-big" style="background:var(--warning-soft);border-color:transparent">
-              <div class="kpi-big-val" id="repWaitingCount" style="color:#b45309">0</div>
-              <div class="kpi-big-lbl" style="color:#b45309">Bekliyor</div>
-            </div>
-          </div>
+        <div class="kpi-mini" id="kpiBekliyor" title="Bekleyenleri filtrele">
+          <div class="kpi-mini-val" id="repWaitingCount" style="color:#b45309">0</div>
+          <div class="kpi-mini-lbl">Bekliyor</div>
         </div>
-      </section>
+      </div>
 
-      <!-- 2. SAHA TAKİP -->
-      <section class="tab-view" id="tab-saha">
-        <div class="chip-row" id="hatChips"></div>
-        <div class="search-box">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchSaha" type="search" placeholder="Ürün kodu veya ad ara..." />
-        </div>
-        <div class="card-list" id="listSaha"></div>
-      </section>
+      <!-- 3. Hat Filtresi ve Arama -->
+      <div class="chip-row" id="hatChips"></div>
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchSaha" type="search" placeholder="Ürün kodu, ad veya iş emri ara..." />
+      </div>
 
-      <!-- 3. İŞ EMRİ AÇ -->
-      <section class="tab-view" id="tab-ac">
-        <form id="formNewEmir" class="section-card">
-          <div class="section-title"><span>Yeni İş Emri Aç</span></div>
+      <!-- 4. Aktif İş Emirleri -->
+      <div class="section-head">
+        <span>Sahadaki İş Emirleri</span>
+        <button type="button" class="link-btn" id="btnOpenRaporDetail">Rapor Detayı →</button>
+      </div>
+      <div class="card-list" id="listSaha"></div>
 
-          <div class="form-group">
-            <label class="form-label">Hat Seç</label>
-            <div class="hat-grid" id="newHatGrid">
-              <button type="button" class="hat-pick selected" data-hat="Seri İmalat">Seri İmalat</button>
-              <button type="button" class="hat-pick" data-hat="Kollektör">Kollektör</button>
-              <button type="button" class="hat-pick" data-hat="Punch-Lazer">Punch-Lazer</button>
-              <button type="button" class="hat-pick" data-hat="Etanj-KE">Etanj-KE</button>
-              <button type="button" class="hat-pick" data-hat="-5 Pres" style="grid-column: 1 / -1;">-5 Pres</button>
-            </div>
-            <input type="hidden" id="newHat" value="Seri İmalat" />
-          </div>
+      <!-- 5. Son Bitenler (Kompakt Geçmiş) -->
+      <div class="section-head" style="margin-top:16px;">
+        <span>Son Bitenler</span>
+        <button type="button" class="link-btn" id="btnOpenGecmisDetail">Tümünü Gör →</button>
+      </div>
+      <div class="mini-done-list" id="miniDoneList"></div>
 
-          <div class="form-group">
-            <label class="form-label">Ürün Kodu</label>
-            <input class="form-control" id="newKod" list="katalogList" placeholder="Örn: ÇP 403020 Y" required />
-            <datalist id="katalogList"></datalist>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Ürün Adı</label>
-            <input class="form-control" id="newAd" placeholder="Ürün adı (katalogda varsa otomatik dolar)" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Üretilecek Miktar</label>
-            <input class="form-control" id="newMiktar" type="number" min="1" value="100" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Not (Opsiyonel)</label>
-            <textarea class="form-control" id="newNot" placeholder="Varsa kısa not..."></textarea>
-          </div>
-
-          <button type="submit" class="btn-primary">İş Emrini Kaydet</button>
-        </form>
-      </section>
-
-      <!-- 4. GEÇMİŞ -->
-      <section class="tab-view" id="tab-gecmis">
-        <div class="search-box">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchGecmis" type="search" placeholder="Biten işlerde ara (kod, ad, hat)..." />
-        </div>
-        <div class="card-list" id="listGecmis"></div>
-      </section>
+      <!-- Katalog Autocomplete Listesi (Yeni İş Emri ve Düzenle için ortak) -->
+      <datalist id="katalogList"></datalist>
     </main>
 
-    <!-- BOTTOM TAB BAR -->
-    <nav class="bottom-tabbar">
-      <button class="tab-btn active" data-tab="rapor" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <span>Rapor</span>
-      </button>
-      <button class="tab-btn" data-tab="saha" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>Saha Takip</span>
-      </button>
-      <button class="tab-btn" data-tab="ac" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        <span>İş Emri Aç</span>
-      </button>
-      <button class="tab-btn" data-tab="gecmis" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15 15"/></svg>
-        <span>Geçmiş</span>
-      </button>
-    </nav>
+    <!-- YÜZEN "+" BUTONU (YENİ İŞ EMRİ AÇ) -->
+    <button type="button" class="fab-btn" id="btnFabNew" aria-label="Yeni İş Emri Aç">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
 
     <!-- SLIDE-OVER DETAIL -->
     <div class="backdrop" id="detailBackdrop"></div>
@@ -841,9 +903,9 @@
     const TAB_TITLES = { rapor: "Rapor", saha: "Saha Takip", ac: "İş Emri Aç", gecmis: "Geçmiş" };
 
     const state = {
-      activeTab: "rapor",
       period: "today",
       selectedHat: "Tümü",
+      statusFilter: "all", // all | basladi | bekliyor
       emirler: [],
       katalog: []
     };
@@ -1009,8 +1071,8 @@
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
     }
-
-    function openDetail(title, html) {
+    /* DETAIL & SHEET HELPERS */
+    function openDetail(title, html, skipHistory = false) {
       $("detailTitle").textContent = title || "Detay";
       $("detailBody").innerHTML = html;
       $("detailBackdrop").classList.add("open");
@@ -1018,17 +1080,24 @@
       $("detailPanel").classList.add("open");
       $("detailPanel").setAttribute("aria-hidden", "false");
       document.querySelector(".app-shell").classList.add("detail-open");
+      if (!skipHistory) {
+        try { history.pushState({ panel: "detail" }, ""); } catch (_) {}
+      }
     }
 
-    function closeDetail() {
+    function closeDetail(fromPopState = false) {
+      const wasOpen = $("detailPanel").classList.contains("open");
       $("detailBackdrop").classList.remove("open");
       $("detailPanel").style.transform = "";
       $("detailPanel").classList.remove("open");
       $("detailPanel").setAttribute("aria-hidden", "true");
       document.querySelector(".app-shell").classList.remove("detail-open");
+      if (wasOpen && !fromPopState && history.state && history.state.panel === "detail") {
+        try { history.back(); } catch (_) {}
+      }
     }
 
-    /* DETAY PANELİ SAĞA KAYDIRARAK KAPATMA (SWIPE BACK) */
+    /* DETAY PANELİ SAĞA/SOLA KAYDIRARAK KAPATMA (SWIPE BACK) */
     (function initDetailSwipe() {
       const panel = $("detailPanel");
       let startX = 0;
@@ -1038,21 +1107,31 @@
 
       panel.addEventListener("touchstart", (e) => {
         if (!panel.classList.contains("open")) return;
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         dx = 0;
         dragging = true;
+        panel.classList.add("dragging");
       }, { passive: true });
 
       panel.addEventListener("touchmove", (e) => {
         if (!dragging) return;
-        const curX = e.touches[0].clientX;
-        const curY = e.touches[0].clientY;
-        const diffX = curX - startX;
-        const diffY = Math.abs(curY - startY);
-        if (diffX > 10 && diffX > diffY) {
-          dx = diffX;
-          panel.classList.add("dragging");
+        const moveX = e.touches[0].clientX - startX;
+        const moveY = e.touches[0].clientY - startY;
+        if (Math.abs(moveY) > Math.abs(moveX) && dx === 0) {
+          dragging = false;
+          panel.classList.remove("dragging");
+          return;
+        }
+        // Hem sağa kaydırmayı hem de sağ kenardan sola kaydırmayı destekle
+        const isEdgeSwipeLeft = startX > window.innerWidth - 40 && moveX < 0;
+        if (moveX > 0) {
+          dx = moveX;
+          panel.style.transform = `translateX(${dx}px)`;
+        } else if (isEdgeSwipeLeft) {
+          dx = Math.abs(moveX);
           panel.style.transform = `translateX(${dx}px)`;
         }
       }, { passive: true });
@@ -1061,44 +1140,68 @@
         if (!dragging) return;
         dragging = false;
         panel.classList.remove("dragging");
-        if (dx > 90) {
+        if (dx > 85) {
           closeDetail();
         } else {
           panel.style.transform = "";
         }
+        dx = 0;
       });
     })();
 
-    function openSheet(title, html) {
+    function openSheet(title, html, skipHistory = false) {
       $("sheetTitle").textContent = title || "";
       $("sheetBody").innerHTML = html;
       $("sheetBackdrop").classList.add("open");
       $("bottomSheet").classList.add("open");
       $("bottomSheet").setAttribute("aria-hidden", "false");
+      if (!skipHistory) {
+        try { history.pushState({ panel: "sheet" }, ""); } catch (_) {}
+      }
     }
 
-    function closeSheet() {
+    function closeSheet(fromPopState = false) {
+      const wasOpen = $("bottomSheet").classList.contains("open");
       $("sheetBackdrop").classList.remove("open");
       $("bottomSheet").classList.remove("open");
       $("bottomSheet").setAttribute("aria-hidden", "true");
+      if (wasOpen && !fromPopState && history.state && history.state.panel === "sheet") {
+        try { history.back(); } catch (_) {}
+      }
     }
 
-    /* RENDER: RAPOR */
-    function renderRapor() {
-      $("repPeriodLabel").textContent = PERIOD_LABELS[state.period] || "Bugün";
+    /* TELEFON SİSTEM GERİ HAREKETİ (ANDROID/iOS KENAR KAYDIRMA VE GERİ TUŞU) */
+    window.addEventListener("popstate", () => {
+      if ($("bottomSheet").classList.contains("open")) {
+        closeSheet(true);
+      } else if ($("detailPanel").classList.contains("open")) {
+        closeDetail(true);
+      }
+    });
 
-      const doneInPeriod = state.emirler.filter((e) => {
+    function renderKatalogDatalist() {
+      $("katalogList").innerHTML = state.katalog
+        .map((k) => `<option value="${esc(k.Stok_Kodu)}">${esc(k.Stok_Adi || "")}</option>`)
+        .join("");
+    }
+
+    /* YARDIMCI: DÖNEME GÖRE BİTEN İŞLER */
+    function getDoneInPeriod() {
+      return state.emirler.filter((e) => {
         if (String(e.Durum || "").trim().toLowerCase() !== "bitti") return false;
         const tarihAdayi = e.Bitis_Tarihi || e.Baslama_Tarihi || e.Acilis_Tarihi || e.Termin_Tarihi;
         if (tarihAdayi) return inPeriod(tarihAdayi, state.period);
-        // Tarih sütunları boşsa Is_Emri_No içindeki (IE-YYMMDD-HHmm) tarihini kontrol et
         const m = String(e.Is_Emri_No || "").match(/IE-(\d{2})(\d{2})(\d{2})-(\d{2})(\d{2})/);
         if (m) {
           return inPeriod(`20${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:00`, state.period);
         }
-        return state.period === "year" || state.period === "month" || state.period === "week" || state.period === "today";
+        return true;
       });
+    }
 
+    /* RENDER: ÜST 4'LÜ KPI */
+    function renderRapor() {
+      const doneInPeriod = getDoneInPeriod();
       const totalQty = doneInPeriod.reduce(
         (sum, e) => sum + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0),
         0
@@ -1109,15 +1212,25 @@
       $("repStartedCount").textContent = state.emirler.filter((e) => e.Durum === "Başladı").length;
       $("repWaitingCount").textContent = state.emirler.filter((e) => e.Durum !== "Bitti" && e.Durum !== "Başladı").length;
 
+      $("kpiBasladi").classList.toggle("active", state.statusFilter === "basladi");
+      $("kpiBekliyor").classList.toggle("active", state.statusFilter === "bekliyor");
+    }
+
+    /* DETAY SAYFASI: RAPOR DETAYI (SOLA KAYAR) */
+    function openRaporDetail() {
+      const doneInPeriod = getDoneInPeriod();
+      const totalQty = doneInPeriod.reduce(
+        (sum, e) => sum + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0),
+        0
+      );
       const lineTotals = {};
       HATLAR.forEach((h) => { lineTotals[h] = 0; });
       doneInPeriod.forEach((e) => {
         const hat = e.Hat || "Diğer";
         lineTotals[hat] = (lineTotals[hat] || 0) + Number(e.Uretilen_Miktar || e.Uretilecek_Miktar || 0);
       });
-
       const maxQty = Math.max(1, ...Object.values(lineTotals));
-      $("repLineBars").innerHTML = Object.entries(lineTotals)
+      const barsHtml = Object.entries(lineTotals)
         .map(([hat, qty]) => {
           const pct = Math.round((qty / maxQty) * 100);
           return `
@@ -1133,6 +1246,39 @@
           `;
         })
         .join("");
+
+      openDetail(`Rapor • ${PERIOD_LABELS[state.period] || "Bugün"}`, `
+        <div class="kpi-grid-2">
+          <div class="kpi-big">
+            <div class="kpi-big-val" style="color:var(--success)">${totalQty.toLocaleString("tr-TR")}</div>
+            <div class="kpi-big-lbl">Üretilen Adet</div>
+          </div>
+          <div class="kpi-big">
+            <div class="kpi-big-val">${doneInPeriod.length}</div>
+            <div class="kpi-big-lbl">Biten İş Emri</div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-title">
+            <span>Hat Bazında Üretim</span>
+            <span style="color:var(--muted);font-size:12px;">${PERIOD_LABELS[state.period] || "Bugün"}</span>
+          </div>
+          ${barsHtml}
+        </div>
+        <div class="section-card">
+          <div class="section-title"><span>Sahadaki Aktif İşler</span></div>
+          <div class="kpi-grid-2" style="margin-bottom:0">
+            <div class="kpi-big" style="background:var(--accent-soft);border-color:transparent">
+              <div class="kpi-big-val" style="color:#1d4ed8">${state.emirler.filter((e) => e.Durum === "Başladı").length}</div>
+              <div class="kpi-big-lbl" style="color:#1d4ed8">Başladı</div>
+            </div>
+            <div class="kpi-big" style="background:var(--warning-soft);border-color:transparent">
+              <div class="kpi-big-val" style="color:#b45309">${state.emirler.filter((e) => e.Durum !== "Bitti" && e.Durum !== "Başladı").length}</div>
+              <div class="kpi-big-lbl" style="color:#b45309">Bekliyor</div>
+            </div>
+          </div>
+        </div>
+      `);
     }
 
     /* RENDER: HAT CHIPS */
@@ -1158,13 +1304,15 @@
       const q = ($("searchSaha").value || "").trim().toLowerCase();
       const rows = state.emirler.filter((e) => {
         if (e.Durum === "Bitti") return false;
+        if (state.statusFilter === "basladi" && e.Durum !== "Başladı") return false;
+        if (state.statusFilter === "bekliyor" && e.Durum === "Başladı") return false;
         if (state.selectedHat !== "Tümü" && e.Hat !== state.selectedHat) return false;
         if (!q) return true;
         return [e.Urun_Kodu, e.Urun_Adi, e.Hat, e.Is_Emri_No].join(" ").toLowerCase().includes(q);
       });
 
       if (!rows.length) {
-        $("listSaha").innerHTML = `<div class="empty-state">Sahada aktif iş emri yok.</div>`;
+        $("listSaha").innerHTML = `<div class="empty-state">Bu filtreye uygun aktif iş emri yok.</div>`;
         return;
       }
 
@@ -1186,7 +1334,6 @@
             <div class="card-dates">
               <span>Açılış: <strong>${esc(getAcilisTarihi(e))}</strong></span>
               <span>Başlama: <strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></span>
-              <span>Bitiş: <strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></span>
             </div>
             <div class="card-actions">
               ${isStarted
@@ -1194,10 +1341,6 @@
                 : `<button type="button" class="act-btn act-start" data-act="baslat" data-id="${esc(e.ID)}">▶ Başladı</button>
                    <button type="button" class="act-btn act-done" data-act="bitir" data-id="${esc(e.ID)}">✓ Bitti</button>`
               }
-            </div>
-            <div class="card-actions-sub">
-              <button type="button" class="act-btn act-btn-sm act-edit" data-act="duzenle" data-id="${esc(e.ID)}">✎ Düzenle</button>
-              <button type="button" class="act-btn act-btn-sm act-del" data-act="sil" data-id="${esc(e.ID)}">🗑 Sil</button>
             </div>
           </article>
         `;
@@ -1210,8 +1353,6 @@
           if (!rec) return;
           if (b.dataset.act === "baslat") postData({ action: "baslat", ID: rec.ID });
           else if (b.dataset.act === "bitir") openBitirSheet(rec);
-          else if (b.dataset.act === "duzenle") openEditEmirSheet(rec);
-          else if (b.dataset.act === "sil") openDeleteConfirmSheet(rec);
         });
       });
 
@@ -1222,76 +1363,88 @@
         });
       });
     }
+    /* RENDER: SON BİTENLER (ANA SAYFA KOMPAKT ŞERİT) */
+    function renderGecmis() {
+      const doneAll = state.emirler
+        .filter((e) => e.Durum === "Bitti")
+        .sort((a, b) => String(b.Bitis_Tarihi || "").localeCompare(String(a.Bitis_Tarihi || "")));
 
-    function openBitirSheet(rec) {
-      openSheet("Üretimi Bitir", `
-        <form id="formBitir">
-          <div style="margin-bottom:12px;font-size:13px;color:var(--muted)">
-            <strong style="color:var(--text)">${esc(rec.Urun_Kodu)}</strong> • ${esc(rec.Hat)}
+      const recent = doneAll.slice(0, 3);
+      if (!recent.length) {
+        $("miniDoneList").innerHTML = `<div class="empty-state" style="padding:18px;">Henüz tamamlanmış iş emri yok.</div>`;
+        return;
+      }
+
+      $("miniDoneList").innerHTML = recent.map((e) => `
+        <div class="mini-done-item" data-id="${esc(e.ID)}">
+          <div class="mini-done-left">
+            <div class="mini-done-title">${esc(e.Urun_Kodu)}</div>
+            <div class="mini-done-sub">${esc(e.Hat)} • ${esc(formatShortDate(e.Bitis_Tarihi || e.Acilis_Tarihi))}</div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Üretilen Gerçek Adet</label>
-            <input class="form-control" id="bitirMiktar" type="number" min="0" value="${esc(rec.Uretilecek_Miktar)}" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Kapanış Notu (Opsiyonel)</label>
-            <textarea class="form-control" id="bitirNot">${esc(rec.Notlar || "")}</textarea>
-          </div>
-          <button type="submit" class="btn-success">✓ Tamamlandı Olarak Kaydet</button>
-        </form>
-      `);
-      $("formBitir").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        closeSheet();
-        await postData({
-          action: "bitir",
-          ID: rec.ID,
-          Uretilen_Miktar: Number($("bitirMiktar").value || 0),
-          Notlar: $("bitirNot").value.trim()
+          <span class="mini-done-qty">${esc(e.Uretilen_Miktar || e.Uretilecek_Miktar)} ad</span>
+        </div>
+      `).join("");
+
+      $("miniDoneList").querySelectorAll(".mini-done-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const rec = state.emirler.find((x) => String(x.ID) === String(el.dataset.id));
+          if (rec) openEmirDetail(rec);
         });
       });
     }
 
-    /* RENDER: GEÇMİŞ */
-    function renderGecmis() {
-      const q = ($("searchGecmis").value || "").trim().toLowerCase();
-      const rows = state.emirler
-        .filter((e) => e.Durum === "Bitti")
-        .filter((e) => !q || [e.Urun_Kodu, e.Urun_Adi, e.Hat, e.Is_Emri_No].join(" ").toLowerCase().includes(q))
-        .sort((a, b) => String(b.Bitis_Tarihi || "").localeCompare(String(a.Bitis_Tarihi || "")));
+    /* DETAY SAYFASI: TÜM GEÇMİŞ (SOLA KAYAR) */
+    function openGecmisDetail() {
+      openDetail("Tüm Biten İşler", `
+        <div class="search-box" style="margin-bottom:4px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchGecmisDetail" type="search" placeholder="Biten işlerde ara (kod, ad, hat)..." />
+        </div>
+        <div class="card-list" id="listGecmisDetail"></div>
+      `);
 
-      if (!rows.length) {
-        $("listGecmis").innerHTML = `<div class="empty-state">Henüz tamamlanmış iş emri yok.</div>`;
-        return;
-      }
+      const renderList = () => {
+        const q = ($("searchGecmisDetail").value || "").trim().toLowerCase();
+        const rows = state.emirler
+          .filter((e) => e.Durum === "Bitti")
+          .filter((e) => !q || [e.Urun_Kodu, e.Urun_Adi, e.Hat, e.Is_Emri_No].join(" ").toLowerCase().includes(q))
+          .sort((a, b) => String(b.Bitis_Tarihi || "").localeCompare(String(a.Bitis_Tarihi || "")));
 
-      $("listGecmis").innerHTML = rows.map((e) => `
-        <article class="card" data-id="${esc(e.ID)}">
-          <div class="card-top">
-            <div>
-              <div class="card-title">${esc(e.Urun_Kodu)}</div>
-              <div class="card-code">${esc(e.Urun_Adi || "-")}</div>
+        if (!rows.length) {
+          $("listGecmisDetail").innerHTML = `<div class="empty-state">Kayıt bulunamadı.</div>`;
+          return;
+        }
+        $("listGecmisDetail").innerHTML = rows.map((e) => `
+          <article class="card" data-id="${esc(e.ID)}">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${esc(e.Urun_Kodu)}</div>
+                <div class="card-code">${esc(e.Urun_Adi || "-")}</div>
+              </div>
+              <span class="badge b-done">${esc(e.Uretilen_Miktar || e.Uretilecek_Miktar)} adet</span>
             </div>
-            <span class="badge b-done">${esc(e.Uretilen_Miktar || e.Uretilecek_Miktar)} adet</span>
-          </div>
-          <div class="card-meta">
-            <span>Hat: <strong>${esc(e.Hat)}</strong></span>
-            <span>Hedef: <strong>${esc(e.Uretilecek_Miktar)} adet</strong></span>
-          </div>
-          <div class="card-dates">
-            <span>Açılış: <strong>${esc(getAcilisTarihi(e))}</strong></span>
-            <span>Başlama: <strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></span>
-            <span>Bitiş: <strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></span>
-          </div>
-        </article>
-      `).join("");
+            <div class="card-meta">
+              <span>Hat: <strong>${esc(e.Hat)}</strong></span>
+              <span>Hedef: <strong>${esc(e.Uretilecek_Miktar)} adet</strong></span>
+            </div>
+            <div class="card-dates">
+              <span>Açılış: <strong>${esc(getAcilisTarihi(e))}</strong></span>
+              <span>Başlama: <strong>${esc(formatShortDate(e.Baslama_Tarihi))}</strong></span>
+              <span>Bitiş: <strong>${esc(formatShortDate(e.Bitis_Tarihi))}</strong></span>
+            </div>
+          </article>
+        `).join("");
 
-      $("listGecmis").querySelectorAll(".card").forEach((c) => {
-        c.addEventListener("click", () => {
-          const rec = state.emirler.find((x) => String(x.ID) === String(c.dataset.id));
-          if (rec) openEmirDetail(rec);
+        $("listGecmisDetail").querySelectorAll(".card").forEach((c) => {
+          c.addEventListener("click", () => {
+            const rec = state.emirler.find((x) => String(x.ID) === String(c.dataset.id));
+            if (rec) openEmirDetail(rec);
+          });
         });
-      });
+      };
+
+      $("searchGecmisDetail").addEventListener("input", renderList);
+      renderList();
     }
 
     function openEmirDetail(e) {
@@ -1369,84 +1522,127 @@
       });
     }
 
+    function openBitirSheet(rec) {
+      openSheet("Üretimi Bitir", `
+        <form id="formBitir">
+          <div class="form-group">
+            <label class="form-label">${esc(rec.Urun_Kodu)} — Üretilen Miktar</label>
+            <input class="form-control" id="bitirMiktar" type="number" min="0" value="${esc(rec.Uretilecek_Miktar)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Not (Opsiyonel)</label>
+            <textarea class="form-control" id="bitirNot">${esc(rec.Notlar || "")}</textarea>
+          </div>
+          <button type="submit" class="btn-success">✓ Üretimi Tamamla</button>
+        </form>
+      `);
+      $("formBitir").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        closeSheet();
+        await postData({
+          action: "bitir",
+          ID: rec.ID,
+          Uretilen_Miktar: Number($("bitirMiktar").value || 0),
+          Notlar: $("bitirNot").value.trim()
+        });
+      });
+    }
+
     function openDeleteConfirmSheet(rec) {
       openSheet("İş Emrini Sil", `
-        <div style="margin-bottom:16px;font-size:14px;color:var(--text);">
-          <strong>${esc(rec.Urun_Kodu)}</strong> (${esc(rec.Hat)}) iş emrini silmek istediğinize emin misiniz?
+        <div class="form-group" style="font-size:13px;color:var(--muted);">
+          <strong>${esc(rec.Urun_Kodu)}</strong> (${esc(rec.Is_Emri_No || rec.ID)}) iş emrini silmek istediğinize emin misiniz?
         </div>
-        <button type="button" class="btn-danger" id="btnConfirmDelete" style="margin-bottom:8px;">Evet, Sil</button>
-        <button type="button" class="btn-primary" id="btnCancelDelete" style="background:#e2e8f0;color:var(--text);">Vazgeç</button>
+        <button type="button" class="btn-danger" id="btnConfirmDel">Evet, Sil</button>
       `);
-      $("btnConfirmDelete").addEventListener("click", async () => {
+      $("btnConfirmDel").addEventListener("click", async () => {
         closeSheet();
         await postData({ action: "sil", ID: rec.ID });
       });
-      $("btnCancelDelete").addEventListener("click", closeSheet);
     }
 
-    /* KATALOG AUTOCOMPLETE */
-    function renderKatalogDatalist() {
-      $("katalogList").innerHTML = state.katalog.map((k) => {
-        const hatBilgi = k.Varsayilan_Hat ? ` (${esc(k.Varsayilan_Hat)})` : "";
-        return `<option value="${esc(k.Stok_Kodu)}">${esc(k.Stok_Adi)}${hatBilgi}</option>`;
-      }).join("");
-    }
+    /* DETAY SAYFASI: YENİ İŞ EMRİ AÇ (SOLA KAYAR) */
+    function openNewEmirDetail() {
+      const hatBtns = HATLAR.map((h, i) => `
+        <button type="button" class="hat-pick ${i === 0 ? "selected" : ""}" data-hat="${esc(h)}" ${h === "-5 Pres" ? 'style="grid-column: 1 / -1;"' : ""}>${esc(h)}</button>
+      `).join("");
 
-    function selectHatPick(hat) {
-      $("newHat").value = hat;
+      openDetail("Yeni İş Emri Aç", `
+        <form id="formNewEmir" class="section-card" style="margin-bottom:0;">
+          <div class="form-group">
+            <label class="form-label">Hat Seç</label>
+            <div class="hat-grid" id="newHatGrid">${hatBtns}</div>
+            <input type="hidden" id="newHat" value="${esc(HATLAR[0])}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ürün Kodu</label>
+            <input class="form-control" id="newKod" list="katalogList" placeholder="Örn: ÇP 403020 Y" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ürün Adı</label>
+            <input class="form-control" id="newAd" placeholder="Ürün adı (katalogda varsa otomatik dolar)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Üretilecek Miktar</label>
+            <input class="form-control" id="newMiktar" type="number" min="1" value="100" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Not (Opsiyonel)</label>
+            <textarea class="form-control" id="newNot" placeholder="Varsa kısa not..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary">İş Emrini Kaydet</button>
+        </form>
+      `);
+
+      const selectHatPick = (hat) => {
+        $("newHat").value = hat;
+        $("newHatGrid").querySelectorAll(".hat-pick").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.hat === hat);
+        });
+      };
+
       $("newHatGrid").querySelectorAll(".hat-pick").forEach((b) => {
-        b.classList.toggle("selected", b.dataset.hat === hat);
+        b.addEventListener("click", () => selectHatPick(b.dataset.hat));
+      });
+
+      $("newNot").addEventListener("input", function () {
+        this.dataset.manualEdit = this.value.trim() !== "" ? "true" : "false";
+      });
+
+      $("newKod").addEventListener("input", () => {
+        const val = $("newKod").value.trim().toUpperCase();
+        const hit = state.katalog.find((k) => String(k.Stok_Kodu).trim().toUpperCase() === val);
+        if (hit) {
+          $("newAd").value = hit.Stok_Adi || "";
+          const rawHat = String(hit.Varsayilan_Hat || "").trim();
+          if (rawHat && HATLAR.includes(rawHat)) {
+            selectHatPick(rawHat);
+          }
+          const eslesenEmir = state.emirler.find((e) =>
+            String(e.Urun_Kodu || "").trim().toUpperCase() === val && (e.Notlar || e.Durum)
+          );
+          const aciklama = String(eslesenEmir?.Notlar || eslesenEmir?.Durum || "").trim();
+          if (aciklama && $("newNot").dataset.manualEdit !== "true") {
+            $("newNot").value = aciklama;
+          }
+        }
+      });
+
+      $("formNewEmir").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        closeDetail();
+        await postData({
+          action: "addEmir",
+          Hat: $("newHat").value,
+          Urun_Kodu: $("newKod").value.trim(),
+          Urun_Adi: $("newAd").value.trim() || $("newKod").value.trim(),
+          Uretilecek_Miktar: Number($("newMiktar").value || 0),
+          Notlar: $("newNot").value.trim()
+        });
       });
     }
 
-    $("newHatGrid").querySelectorAll(".hat-pick").forEach((b) => {
-      b.addEventListener("click", () => selectHatPick(b.dataset.hat));
-    });
-
-    // Kullanıcı Not alanına kendisi yazarsa otomatik üzerine yazmayı engelle
-    $("newNot").addEventListener("input", function () {
-      this.dataset.manualEdit = this.value.trim() !== "" ? "true" : "false";
-    });
-
-    $("newKod").addEventListener("input", () => {
-      const val = $("newKod").value.trim().toUpperCase();
-      const hit = state.katalog.find((k) => String(k.Stok_Kodu).trim().toUpperCase() === val);
-      if (hit) {
-        $("newAd").value = hit.Stok_Adi || "";
-        // Varsayılan hat boşsa mevcut seçime dokunma, doluysa otomatik seç
-        const rawHat = String(hit.Varsayilan_Hat || "").trim();
-        if (rawHat && HATLAR.includes(rawHat)) {
-          selectHatPick(rawHat);
-        }
-        // Tablodaki açıklamayı (Notlar veya Durum) Not alanına otomatik aktar
-        const eslesenEmir = state.emirler.find((e) =>
-          String(e.Urun_Kodu || "").trim().toUpperCase() === val && (e.Notlar || e.Durum)
-        );
-        const aciklama = String(eslesenEmir?.Notlar || eslesenEmir?.Durum || "").trim();
-        if (aciklama && $("newNot").dataset.manualEdit !== "true") {
-          $("newNot").value = aciklama;
-        }
-      }
-    });
-
-    $("formNewEmir").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await postData({
-        action: "addEmir",
-        Hat: $("newHat").value,
-        Urun_Kodu: $("newKod").value.trim(),
-        Urun_Adi: $("newAd").value.trim() || $("newKod").value.trim(),
-        Uretilecek_Miktar: Number($("newMiktar").value || 0),
-        Notlar: $("newNot").value.trim()
-      });
-      $("formNewEmir").reset();
-      $("newNot").dataset.manualEdit = "false";
-      $("newMiktar").value = "100";
-      selectHatPick($("newHat").value || "Seri İmalat");
-      switchTab("saha");
-    });
-
-    /* PERIOD TABS */
+    /* PERIOD TABS & KPI CLICKS */
     $("periodTabs").querySelectorAll(".period-btn").forEach((b) => {
       b.addEventListener("click", () => {
         state.period = b.dataset.p;
@@ -1455,8 +1651,24 @@
       });
     });
 
+    $("kpiUretilen").addEventListener("click", openRaporDetail);
+    $("btnOpenRaporDetail").addEventListener("click", openRaporDetail);
+    $("kpiBiten").addEventListener("click", openGecmisDetail);
+    $("btnOpenGecmisDetail").addEventListener("click", openGecmisDetail);
+    $("btnFabNew").addEventListener("click", openNewEmirDetail);
+
+    $("kpiBasladi").addEventListener("click", () => {
+      state.statusFilter = state.statusFilter === "basladi" ? "all" : "basladi";
+      renderRapor();
+      renderSaha();
+    });
+    $("kpiBekliyor").addEventListener("click", () => {
+      state.statusFilter = state.statusFilter === "bekliyor" ? "all" : "bekliyor";
+      renderRapor();
+      renderSaha();
+    });
+
     $("searchSaha").addEventListener("input", renderSaha);
-    $("searchGecmis").addEventListener("input", renderGecmis);
     $("btnSettings").addEventListener("click", openSettingsSheet);
     $("btnDetailBack").addEventListener("click", closeDetail);
     $("detailBackdrop").addEventListener("click", closeDetail);
