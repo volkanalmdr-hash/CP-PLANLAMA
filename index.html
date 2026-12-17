@@ -246,11 +246,35 @@
       padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .chip.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+    .chip-count {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      line-height: 1.2;
+    }
+    .chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .chip-count.warn {
+      background: #f59e0b;
+      color: #fff;
+    }
+    .chip.active .chip-count.warn {
+      background: #f59e0b;
+      color: #fff;
     }
 
     /* Search */
@@ -320,6 +344,27 @@
     }
     .emir-card:active {
       transform: scale(0.99);
+    }
+    .emir-card.overdue {
+      border-left: 4px solid var(--danger);
+    }
+    .badge-overdue {
+      background: var(--danger-bg);
+      color: var(--danger);
+      margin-top: 6px;
+    }
+    .hat-load-info {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warning);
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .hat-load-info.empty {
+      display: none;
     }
     .card-top {
       display: flex;
@@ -999,6 +1044,35 @@
       return "badge badge-bekliyor";
     }
 
+    function getOverdueHours(e) {
+      if (String(e.Durum || "").trim() !== "Başladı") return 0;
+      if (!e.Baslama_Tarihi) return 0;
+      const dStart = parseDateValue(e.Baslama_Tarihi);
+      if (!dStart) return 0;
+      const hours = (Date.now() - dStart.getTime()) / (1000 * 60 * 60);
+      return hours > 24 ? hours : 0;
+    }
+
+    function formatOverdueLabel(hours) {
+      if (hours >= 48) {
+        const days = Math.floor(hours / 24);
+        const remHrs = Math.floor(hours % 24);
+        return remHrs > 0 ? `${days} gün ${remHrs} saattir açık` : `${days} gündür açık`;
+      }
+      return `${Math.floor(hours)} saattir açık`;
+    }
+
+    function getHatLoadCounts(hatName) {
+      const open = state.emirler.filter((e) => {
+        if (String(e.Durum || "").trim() === "Bitti") return false;
+        if (hatName !== "Tümü" && e.Hat !== hatName) return false;
+        return true;
+      });
+      const basladi = open.filter((e) => String(e.Durum || "").trim() === "Başladı").length;
+      const bekliyor = open.length - basladi;
+      return { total: open.length, basladi, bekliyor };
+    }
+
     function loadFromCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CACHE);
@@ -1129,9 +1203,16 @@
 
     function renderHatChips() {
       const box = $("hatChips");
-      box.innerHTML = HATLAR.map((h) => `
-        <button class="chip ${state.hatFilter === h ? "active" : ""}" data-hat="${escapeHtml(h)}">${escapeHtml(h)}</button>
-      `).join("");
+      box.innerHTML = HATLAR.map((h) => {
+        const counts = getHatLoadCounts(h);
+        const isWarn = h !== "Tümü" && counts.basladi > 1;
+        return `
+          <button class="chip ${state.hatFilter === h ? "active" : ""}" data-hat="${escapeHtml(h)}">
+            <span>${escapeHtml(h)}</span>
+            <span class="chip-count ${isWarn ? "warn" : ""}" title="${isWarn ? "Birden fazla aktif iş emri var" : "Açık iş emri sayısı"}">${counts.total}</span>
+          </button>
+        `;
+      }).join("");
       box.querySelectorAll(".chip").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.hatFilter = btn.dataset.hat;
@@ -1155,6 +1236,17 @@
         return true;
       });
 
+      // Öncelik sıralaması: 1) Geciken (24+ saat), 2) Normal Başladı, 3) Bekliyor
+      active.sort((a, b) => {
+        const aOver = getOverdueHours(a);
+        const bOver = getOverdueHours(b);
+        const aRank = aOver > 0 ? 0 : (String(a.Durum || "").trim() === "Başladı" ? 1 : 2);
+        const bRank = bOver > 0 ? 0 : (String(b.Durum || "").trim() === "Başladı" ? 1 : 2);
+        if (aRank !== bRank) return aRank - bRank;
+        if (aRank === 0) return bOver - aOver;
+        return 0;
+      });
+
       const title = state.durumFilter === "Tümü"
         ? `Aktif İş Emirleri (${active.length})`
         : `${state.durumFilter} İş Emirleri (${active.length})`;
@@ -1170,8 +1262,10 @@
         const acilis = formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No);
         const baslama = e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-";
         const bitis = e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-";
+        const overdueHrs = getOverdueHours(e);
+        const isOverdue = overdueHrs > 0;
         return `
-          <div class="emir-card" data-id="${escapeHtml(e.ID)}">
+          <div class="emir-card ${isOverdue ? "overdue" : ""}" data-id="${escapeHtml(e.ID)}">
             <div class="card-top">
               <div>
                 <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
@@ -1179,6 +1273,7 @@
               </div>
               <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
             </div>
+            ${isOverdue ? `<div><span class="badge badge-overdue">⚠ ${escapeHtml(formatOverdueLabel(overdueHrs))}</span></div>` : ""}
             <div class="card-meta">
               <span>Hat: <b>${escapeHtml(e.Hat || "-")}</b></span>
               <span>Hedef: <b>${Number(e.Uretilecek_Miktar || 0)} ad</b></span>
@@ -1587,6 +1682,7 @@
           <div class="form-group">
             <label class="form-label">Üretim Hattı</label>
             <select id="newHat" class="form-control">${hatOpts}</select>
+            <div class="hat-load-info empty" id="newHatLoadInfo"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Üretilecek Miktar (Adet)</label>
@@ -1610,7 +1706,22 @@
       const kodInput = $("newKod");
       const adInput = $("newAd");
       const hatSelect = $("newHat");
+      const hatLoadInfo = $("newHatLoadInfo");
       const dropdown = $("newKodDropdown");
+
+      const updateHatLoadInfo = () => {
+        const counts = getHatLoadCounts(hatSelect.value);
+        if (counts.total > 0) {
+          hatLoadInfo.textContent = `Bu hatta şu an ${counts.basladi} aktif, ${counts.bekliyor} bekleyen iş emri var`;
+          hatLoadInfo.classList.remove("empty");
+        } else {
+          hatLoadInfo.textContent = "";
+          hatLoadInfo.classList.add("empty");
+        }
+      };
+
+      updateHatLoadInfo();
+      hatSelect.addEventListener("change", updateHatLoadInfo);
 
       const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
 
@@ -1650,6 +1761,7 @@
             if (chosen.Stok_Adi) adInput.value = chosen.Stok_Adi;
             if (chosen.Varsayilan_Hat && validHats.includes(chosen.Varsayilan_Hat)) {
               hatSelect.value = chosen.Varsayilan_Hat;
+              updateHatLoadInfo();
             }
             dropdown.classList.remove("open");
           });
@@ -1664,6 +1776,7 @@
           if (exact.Stok_Adi) adInput.value = exact.Stok_Adi;
           if (exact.Varsayilan_Hat && validHats.includes(exact.Varsayilan_Hat)) {
             hatSelect.value = exact.Varsayilan_Hat;
+            updateHatLoadInfo();
           }
         }
       });
