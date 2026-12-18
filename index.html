@@ -1015,10 +1015,27 @@
       cursor: pointer;
       white-space: nowrap;
     }
-
-    /* Bar chart for report detail */
-    .bar-row {
-      margin-bottom: 10px;
+    .btn-whatsapp {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #25D366;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.25);
+    }
+    .btn-whatsapp:active {
+      opacity: 0.9;
+      transform: scale(0.99);
     }
     .bar-head {
       display: flex;
@@ -1628,6 +1645,19 @@
       return Boolean(getAdminPin());
     }
 
+    function renderOperatorChip() {
+      const chip = $("headerOperatorChip");
+      if (!chip) return;
+      const op = getOperatorName();
+      if (op) {
+        chip.textContent = `👤 ${op}`;
+        chip.classList.add("visible");
+      } else {
+        chip.textContent = "";
+        chip.classList.remove("visible");
+      }
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = $("toast");
@@ -1644,17 +1674,54 @@
       return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
-    function renderOperatorChip() {
-      const chip = $("headerOperatorChip");
-      if (!chip) return;
-      const name = getOperatorName();
-      if (name) {
-        chip.textContent = `👤 ${name}`;
-        chip.classList.add("visible");
-      } else {
-        chip.textContent = "";
-        chip.classList.remove("visible");
-      }
+    function buildWhatsAppMessage(e) {
+      const no = e.Is_Emri_No || e.ID || "-";
+      const kod = e.Urun_Kodu || "-";
+      const ad = e.Urun_Adi || "-";
+      const miktar = Number(e.Uretilen_Miktar || 0) > 0 && String(e.Durum || "").trim() === "Bitti"
+        ? Number(e.Uretilen_Miktar || 0)
+        : Number(e.Uretilecek_Miktar || 0);
+      const montajHatti = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+      const imalatHatti = String(e.Hat || "").trim();
+      const bolumHat = montajHatti ? `${imalatHatti || "-"} / Montaj: ${montajHatti}` : (imalatHatti || "-");
+      const durum = String(e.Durum || "Bekliyor").trim();
+      const operator = String(e.Montaj_Operator || getOperatorName() || "-").trim() || "-";
+
+      return [
+        "*ÇETİNKAYA PANO - İŞ EMRİ BİLGİSİ*",
+        `- *İş Emri No:* ${no}`,
+        `- *Stok Kodu:* ${kod}`,
+        `- *Ürün:* ${ad}`,
+        `- *Miktar:* ${miktar} Adet`,
+        `- *Bölüm / Hat:* ${bolumHat}`,
+        `- *Durum:* ${durum}`,
+        `- *Operatör:* ${operator}`
+      ].join("\n");
+    }
+
+    function shareToWhatsApp(emirObj) {
+      const text = buildWhatsAppMessage(emirObj);
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openWhatsAppCreatedSheet(emirObj) {
+      const html = `
+        <p style="font-size:13.5px; color:#334155; margin:0 0 12px;">
+          <b>${escapeHtml(emirObj.Urun_Kodu || emirObj.Is_Emri_No)}</b> iş emri başarıyla oluşturuldu. İsterseniz doğrudan WhatsApp'ta paylaşabilirsiniz:
+        </p>
+        <div class="info-card" style="margin-bottom:12px;">
+          <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(emirObj.Is_Emri_No || "-")}</span></div>
+          <div class="info-row"><span>Stok Kodu</span><span>${escapeHtml(emirObj.Urun_Kodu || "-")}</span></div>
+          <div class="info-row"><span>Hat</span><span>${escapeHtml(emirObj.Hat || "-")}</span></div>
+          <div class="info-row"><span>Miktar</span><span>${Number(emirObj.Uretilecek_Miktar || 0)} Adet</span></div>
+        </div>
+        <button type="button" class="btn-whatsapp" id="btnCreatedWhatsApp" style="margin-top:0;">💬 WhatsApp'ta Paylaş</button>
+        <button type="button" class="btn-adim-cancel" id="btnCreatedClose" style="width:100%; padding:11px; margin-top:8px;">Kapat</button>
+      `;
+      openSheet("İş Emri Oluşturuldu", html);
+      $("btnCreatedWhatsApp").addEventListener("click", () => shareToWhatsApp(emirObj));
+      $("btnCreatedClose").addEventListener("click", () => closeSheet());
     }
 
     function renderAdminChip() {
@@ -1807,7 +1874,7 @@
         return null;
       }
 
-      const needsAdmin = ["addEmir", "editEmir", "sil"].includes(payload.action);
+      const needsAdmin = ["addEmir", "editEmir", "sil", "deleteEmir", "silEmir"].includes(payload.action);
       if (needsAdmin) {
         payload.adminPin = getAdminPin();
       }
@@ -2025,17 +2092,27 @@
         ev.preventDefault();
         const submitBtn = ev.target.querySelector('button[type="submit"]');
         const selectedHat = hatSelect.value;
-        const res = await postAction({
+        const payload = {
           action: "addEmir",
           Hat: selectedHat,
           Urun_Kodu: kodInput.value.trim(),
           Urun_Adi: adInput.value.trim(),
           Uretilecek_Miktar: Number($("islNewMiktar").value || 0),
           Notlar: $("islNewNot").value.trim()
-        }, submitBtn);
+        };
+        const res = await postAction(payload, submitBtn);
         if (res && res.ok === true) {
           try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
           closeIslemlerSub();
+          openWhatsAppCreatedSheet({
+            Is_Emri_No: res.Is_Emri_No || "-",
+            Urun_Kodu: payload.Urun_Kodu,
+            Urun_Adi: payload.Urun_Adi,
+            Uretilecek_Miktar: payload.Uretilecek_Miktar,
+            Hat: payload.Hat,
+            Durum: "Bekliyor",
+            Montaj_Operator: getOperatorName()
+          });
         }
       });
     }
@@ -2274,39 +2351,14 @@
         <div class="section-title" style="margin-bottom:8px;">Montaj Kontrol Listesi</div>
         <div id="montajChecklistWrap">${checklistHtml}</div>
         <button type="button" class="btn-adim-ok" id="btnMontajDetailClose" style="width:100%; padding:12px; margin-top:8px; background:var(--success); border-radius:10px;">✓ Montajı Tamamla / Kapat</button>
+        <button type="button" id="btnShareWhatsapp" class="btn-whatsapp" style="background:#25D366; color:#fff;">WhatsApp ile Gönder</button>
+        ${isAdmin() ? `<button type="button" id="btnMontajDeleteEmir" style="width:100%; padding:11px; margin-top:8px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
       `;
       openSheet("Montaj Detayı", html);
 
-      $("montajChecklistWrap").querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-        cb.addEventListener("change", async () => {
-          const key = cb.dataset.mcheck;
-          adimObj[key] = cb.checked
-            ? { onay: true, isim: getOperatorName() || "Operatör", tarih: formatNowTr() }
-            : { onay: false, isim: "", tarih: "" };
-          cb.closest(".checklist-item").classList.toggle("checked", cb.checked);
-          await postAction({ action: "updateAdimlar", ID: e.ID, Adimlar: JSON.stringify(adimObj) });
-        });
-      });
-
-      $("btnMontajDetailClose").addEventListener("click", async () => {
-        const res = await postAction({ action: "setDurum", ID: e.ID, Durum: "Bitti" }, $("btnMontajDetailClose"));
-        if (res && res.ok === true) closeSheet();
-      });
-    }
-
-    function renderMontajHatOrders() {
-      const listEl = $("montajHatOrdersList");
-      if (!listEl || !state.selectedMontajHat) return;
-
-      const items = state.emirler.filter((e) => {
-        const d = String(e.Durum || "").trim();
-        const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
-        return isMontajDurum(d) && mh === state.selectedMontajHat;
-      });
-
-      if (!items.length) {
-        listEl.innerHTML = `<div class="empty-state">Bu montaj hattında açık iş emri bulunmuyor.</div>`;
-        return;
+      $("btnShareWhatsapp").addEventListener("click", () => shareToWhatsApp(e));
+      if ($("btnMontajDeleteEmir")) {
+        $("btnMontajDeleteEmir").addEventListener("click", () => openDeleteConfirmSheet(e.ID));
       }
 
       listEl.innerHTML = items.map((e) => {
@@ -2694,17 +2746,27 @@
         ev.preventDefault();
         const submitBtn = ev.target.querySelector('button[type="submit"]');
         const selectedHat = hatSelect.value;
-        const res = await postAction({
+        const payload = {
           action: "addEmir",
           Hat: selectedHat,
           Urun_Kodu: kodInput.value.trim(),
           Urun_Adi: adInput.value.trim(),
           Uretilecek_Miktar: Number($("newMiktar").value || 0),
           Notlar: $("newNot").value.trim()
-        }, submitBtn);
+        };
+        const res = await postAction(payload, submitBtn);
         if (res && res.ok === true) {
           try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
-          closeDetail();
+          closeDetail(true);
+          openWhatsAppCreatedSheet({
+            Is_Emri_No: res.Is_Emri_No || "-",
+            Urun_Kodu: payload.Urun_Kodu,
+            Urun_Adi: payload.Urun_Adi,
+            Uretilecek_Miktar: payload.Uretilecek_Miktar,
+            Hat: payload.Hat,
+            Durum: "Bekliyor",
+            Montaj_Operator: getOperatorName()
+          });
         }
       });
     }
@@ -2821,22 +2883,17 @@
           <div style="display:grid; grid-template-columns:1fr; gap:8px;">
             <button type="button" class="btn btn-primary" id="btnBitirMontaj" style="width:100%;">🔧 Bitir ve Montaja Gönder</button>
             <button type="button" class="btn btn-done" id="btnBitirKapat" style="width:100%;">✓ Bitir ve Kapat</button>
+            <button type="button" id="btnShareWhatsapp" class="btn-whatsapp" style="margin-top:0; background:#25D366; color:#fff;">WhatsApp ile Gönder</button>
+            ${isAdmin() ? `<button type="button" id="btnBitirDeleteEmir" style="width:100%; padding:11px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
           </div>
         </form>
       `;
       openSheet("İş Emrini Tamamla", html);
 
-      $("bitirQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const input = $("bitirMiktar");
-          if (btn.dataset.reset) {
-            input.value = "";
-          } else {
-            const current = Number(input.value || 0);
-            input.value = current + Number(btn.dataset.add || 0);
-          }
-        });
-      });
+      $("btnShareWhatsapp").addEventListener("click", () => shareToWhatsApp(e));
+      if ($("btnBitirDeleteEmir")) {
+        $("btnBitirDeleteEmir").addEventListener("click", () => openDeleteConfirmSheet(e.ID));
+      }
 
       const handleFinish = async (targetDurum, triggerBtn) => {
         const res = await postAction({
@@ -2913,20 +2970,33 @@
     function openDeleteConfirmSheet(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
       if (!e) return;
+      const emirNo = e.Is_Emri_No || e.Urun_Kodu || e.ID;
       const html = `
-        <p style="font-size:14px; color:#334155; margin:0 0 16px;">
-          <b>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</b> iş emrini silmek istediğinize emin misiniz?
+        <p style="font-size:14px; color:#334155; margin:0 0 16px; line-height:1.45;">
+          <b>${escapeHtml(emirNo)}</b> numaralı iş emrini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
         </p>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="btn btn-outline" id="delCancel">Vazgeç</button>
-          <button class="btn btn-danger-solid" id="delConfirm">Evet, Sil</button>
+          <button type="button" class="btn-adim-cancel" id="delCancel" style="padding:11px; font-size:13.5px;">Vazgeç</button>
+          <button type="button" id="delConfirm" style="padding:11px; border:none; border-radius:10px; background:var(--danger); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer;">Evet, Sil</button>
         </div>
       `;
       openSheet("Silme Onayı", html);
       $("delCancel").onclick = () => closeSheet();
       $("delConfirm").onclick = async () => {
-        const res = await postAction({ action: "sil", ID: e.ID }, $("delConfirm"));
-        if (res && res.ok === true) closeSheet();
+        const res = await postAction({
+          action: "deleteEmir",
+          ID: e.ID,
+          Is_Emri_No: e.Is_Emri_No || ""
+        }, $("delConfirm"));
+        if (res && (res.ok === true || res.status === "success")) {
+          state.emirler = state.emirler.filter((x) => String(x.ID) !== String(e.ID));
+          saveCache();
+          renderAll();
+          if (state.activeTab === "islemler" && state.islemlerSub) {
+            openIslemlerSub(state.islemlerSub);
+          }
+          closeSheet();
+        }
       };
     }
 
@@ -3054,6 +3124,37 @@
     renderAll();
     if ((!hasCache || !sessionStorage.getItem(STORAGE_KEYS.FETCHED_ONCE)) && getApiUrl()) {
       fetchData();
+    }
+
+    function buildWhatsAppMessage(e) {
+      var no = e.Is_Emri_No || e.ID || "-";
+      var kod = e.Urun_Kodu || "-";
+      var ad = e.Urun_Adi || "-";
+      var miktar = Number(e.Uretilen_Miktar || 0) > 0 && String(e.Durum || "").trim() === "Bitti"
+        ? Number(e.Uretilen_Miktar || 0)
+        : Number(e.Uretilecek_Miktar || 0);
+      var montajHatti = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+      var imalatHatti = String(e.Hat || "").trim();
+      var hat = montajHatti ? (imalatHatti ? imalatHatti + " / Montaj: " + montajHatti : "Montaj: " + montajHatti) : (imalatHatti || "-");
+      var durum = String(e.Durum || "Bekliyor").trim();
+      var operator = String(e.Montaj_Operator || getOperatorName() || "-").trim() || "-";
+
+      return (
+        "*CETINKAYA PANO - IS EMRI BILGISI*\n" +
+        "Is Emri No: " + no + "\n" +
+        "Stok Kodu: " + kod + "\n" +
+        "Urun Adi: " + ad + "\n" +
+        "Miktar: " + miktar + " Adet\n" +
+        "Hat: " + hat + "\n" +
+        "Durum: " + durum + "\n" +
+        "Operator: " + operator
+      );
+    }
+
+    function shareToWhatsApp(emirObj) {
+      var text = buildWhatsAppMessage(emirObj);
+      var url = "https://wa.me/?text=" + encodeURIComponent(text);
+      window.open(url, "_blank");
     }
   </script>
 </body>
