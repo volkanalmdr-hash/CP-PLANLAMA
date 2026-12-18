@@ -1372,27 +1372,27 @@
 
       <!-- SEKME 2: MONTAJ -->
       <section class="tab-view" id="view-montaj" data-tab="montaj">
-        <div class="section-head" style="margin-top: 2px;">
-          <div class="section-title">Montaj & Sevkiyat</div>
-          <span class="badge badge-montaj-bekliyor" id="montajTotalBadge">0 iş emri</span>
+        <div id="montajHatsView">
+          <div class="section-head" style="margin-top: 2px;">
+            <div class="section-title">Montaj Hatları</div>
+            <span class="badge badge-basladi" id="montajActiveBadge">0 açık iş</span>
+          </div>
+          <div class="card-list" id="montajHatCards"></div>
+
+          <div class="section-head" style="margin-top: 14px;">
+            <div class="section-title">Montaj Bekleyen Emirler</div>
+            <span class="badge badge-montaj-bekliyor" id="montajWaitingBadge">0 bekleyen</span>
+          </div>
+          <div class="card-list" id="montajWaitingList"></div>
         </div>
-        <div class="montaj-kpi-grid">
-          <div class="kpi-card" data-mfilter="Montaj Bekliyor">
-            <div class="kpi-val orange" id="mkpiBekleyenVal">0</div>
-            <div class="kpi-lbl">Bekleyen</div>
+
+        <div id="montajOrdersView" style="display: none;">
+          <div class="hat-subview-header">
+            <button type="button" class="hat-back-btn" id="btnBackToMontajHats">← Montaj Hatları</button>
+            <div class="hat-subview-title" id="selectedMontajHatTitle">Montaj Hattı</div>
           </div>
-          <div class="kpi-card" data-mfilter="Montajda">
-            <div class="kpi-val blue" id="mkpiAktifVal">0</div>
-            <div class="kpi-lbl">Montajda</div>
-          </div>
-          <div class="kpi-card" data-mfilter="Sevkiyata Hazır">
-            <div class="kpi-val green" id="mkpiSevkVal">0</div>
-            <div class="kpi-lbl">Sevkiyat</div>
-          </div>
+          <div class="card-list" id="montajHatOrdersList"></div>
         </div>
-        <div class="chips-row no-scrollbar" id="montajHatChips"></div>
-        <div class="montaj-hat-grid" id="montajHatCards"></div>
-        <div class="card-list" id="montajList"></div>
       </section>
 
       <!-- SEKME 3: İŞLEMLER -->
@@ -1561,6 +1561,7 @@
       period: "hafta",
       hatFilter: "Tümü",
       selectedHat: null,
+      selectedMontajHat: null,
       islemlerSub: null,
       durumFilter: "Tümü",
       montajFilter: "Tümü",
@@ -1745,6 +1746,8 @@
         closeDetail(true);
       } else if (state.islemlerSub) {
         closeIslemlerSub(true);
+      } else if (state.selectedMontajHat) {
+        closeMontajHatOrders(true);
       } else if (state.selectedHat) {
         closeHatOrders(true);
       }
@@ -2104,12 +2107,12 @@
     }
 
     function renderIslemlerGecmis(container) {
-      const done = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").slice().reverse();
-      if (!done.length) {
+      const doneList = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti");
+      if (!doneList.length) {
         container.innerHTML = `<div class="empty-state">Tamamlanmış iş emri bulunmuyor.</div>`;
         return;
       }
-      container.innerHTML = `<div class="history-strip">` + done.map((e) => `
+      container.innerHTML = `<div class="history-strip">` + doneList.slice(0, 50).map((e) => `
         <div class="history-mini" data-id="${escapeHtml(e.ID)}">
           <div>
             <div class="history-mini-title">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
@@ -2122,19 +2125,66 @@
         c.addEventListener("click", () => openBitirSheet(c.dataset.id));
       });
     }
-    function getMontajStartDate(e) {
-      const raw = e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || "";
-      if (!raw) return null;
-      const d = new Date(String(raw).replace(" ", "T"));
-      return isNaN(d.getTime()) ? null : d;
+
+    function renderIslemlerRapor(container) {
+      const total = state.emirler.length;
+      const done = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").length;
+      const active = state.emirler.filter((e) => String(e.Durum || "").trim() === "Başladı").length;
+      const montaj = state.emirler.filter((e) => isMontajDurum(e.Durum)).length;
+      container.innerHTML = `
+        <div class="info-card">
+          <div class="info-row"><span>Toplam İş Emri</span><span>${total}</span></div>
+          <div class="info-row"><span>Tamamlanan (Bitti)</span><span>${done}</span></div>
+          <div class="info-row"><span>İmalatta (Başladı)</span><span>${active}</span></div>
+          <div class="info-row"><span>Montaj Sürecinde</span><span>${montaj}</span></div>
+        </div>
+      `;
+    }
+
+    function renderIslemlerAyarlar(container) {
+      const op = getOperatorName();
+      const admin = isAdmin();
+      container.innerHTML = `
+        <div class="info-card">
+          <div class="info-row"><span>Varsayılan Operatör</span><span>${escapeHtml(op || "Tanımsız")}</span></div>
+          <div class="info-row"><span>Yetki Modu</span><span>${admin ? "Admin Aktif" : "Operatör"}</span></div>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:12px;">
+            <button type="button" id="islBtnSettings" class="btn-adim-ok" style="width:100%; padding:11px; background:var(--primary);">⚙️ Operatör / Webhook Ayarları</button>
+            <button type="button" id="islBtnAdmin" class="btn-adim-ok" style="width:100%; padding:11px; background:${admin ? "var(--success)" : "var(--accent)"};">${admin ? "🔓 Admin Oturumunu Yönet" : "🔒 Admin Girişi Yap"}</button>
+            <button type="button" id="islBtnRefresh" class="btn-adim-cancel" style="width:100%; padding:11px;">🔄 Verileri Yenile (Önbellek)</button>
+          </div>
+        </div>
+      `;
+      if ($("islBtnSettings")) $("islBtnSettings").onclick = openSettingsSheet;
+      if ($("islBtnAdmin")) $("islBtnAdmin").onclick = openAdminLoginSheet;
+      if ($("islBtnRefresh")) $("islBtnRefresh").onclick = () => fetchData();
     }
 
     function isMontajOverdue(e) {
-      if (String(e.Durum || "").trim() !== "Montajda") return false;
-      const d = getMontajStartDate(e);
-      if (!d) return false;
-      const diffHours = (Date.now() - d.getTime()) / (1000 * 60 * 60);
-      return diffHours >= 24;
+      const raw = String(e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || "").trim();
+      if (!raw) return false;
+      const d = new Date(raw.replace(" ", "T"));
+      if (isNaN(d.getTime())) return false;
+      return (Date.now() - d.getTime()) > 24 * 60 * 60 * 1000;
+    }
+
+    function openMontajHatOrders(hatName) {
+      state.selectedMontajHat = hatName;
+      $("montajHatsView").style.display = "none";
+      $("montajOrdersView").style.display = "block";
+      $("selectedMontajHatTitle").textContent = `${hatName} - Montaj Emirleri`;
+      renderMontajHatOrders();
+      history.pushState({ layer: "montajHat" }, "");
+    }
+
+    function closeMontajHatOrders(silent) {
+      state.selectedMontajHat = null;
+      $("montajOrdersView").style.display = "none";
+      $("montajHatsView").style.display = "block";
+      renderMontaj();
+      if (!silent && history.state && history.state.layer === "montajHat") {
+        history.back();
+      }
     }
 
     function renderMontajHatCards() {
@@ -2145,66 +2195,206 @@
         const items = state.emirler.filter((e) => {
           const d = String(e.Durum || "").trim();
           const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
-          return d === "Montajda" && mh === hat;
+          return isMontajDurum(d) && mh === hat;
         });
-        const activeCount = items.length;
-        const pct = Math.min(100, Math.round((activeCount / MONTAJ_HAT_CAPACITY) * 100));
-        const fillCls = pct >= 80 ? "danger" : (pct >= 60 ? "warn" : "ok");
-        const overdueCount = items.filter(isMontajOverdue).length;
-        const isActive = state.montajHatFilter === hat;
+        const aktif = items.filter((e) => String(e.Durum || "").trim() === "Montajda").length;
+        const bekliyor = items.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor").length;
+        const total = items.length;
+        const overdueCount = items.filter((e) => String(e.Durum || "").trim() === "Montajda" && isMontajOverdue(e)).length;
 
         return `
-          <div class="montaj-hat-card ${isActive ? "active" : ""}" data-mhat-card="${escapeHtml(hat)}">
-            <div class="montaj-hat-card-head">
-              <div class="montaj-hat-name">${escapeHtml(hat)}</div>
-              <span class="montaj-hat-count">${activeCount} iş</span>
+          <div class="emir-card" data-mhat-card="${escapeHtml(hat)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(hat)}</div>
+                <div class="card-name">Montaj Hattı</div>
+              </div>
+              <div class="hat-card-badges">
+                ${overdueCount > 0 ? `<span class="badge badge-overdue" style="margin-top:0;">⚠️ ${overdueCount} Geciken</span>` : ""}
+                <span class="badge ${total > 0 ? "badge-basladi" : "badge-bitti"}">${total} iş</span>
+              </div>
             </div>
-            <div class="montaj-hat-bar-bg">
-              <div class="montaj-hat-bar-fill ${fillCls}" style="width:${pct}%;"></div>
+            <div class="hat-card-stats">
+              <div>
+                <div class="hat-stat-val blue">${aktif}</div>
+                <div class="hat-stat-lbl">Aktif</div>
+              </div>
+              <div>
+                <div class="hat-stat-val orange">${bekliyor}</div>
+                <div class="hat-stat-lbl">Bekliyor</div>
+              </div>
+              <div>
+                <div class="hat-stat-val">${total}</div>
+                <div class="hat-stat-lbl">Toplam</div>
+              </div>
             </div>
-            <div class="montaj-hat-meta">
-              <span>Doluluk</span>
-              <span>%${pct}</span>
-            </div>
-            ${overdueCount > 0 ? `<div class="montaj-overdue-pill">⚠️ ${overdueCount} Geciken İş</div>` : ""}
           </div>
         `;
       }).join("");
 
-      grid.querySelectorAll(".montaj-hat-card").forEach((card) => {
+      grid.querySelectorAll(".emir-card").forEach((card) => {
         card.addEventListener("click", () => {
-          const picked = card.dataset.mhatCard;
-          state.montajHatFilter = state.montajHatFilter === picked ? "Tümü" : picked;
-          renderMontaj();
+          openMontajHatOrders(card.dataset.mhatCard);
         });
       });
     }
 
-    function renderMontajHatChips() {
-      const wrap = $("montajHatChips");
-      if (!wrap) return;
-      wrap.innerHTML = MONTAJ_HATLAR.map((hat) => {
-        const activeCount = state.emirler.filter((e) => {
-          const d = String(e.Durum || "").trim();
-          const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
-          if (hat === "Tümü") return d === "Montajda";
-          return d === "Montajda" && mh === hat;
-        }).length;
-        const isActive = state.montajHatFilter === hat;
+    function openMontajDetailSheet(id) {
+      const e = state.emirler.find((x) => String(x.ID) === String(id));
+      if (!e) return;
+      const op = String(e.Montaj_Operator || "").trim();
+      const mh = String(e.Montaj_Hatti || e.montajHatti || "-").trim();
+      let adimObj = {};
+      try {
+        adimObj = typeof e.Adimlar === "string" && e.Adimlar.trim() ? JSON.parse(e.Adimlar) : (e.Adimlar || {});
+      } catch (_) {
+        adimObj = {};
+      }
+      const checklistHtml = MONTAJ_ADIMLARI.map((m) => {
+        const checked = Boolean(adimObj[m.key] && adimObj[m.key].onay);
         return `
-          <button type="button" class="chip ${isActive ? "active" : ""}" data-mhat="${escapeHtml(hat)}">
-            <span>${escapeHtml(hat)}</span>
-            <span class="chip-count">${activeCount}</span>
-          </button>
+          <label class="checklist-item ${checked ? "checked" : ""}">
+            <input type="checkbox" data-mcheck="${escapeHtml(m.key)}" ${checked ? "checked" : ""} />
+            <div>
+              <div class="checklist-item-title">${escapeHtml(m.title)}</div>
+              <div class="checklist-item-sub">${escapeHtml(m.desc)}</div>
+            </div>
+          </label>
         `;
       }).join("");
-      wrap.querySelectorAll(".chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.montajHatFilter = btn.dataset.mhat;
-          renderMontaj();
+
+      const html = `
+        <div class="info-card" style="margin-bottom:12px;">
+          <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || "-")}</span></div>
+          <div class="info-row"><span>Ürün Kodu</span><span>${escapeHtml(e.Urun_Kodu || "-")}</span></div>
+          <div class="info-row"><span>Ürün Adı</span><span>${escapeHtml(e.Urun_Adi || "-")}</span></div>
+          <div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(mh)}</span></div>
+          <div class="info-row"><span>Operatör</span><span>${escapeHtml(op || "-")}</span></div>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;">Montaj Kontrol Listesi</div>
+        <div id="montajChecklistWrap">${checklistHtml}</div>
+        <button type="button" class="btn-adim-ok" id="btnMontajDetailClose" style="width:100%; padding:12px; margin-top:8px; background:var(--success); border-radius:10px;">✓ Montajı Tamamla / Kapat</button>
+      `;
+      openSheet("Montaj Detayı", html);
+
+      $("montajChecklistWrap").querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", async () => {
+          const key = cb.dataset.mcheck;
+          adimObj[key] = cb.checked
+            ? { onay: true, isim: getOperatorName() || "Operatör", tarih: formatNowTr() }
+            : { onay: false, isim: "", tarih: "" };
+          cb.closest(".checklist-item").classList.toggle("checked", cb.checked);
+          await postAction({ action: "updateAdimlar", ID: e.ID, Adimlar: JSON.stringify(adimObj) });
         });
       });
+
+      $("btnMontajDetailClose").addEventListener("click", async () => {
+        const res = await postAction({ action: "setDurum", ID: e.ID, Durum: "Bitti" }, $("btnMontajDetailClose"));
+        if (res && res.ok === true) closeSheet();
+      });
     }
+
+    function renderMontajHatOrders() {
+      const listEl = $("montajHatOrdersList");
+      if (!listEl || !state.selectedMontajHat) return;
+
+      const items = state.emirler.filter((e) => {
+        const d = String(e.Durum || "").trim();
+        const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+        return isMontajDurum(d) && mh === state.selectedMontajHat;
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-state">Bu montaj hattında açık iş emri bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((e) => {
+        const op = String(e.Montaj_Operator || "").trim();
+        const overdue = String(e.Durum || "").trim() === "Montajda" && isMontajOverdue(e);
+        return `
+          <div class="emir-card ${overdue ? "overdue" : ""}" data-id="${escapeHtml(e.ID)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
+                <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  ${op ? `<span class="badge" style="background:#f1f5f9; color:#334155;">👤 ${escapeHtml(op)}</span>` : ""}
+                  ${overdue ? `<span class="badge badge-overdue">⚠️ Geciken İş</span>` : ""}
+                </div>
+              </div>
+              <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Montajda")}</span>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-montaj-finish" data-id="${escapeHtml(e.ID)}" style="width:100%; padding:10px; border:none; border-radius:10px; background:var(--success); color:#fff; font-weight:700; cursor:pointer;">✓ Montajı Tamamla / Kapat</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-montaj-finish").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: "Bitti" }, btn);
+        });
+      });
+
+      listEl.querySelectorAll(".emir-card").forEach((card) => {
+        card.addEventListener("click", () => openMontajDetailSheet(card.dataset.id));
+      });
+    }
+
+    function renderMontajHatOrders() {
+      const listEl = $("montajHatOrdersList");
+      if (!listEl || !state.selectedMontajHat) return;
+
+      const items = state.emirler.filter((e) => {
+        const d = String(e.Durum || "").trim();
+        const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+        return d === "Montajda" && mh === state.selectedMontajHat;
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-state">Bu montaj hattında aktif iş emri bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((e) => {
+        const op = String(e.Montaj_Operator || "").trim();
+        const overdue = isMontajOverdue(e);
+        return `
+          <div class="emir-card ${overdue ? "overdue" : ""}" data-id="${escapeHtml(e.ID)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
+                <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  ${op ? `<span class="badge" style="background:#f1f5f9; color:#334155;">👤 ${escapeHtml(op)}</span>` : ""}
+                  ${overdue ? `<span class="badge badge-overdue">⚠️ Geciken İş</span>` : ""}
+                </div>
+              </div>
+              <span class="${badgeClass(e.Durum)}">Montajda</span>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-montaj-finish" data-id="${escapeHtml(e.ID)}" style="width:100%; padding:10px; border:none; border-radius:10px; background:var(--success); color:#fff; font-weight:700; cursor:pointer;">✓ Montajı Tamamla / Kapat</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-montaj-finish").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: "Bitti" }, btn);
+        });
+      });
+
+      listEl.querySelectorAll(".emir-card").forEach((card) => {
+        card.addEventListener("click", () => openBitirSheet(card.dataset.id));
+      });
+    }
+
+    function renderMontajHatChips() {}
 
     function openMontajHatSelectSheet(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
@@ -2241,88 +2431,50 @@
     }
 
     function renderMontaj() {
-      const listEl = $("montajList");
-      if (!listEl) return;
+      const waitingEl = $("montajWaitingList");
+      if (!waitingEl) return;
 
-      renderMontajHatChips();
       renderMontajHatCards();
 
-      const allMontaj = state.emirler.filter((e) => isMontajDurum(e.Durum));
-      const bekleyen = allMontaj.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor");
-      const aktif = allMontaj.filter((e) => String(e.Durum || "").trim() === "Montajda");
-      const sevk = allMontaj.filter((e) => String(e.Durum || "").trim() === "Sevkiyata Hazır");
+      const allOpenMontaj = state.emirler.filter((e) => isMontajDurum(e.Durum));
+      const waiting = state.emirler.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor");
 
-      if ($("montajTotalBadge")) $("montajTotalBadge").textContent = `${allMontaj.length} iş emri`;
-      if ($("mkpiBekleyenVal")) $("mkpiBekleyenVal").textContent = bekleyen.length;
-      if ($("mkpiAktifVal")) $("mkpiAktifVal").textContent = aktif.length;
-      if ($("mkpiSevkVal")) $("mkpiSevkVal").textContent = sevk.length;
+      if ($("montajActiveBadge")) $("montajActiveBadge").textContent = `${allOpenMontaj.length} açık iş`;
+      if ($("montajWaitingBadge")) $("montajWaitingBadge").textContent = `${waiting.length} bekleyen`;
 
-      document.querySelectorAll("[data-mfilter]").forEach((card) => {
-        card.classList.toggle("active-filter", state.montajFilter === card.dataset.mfilter);
-      });
+      if (state.selectedMontajHat) {
+        renderMontajHatOrders();
+      }
 
-      const filtered = allMontaj.filter((e) => {
-        const d = String(e.Durum || "").trim();
-        const mh = String(e.Montaj_Hatti || "").trim();
-        if (state.montajFilter !== "Tümü" && d !== state.montajFilter) return false;
-        if (state.montajHatFilter !== "Tümü" && mh !== state.montajHatFilter) return false;
-        return true;
-      });
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">Bu filtrede montaj iş emri bulunmuyor.</div>`;
+      if (!waiting.length) {
+        waitingEl.innerHTML = `<div class="empty-state">Montaj bekleyen iş emri bulunmuyor.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((e) => {
-        const d = String(e.Durum || "").trim();
-        const mh = String(e.Montaj_Hatti || "").trim();
-        const op = String(e.Montaj_Operator || "").trim();
-        let nextAction = "";
-        let nextLabel = "";
-        if (d === "Montaj Bekliyor") {
-          nextAction = "Montajda";
-          nextLabel = "Montajı Başlat";
-        } else if (d === "Montajda") {
-          nextAction = "Sevkiyata Hazır";
-          nextLabel = "Montajı Tamamla";
-        } else if (d === "Sevkiyata Hazır") {
-          nextAction = "Bitti";
-          nextLabel = "Sevk Edildi / Kapat";
-        }
-        return `
-          <div class="emir-card" data-id="${escapeHtml(e.ID)}">
-            <div class="card-top">
-              <div>
-                <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
-                ${mh && (d === "Montajda" || d === "Sevkiyata Hazır") ? `
-                  <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                    <span class="badge badge-montajda">Montaj Hattı: ${escapeHtml(mh)}</span>
-                    ${op ? `<span class="badge" style="background:#f1f5f9; color:#334155;">👤 ${escapeHtml(op)}</span>` : ""}
-                  </div>
-                ` : ""}
-              </div>
-              <span class="${badgeClass(d)}">${escapeHtml(d)}</span>
+      waitingEl.innerHTML = waiting.map((e) => `
+        <div class="emir-card" data-id="${escapeHtml(e.ID)}">
+          <div class="card-top">
+            <div>
+              <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+              <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
             </div>
-            ${nextAction ? `
-              <div style="margin-top:10px;">
-                <button type="button" class="btn btn-primary btn-montaj-next" data-id="${escapeHtml(e.ID)}" data-next="${escapeHtml(nextAction)}" style="width:100%; padding:10px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">${nextLabel}</button>
-              </div>
-            ` : ""}
+            <span class="${badgeClass(e.Durum)}">Montaj Bekliyor</span>
           </div>
-        `;
-      }).join("");
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-montaj-start" data-id="${escapeHtml(e.ID)}" style="width:100%; padding:10px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Montajı Başlat</button>
+          </div>
+        </div>
+      `).join("");
 
-      listEl.querySelectorAll(".btn-montaj-next").forEach((btn) => {
-        btn.addEventListener("click", async (ev) => {
+      waitingEl.querySelectorAll(".btn-montaj-start").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (btn.dataset.next === "Montajda") {
-            openMontajHatSelectSheet(btn.dataset.id);
-          } else {
-            await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: btn.dataset.next }, btn);
-          }
+          openMontajHatSelectSheet(btn.dataset.id);
         });
+      });
+
+      waitingEl.querySelectorAll(".emir-card").forEach((card) => {
+        card.addEventListener("click", () => openMontajHatSelectSheet(card.dataset.id));
       });
     }
 
@@ -2835,6 +2987,9 @@
     $("btnFabAdd").addEventListener("click", openNewEmirDetail);
     if ($("btnBackToHats")) {
       $("btnBackToHats").addEventListener("click", () => closeHatOrders());
+    }
+    if ($("btnBackToMontajHats")) {
+      $("btnBackToMontajHats").addEventListener("click", () => closeMontajHatOrders());
     }
     if ($("btnBackToIslemler")) {
       $("btnBackToIslemler").addEventListener("click", () => closeIslemlerSub());
