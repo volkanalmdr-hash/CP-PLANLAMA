@@ -45,7 +45,7 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: contain;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #0f172a;
       color: var(--text);
@@ -1714,6 +1714,8 @@
       const bolumHat = montajHatti ? `${imalatHatti || "-"} / Montaj: ${montajHatti}` : (imalatHatti || "-");
       const durum = String(e.Durum || "Bekliyor").trim();
       const operator = String(e.Montaj_Operator || getOperatorName() || "-").trim() || "-";
+      const baseUrl = window.location.origin + window.location.pathname;
+      const deepLink = `${baseUrl}?emir=${encodeURIComponent(no)}`;
 
       return [
         "*ÇETİNKAYA PANO - İŞ EMRİ BİLGİSİ*",
@@ -1723,7 +1725,8 @@
         `- *Miktar:* ${miktar} Adet`,
         `- *Bölüm / Hat:* ${bolumHat}`,
         `- *Durum:* ${durum}`,
-        `- *Operatör:* ${operator}`
+        `- *Operatör:* ${operator}`,
+        `- *Detay:* ${deepLink}`
       ].join("\n");
     }
 
@@ -3533,6 +3536,8 @@
       var hat = montajHatti ? (imalatHatti ? imalatHatti + " / Montaj: " + montajHatti : "Montaj: " + montajHatti) : (imalatHatti || "-");
       var durum = String(e.Durum || "Bekliyor").trim();
       var operator = String(e.Montaj_Operator || getOperatorName() || "-").trim() || "-";
+      var baseUrl = window.location.origin + window.location.pathname;
+      var deepLink = baseUrl + "?emir=" + encodeURIComponent(no);
 
       return (
         "*CETINKAYA PANO - IS EMRI BILGISI*\n" +
@@ -3542,7 +3547,8 @@
         "Miktar: " + miktar + " Adet\n" +
         "Hat: " + hat + "\n" +
         "Durum: " + durum + "\n" +
-        "Operator: " + operator
+        "Operator: " + operator + "\n" +
+        "Detay: " + deepLink
       );
     }
 
