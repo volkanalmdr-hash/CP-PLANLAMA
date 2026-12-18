@@ -1541,25 +1541,19 @@
       FETCHED_ONCE: "cp_saha_fetched_once",
       LAST_HAT: "cp_last_hat",
       OPERATOR_NAME: "cp_operator_name",
-      ADMIN_PIN: "cp_admin_pin"
+      ADMIN_PIN: "cp_admin_pin",
+      ACTIVE_USER: "cp_active_user"
     };
 
-    const ADIM_TANIMLARI = [
-      {
-        key: "pres",
-        title: "1. PRES HATTI",
-        desc: "Tüm parçaların basılması + kesilmesi, dosyaların referans alınması ve ölçüsel kontroller."
-      },
-      {
-        key: "hat",
-        title: "2. HAT BÜKÜM / KAYNAK / MONTAJ TESLİM",
-        desc: "Seçilen hatta göre parçaların bükülüp kaynak/montaja teslim edilmesi."
-      },
-      {
-        key: "boya",
-        title: "3. BOYA",
-        desc: "Tüm parçaların boyanması, uygun olmayanların ayrılması ve gözle kontrol."
-      }
+    const YETKI_TANIMLARI = [
+      { key: "imalat", label: "İmalat Ekranı" },
+      { key: "montaj", label: "Montaj Ekranı" },
+      { key: "yeni_emir", label: "Yeni İş Emri Açma" },
+      { key: "silme", label: "İş Emri Silme" },
+      { key: "arama", label: "İş Emri Arama" },
+      { key: "tum_emirler", label: "Tüm İş Emirleri Listesi" },
+      { key: "kapanmis_emirler", label: "Son Kapanmış Emirler" },
+      { key: "raporlar", label: "Raporlar ve Analiz" }
     ];
 
     const MONTAJ_ADIMLARI = [
@@ -1577,6 +1571,7 @@
     const state = {
       emirler: [],
       katalog: [],
+      kullanicilar: [],
       period: "hafta",
       hatFilter: "Tümü",
       selectedHat: null,
@@ -1645,6 +1640,37 @@
     }
     function isAdmin() {
       return Boolean(getAdminPin());
+    }
+
+    function getActiveUser() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getUserPermissions() {
+      if (isAdmin()) return YETKI_TANIMLARI.map((y) => y.key);
+      const active = getActiveUser();
+      if (!active || !active.Kullanici_Adi) {
+        return YETKI_TANIMLARI.map((y) => y.key);
+      }
+      const fresh = state.kullanicilar.find(
+        (k) => String(k.Kullanici_Adi || "").trim().toLocaleLowerCase("tr-TR") ===
+               String(active.Kullanici_Adi || "").trim().toLocaleLowerCase("tr-TR")
+      );
+      const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || "");
+      return String(raw || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function hasPermission(key) {
+      if (isAdmin()) return true;
+      return getUserPermissions().includes(key);
     }
 
     function renderOperatorChip() {
@@ -1737,25 +1763,61 @@
       const btn = $("btnAdminToggle");
       const fab = $("btnFabAdd");
       const active = isAdmin();
+      const canNew = hasPermission("yeni_emir");
+      const canImalat = hasPermission("imalat");
+      const canMontaj = hasPermission("montaj");
+
       if (btn) {
         btn.classList.toggle("active", active);
         btn.textContent = active ? "🔓 Admin Aktif" : "🔒 Operatör";
       }
       if (fab) {
-        fab.style.display = active && state.activeTab === "imalat" ? "inline-flex" : "none";
+        fab.style.display = canNew && canImalat && state.activeTab === "imalat" ? "inline-flex" : "none";
       }
+
+      const navImalat = $("bottomNav") && $("bottomNav").querySelector('[data-tab="imalat"]');
+      const navMontaj = $("bottomNav") && $("bottomNav").querySelector('[data-tab="montaj"]');
+      if (navImalat) navImalat.style.display = canImalat ? "flex" : "none";
+      if (navMontaj) navMontaj.style.display = canMontaj ? "flex" : "none";
+
       const roleBadge = $("islemlerRoleBadge");
       if (roleBadge) {
-        roleBadge.textContent = active ? "Admin Aktif" : "Operatör";
+        const activeUser = getActiveUser();
+        roleBadge.textContent = active ? "Admin Aktif" : (activeUser ? activeUser.Kullanici_Adi : "Operatör");
         roleBadge.className = active ? "badge badge-bitti" : "badge badge-bekliyor";
       }
+
+      const menuMap = [
+        { sel: '[data-sub="yeni"]', key: "yeni_emir" },
+        { sel: '[data-sub="arama"]', key: "arama" },
+        { sel: '[data-sub="tumu"]', key: "tum_emirler" },
+        { sel: '[data-sub="gecmis"]', key: "kapanmis_emirler" },
+        { sel: '[data-sub="rapor"]', key: "raporlar" }
+      ];
+      menuMap.forEach((m) => {
+        const el = document.querySelector(`#islemlerMenuList ${m.sel}`);
+        if (!el) return;
+        const allowed = hasPermission(m.key);
+        el.style.display = allowed ? "flex" : "none";
+      });
+
       const menuNew = $("menuNewEmir");
       const menuNewSub = $("menuNewEmirSub");
       const menuNewArrow = $("menuNewEmirArrow");
       if (menuNew) {
-        menuNew.classList.toggle("locked", !active);
-        if (menuNewSub) menuNewSub.textContent = active ? "Akıllı ürün seçici ile yeni iş emri aç" : "Admin / Planlama yetkisi gerektirir";
-        if (menuNewArrow) menuNewArrow.textContent = active ? "›" : "🔒";
+        menuNew.classList.toggle("locked", !canNew);
+        if (menuNewSub) menuNewSub.textContent = canNew ? "Akıllı ürün seçici ile yeni iş emri aç" : "Yetkiniz bulunmuyor";
+        if (menuNewArrow) menuNewArrow.textContent = canNew ? "›" : "🔒";
+      }
+    }
+
+    function selectFirstAllowedTab() {
+      if (hasPermission("imalat")) {
+        if (state.activeTab !== "imalat") switchTab("imalat");
+      } else if (hasPermission("montaj")) {
+        if (state.activeTab !== "montaj") switchTab("montaj");
+      } else {
+        if (state.activeTab !== "islemler") switchTab("islemler");
       }
     }
 
@@ -1833,7 +1895,8 @@
       try {
         localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify({
           emirler: state.emirler,
-          katalog: state.katalog
+          katalog: state.katalog,
+          kullanicilar: state.kullanicilar
         }));
       } catch (_) {}
     }
@@ -1845,6 +1908,7 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.emirler)) state.emirler = parsed.emirler;
         if (Array.isArray(parsed.katalog)) state.katalog = parsed.katalog;
+        if (Array.isArray(parsed.kullanicilar)) state.kullanicilar = parsed.kullanicilar;
         return true;
       } catch (_) {
         return false;
@@ -1861,15 +1925,32 @@
         if (res.ok && json && json.ok) {
           state.emirler = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
           state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
+          state.kullanicilar = Array.isArray(json.kullanicilar) ? json.kullanicilar : [];
           saveCache();
           sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
           renderAll();
+          checkDeepLink();
         }
       } catch (_) {
         showToast("Bağlantı hatası, önbellek gösteriliyor");
       } finally {
         state.loading = false;
       }
+    }
+
+    function checkDeepLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const emirParam = (params.get("emir") || "").trim();
+        if (!emirParam) return;
+        const found = state.emirler.find(
+          (e) => String(e.Is_Emri_No || "").trim() === emirParam || String(e.ID || "").trim() === emirParam
+        );
+        if (found) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          openBitirSheet(found.ID);
+        }
+      } catch (_) {}
     }
 
     async function postAction(payload, triggerBtn) {
@@ -1883,7 +1964,7 @@
         return null;
       }
 
-      const needsAdmin = ["addEmir", "bulkCreateEmir", "editEmir", "sil", "deleteEmir", "silEmir"].includes(payload.action);
+      const needsAdmin = ["addEmir", "bulkCreateEmir", "editEmir", "sil", "deleteEmir", "silEmir", "saveKullanici", "deleteKullanici"].includes(payload.action);
       if (needsAdmin) {
         payload.adminPin = getAdminPin();
       }
@@ -1964,8 +2045,24 @@
     }
 
     function openIslemlerSub(subKey) {
-      if (subKey === "yeni" && !isAdmin()) {
-        showToast("Yeni iş emri açmak için Admin girişi yapın");
+      if (subKey === "yeni" && !hasPermission("yeni_emir")) {
+        showToast("Yeni iş emri açmak için yetkiniz yok");
+        return;
+      }
+      if (subKey === "arama" && !hasPermission("arama")) {
+        showToast("İş emri arama için yetkiniz yok");
+        return;
+      }
+      if (subKey === "tumu" && !hasPermission("tum_emirler")) {
+        showToast("Tüm iş emirleri için yetkiniz yok");
+        return;
+      }
+      if (subKey === "gecmis" && !hasPermission("kapanmis_emirler")) {
+        showToast("Kapanmış emirler için yetkiniz yok");
+        return;
+      }
+      if (subKey === "rapor" && !hasPermission("raporlar")) {
+        showToast("Raporlar için yetkiniz yok");
         return;
       }
       state.islemlerSub = subKey;
@@ -2279,98 +2376,176 @@
     function renderIslemlerAyarlar(container) {
       const op = getOperatorName();
       const admin = isAdmin();
+      const activeUser = getActiveUser();
+
+      const kullaniciListHtml = admin ? (
+        state.kullanicilar.length
+          ? state.kullanicilar.map((k, idx) => {
+              const permCount = String(k.Yetkiler || "").split(",").filter(Boolean).length;
+              return `
+                <div class="emir-card" data-kul-idx="${idx}" style="margin-bottom:8px;">
+                  <div class="card-top">
+                    <div>
+                      <div class="card-code">👤 ${escapeHtml(k.Kullanici_Adi)}</div>
+                      <div class="card-name">${permCount} / ${YETKI_TANIMLARI.length} yetki açık${k.PIN ? " • PIN korumalı" : ""}</div>
+                    </div>
+                    <span class="badge badge-basladi">Düzenle ›</span>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="empty-state" style="margin-bottom:10px;">Henüz tanımlı sorumlu yok.</div>`
+      ) : "";
+
       container.innerHTML = `
         <div class="info-card">
           <div class="info-row"><span>Varsayılan Operatör</span><span>${escapeHtml(op || "Tanımsız")}</span></div>
+          <div class="info-row"><span>Aktif Sorumlu</span><span>${escapeHtml(admin ? "Admin (Tam Yetkili)" : (activeUser ? activeUser.Kullanici_Adi : "Seçilmedi"))}</span></div>
           <div class="info-row"><span>Yetki Modu</span><span>${admin ? "Admin Aktif" : "Operatör"}</span></div>
           <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:12px;">
+            ${!admin ? `<button type="button" id="islBtnUserLogin" class="btn-adim-ok" style="width:100%; padding:11px; background:var(--accent);">👤 Sorumlu Girişi / Değiştir</button>` : ""}
             <button type="button" id="islBtnSettings" class="btn-adim-ok" style="width:100%; padding:11px; background:var(--primary);">⚙️ Operatör / Webhook Ayarları</button>
             <button type="button" id="islBtnAdmin" class="btn-adim-ok" style="width:100%; padding:11px; background:${admin ? "var(--success)" : "var(--accent)"};">${admin ? "🔓 Admin Oturumunu Yönet" : "🔒 Admin Girişi Yap"}</button>
             <button type="button" id="islBtnRefresh" class="btn-adim-cancel" style="width:100%; padding:11px;">🔄 Verileri Yenile (Önbellek)</button>
           </div>
         </div>
+        ${admin ? `
+          <div class="section-head" style="margin-top:14px;">
+            <div class="section-title">Sorumlu ve Yetki Yönetimi</div>
+            <button type="button" id="islBtnNewUser" class="btn-adim-ok" style="padding:6px 10px; font-size:12px;">+ Yeni Sorumlu</button>
+          </div>
+          <div id="islKullaniciList">${kullaniciListHtml}</div>
+        ` : ""}
       `;
+      if ($("islBtnUserLogin")) $("islBtnUserLogin").onclick = openSorumluLoginSheet;
       if ($("islBtnSettings")) $("islBtnSettings").onclick = openSettingsSheet;
       if ($("islBtnAdmin")) $("islBtnAdmin").onclick = openAdminLoginSheet;
       if ($("islBtnRefresh")) $("islBtnRefresh").onclick = () => fetchData();
-    }
-
-    function isMontajOverdue(e) {
-      const raw = String(e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || "").trim();
-      if (!raw) return false;
-      const d = new Date(raw.replace(" ", "T"));
-      if (isNaN(d.getTime())) return false;
-      return (Date.now() - d.getTime()) > 24 * 60 * 60 * 1000;
-    }
-
-    function openMontajHatOrders(hatName) {
-      state.selectedMontajHat = hatName;
-      $("montajHatsView").style.display = "none";
-      $("montajOrdersView").style.display = "block";
-      $("selectedMontajHatTitle").textContent = `${hatName} - Montaj Emirleri`;
-      renderMontajHatOrders();
-      history.pushState({ layer: "montajHat" }, "");
-    }
-
-    function closeMontajHatOrders(silent) {
-      state.selectedMontajHat = null;
-      $("montajOrdersView").style.display = "none";
-      $("montajHatsView").style.display = "block";
-      renderMontaj();
-      if (!silent && history.state && history.state.layer === "montajHat") {
-        history.back();
-      }
-    }
-
-    function renderMontajHatCards() {
-      const grid = $("montajHatCards");
-      if (!grid) return;
-      const validHats = MONTAJ_HATLAR.filter((h) => h !== "Tümü");
-      grid.innerHTML = validHats.map((hat) => {
-        const items = state.emirler.filter((e) => {
-          const d = String(e.Durum || "").trim();
-          const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
-          return isMontajDurum(d) && mh === hat;
+      if ($("islBtnNewUser")) $("islBtnNewUser").onclick = () => openKullaniciEditSheet(null);
+      container.querySelectorAll("[data-kul-idx]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const user = state.kullanicilar[Number(card.dataset.kulIdx)];
+          if (user) openKullaniciEditSheet(user);
         });
-        const aktif = items.filter((e) => String(e.Durum || "").trim() === "Montajda").length;
-        const bekliyor = items.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor").length;
-        const total = items.length;
-        const overdueCount = items.filter((e) => String(e.Durum || "").trim() === "Montajda" && isMontajOverdue(e)).length;
+      });
+    }
 
+    function openKullaniciEditSheet(user) {
+      const isEdit = Boolean(user && user.Kullanici_Adi);
+      const selectedPerms = isEdit
+        ? String(user.Yetkiler || "").split(",").map((s) => s.trim()).filter(Boolean)
+        : YETKI_TANIMLARI.map((y) => y.key);
+
+      const checkboxesHtml = YETKI_TANIMLARI.map((y) => {
+        const checked = selectedPerms.includes(y.key);
         return `
-          <div class="emir-card" data-mhat-card="${escapeHtml(hat)}">
-            <div class="card-top">
-              <div>
-                <div class="card-code">${escapeHtml(hat)}</div>
-                <div class="card-name">Montaj Hattı</div>
-              </div>
-              <div class="hat-card-badges">
-                ${overdueCount > 0 ? `<span class="badge badge-overdue" style="margin-top:0;">⚠️ ${overdueCount} Geciken</span>` : ""}
-                <span class="badge ${total > 0 ? "badge-basladi" : "badge-bitti"}">${total} iş</span>
-              </div>
-            </div>
-            <div class="hat-card-stats">
-              <div>
-                <div class="hat-stat-val blue">${aktif}</div>
-                <div class="hat-stat-lbl">Aktif</div>
-              </div>
-              <div>
-                <div class="hat-stat-val orange">${bekliyor}</div>
-                <div class="hat-stat-lbl">Bekliyor</div>
-              </div>
-              <div>
-                <div class="hat-stat-val">${total}</div>
-                <div class="hat-stat-lbl">Toplam</div>
-              </div>
-            </div>
-          </div>
+          <label class="checklist-item ${checked ? "checked" : ""}" style="margin-bottom:6px;">
+            <input type="checkbox" class="kul-perm-cb" value="${escapeHtml(y.key)}" ${checked ? "checked" : ""} />
+            <div class="checklist-item-title">${escapeHtml(y.label)}</div>
+          </label>
         `;
       }).join("");
 
-      grid.querySelectorAll(".emir-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          openMontajHatOrders(card.dataset.mhatCard);
+      const html = `
+        <form id="kulEditForm">
+          <div class="form-group">
+            <label class="form-label">Kullanıcı / Sorumlu Adı</label>
+            <input type="text" id="kulAd" class="form-control" value="${escapeHtml(isEdit ? user.Kullanici_Adi : "")}" ${isEdit ? "readonly style='background:#f1f5f9;'" : "required"} placeholder="Örn: Mehmet Demir" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Kodu (Opsiyonel)</label>
+            <input type="text" id="kulPin" class="form-control" inputmode="numeric" value="${escapeHtml(isEdit ? (user.PIN || "") : "")}" placeholder="Boş bırakılabilir" />
+          </div>
+          <div class="section-head" style="margin:10px 0 6px;">
+            <div class="section-title">Yetkiler</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="kulSelectAll" class="btn-adim-cancel" style="padding:4px 8px; font-size:11px;">Tümünü Seç</button>
+              <button type="button" id="kulClearAll" class="btn-adim-cancel" style="padding:4px 8px; font-size:11px;">Temizle</button>
+            </div>
+          </div>
+          <div id="kulPermList">${checkboxesHtml}</div>
+          <button type="submit" class="btn-adim-ok" style="width:100%; padding:12px; margin-top:10px; font-size:14px;">Kullanıcıyı ve Yetkileri Kaydet</button>
+          ${isEdit ? `<button type="button" id="kulDeleteBtn" style="width:100%; padding:11px; margin-top:8px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-weight:700; cursor:pointer;">🗑️ Kullanıcıyı Sil</button>` : ""}
+        </form>
+      `;
+      openSheet(isEdit ? "Sorumlu Yetkilerini Düzenle" : "Yeni Sorumlu Ekle", html);
+
+      const syncLabels = () => {
+        document.querySelectorAll("#kulPermList .checklist-item").forEach((lbl) => {
+          const cb = lbl.querySelector("input");
+          lbl.classList.toggle("checked", Boolean(cb && cb.checked));
         });
+      };
+      document.querySelectorAll(".kul-perm-cb").forEach((cb) => cb.addEventListener("change", syncLabels));
+      $("kulSelectAll").onclick = () => { document.querySelectorAll(".kul-perm-cb").forEach((cb) => cb.checked = true); syncLabels(); };
+      $("kulClearAll").onclick = () => { document.querySelectorAll(".kul-perm-cb").forEach((cb) => cb.checked = false); syncLabels(); };
+
+      $("kulEditForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const perms = Array.from(document.querySelectorAll(".kul-perm-cb:checked")).map((cb) => cb.value);
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
+        const res = await postAction({
+          action: "saveKullanici",
+          Kullanici_Adi: $("kulAd").value.trim(),
+          PIN: $("kulPin").value.trim(),
+          Yetkiler: perms
+        }, submitBtn);
+        if (res && res.ok === true) {
+          closeSheet();
+          if (state.islemlerSub === "ayarlar") renderIslemlerAyarlar($("islemlerSubContent"));
+        }
+      });
+
+      if ($("kulDeleteBtn")) {
+        $("kulDeleteBtn").addEventListener("click", async () => {
+          const res = await postAction({
+            action: "deleteKullanici",
+            Kullanici_Adi: user.Kullanici_Adi
+          }, $("kulDeleteBtn"));
+          if (res && res.ok === true) {
+            closeSheet();
+            if (state.islemlerSub === "ayarlar") renderIslemlerAyarlar($("islemlerSubContent"));
+          }
+        });
+      }
+    }
+
+    function openSorumluLoginSheet() {
+      const list = state.kullanicilar || [];
+      if (!list.length) {
+        showToast("Henüz tanımlı sorumlu yok. Admin ile ekleyin.");
+        return;
+      }
+      const opts = list.map((k, idx) => `<option value="${idx}">${escapeHtml(k.Kullanici_Adi)}${k.PIN ? " (PIN)" : ""}</option>`).join("");
+      const html = `
+        <form id="sorumluLoginForm">
+          <div class="form-group">
+            <label class="form-label">Sorumlu Seçin</label>
+            <select id="sorSelect" class="form-control">${opts}</select>
+          </div>
+          <div class="form-group" id="sorPinGroup">
+            <label class="form-label">PIN Kodu (Varsa)</label>
+            <input type="password" id="sorPinInput" class="form-control" inputmode="numeric" placeholder="PIN kodunu girin" />
+          </div>
+          <button type="submit" class="btn-adim-ok" style="width:100%; padding:12px; background:var(--primary); font-size:14px;">Giriş Yap</button>
+        </form>
+      `;
+      openSheet("Sorumlu Girişi", html);
+      $("sorumluLoginForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const chosen = list[Number($("sorSelect").value)];
+        if (!chosen) return;
+        const enteredPin = ($("sorPinInput").value || "").trim();
+        if (chosen.PIN && String(chosen.PIN).trim() !== enteredPin) {
+          showToast("Hatalı PIN kodu");
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, JSON.stringify(chosen));
+        localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, chosen.Kullanici_Adi);
+        renderAll();
+        selectFirstAllowedTab();
+        closeSheet();
+        showToast(`Hoş geldiniz, ${chosen.Kullanici_Adi}`);
       });
     }
 
@@ -2410,7 +2585,7 @@
         <div id="montajChecklistWrap">${checklistHtml}</div>
         <button type="button" class="btn-adim-ok" id="btnMontajDetailClose" style="width:100%; padding:12px; margin-top:8px; background:var(--success); border-radius:10px;">✓ Montajı Tamamla / Kapat</button>
         <button type="button" id="btnShareWhatsapp" class="btn-whatsapp" style="background:#25D366; color:#fff;">WhatsApp ile Gönder</button>
-        ${isAdmin() ? `<button type="button" id="btnMontajDeleteEmir" style="width:100%; padding:11px; margin-top:8px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
+        ${hasPermission("silme") ? `<button type="button" id="btnMontajDeleteEmir" style="width:100%; padding:11px; margin-top:8px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
       `;
       openSheet("Montaj Detayı", html);
 
@@ -2505,6 +2680,84 @@
     }
 
     function renderMontajHatChips() {}
+
+    function isMontajOverdue(e) {
+      const startRaw = String(e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || "").trim();
+      if (!startRaw) return false;
+      const dt = new Date(startRaw.replace(" ", "T"));
+      if (isNaN(dt.getTime())) return false;
+      const diffHours = (Date.now() - dt.getTime()) / (1000 * 60 * 60);
+      return diffHours >= 24;
+    }
+
+    function openMontajHatOrders(hatName) {
+      state.selectedMontajHat = hatName;
+      $("montajHatsView").style.display = "none";
+      $("montajOrdersView").style.display = "block";
+      $("selectedMontajHatTitle").textContent = `${hatName} - Montaj Emirleri`;
+      renderMontajHatOrders();
+      history.pushState({ layer: "montajHat" }, "");
+    }
+
+    function closeMontajHatOrders(silent) {
+      state.selectedMontajHat = null;
+      $("montajOrdersView").style.display = "none";
+      $("montajHatsView").style.display = "block";
+      renderMontajHatCards();
+      if (!silent && history.state && history.state.layer === "montajHat") {
+        history.back();
+      }
+    }
+
+    function renderMontajHatCards() {
+      const grid = $("montajHatCards");
+      if (!grid) return;
+
+      const hatList = MONTAJ_HATLAR.filter((h) => h !== "Tümü");
+      grid.innerHTML = hatList.map((hat) => {
+        const items = state.emirler.filter((e) => {
+          const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+          return isMontajDurum(e.Durum) && mh === hat;
+        });
+        const aktif = items.filter((e) => String(e.Durum || "").trim() === "Montajda").length;
+        const bekliyor = items.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor").length;
+        const geciken = items.filter((e) => String(e.Durum || "").trim() === "Montajda" && isMontajOverdue(e)).length;
+        const total = items.length;
+
+        return `
+          <div class="emir-card" data-mhat="${escapeHtml(hat)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(hat)}</div>
+                <div class="card-name">Montaj Hattı</div>
+              </div>
+              <div class="hat-card-badges">
+                ${geciken > 0 ? `<span class="badge badge-overdue">⚠️ ${geciken} Geciken</span>` : ""}
+                <span class="badge ${total > 0 ? "badge-basladi" : "badge-bitti"}">${total} iş</span>
+              </div>
+            </div>
+            <div class="hat-card-stats">
+              <div>
+                <div class="hat-stat-val blue">${aktif}</div>
+                <div class="hat-stat-lbl">Aktif</div>
+              </div>
+              <div>
+                <div class="hat-stat-val orange">${bekliyor}</div>
+                <div class="hat-stat-lbl">Bekliyor</div>
+              </div>
+              <div>
+                <div class="hat-stat-val">${total}</div>
+                <div class="hat-stat-lbl">Toplam</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".emir-card").forEach((card) => {
+        card.addEventListener("click", () => openMontajHatOrders(card.dataset.mhat));
+      });
+    }
 
     function openMontajHatSelectSheet(id) {
       const e = state.emirler.find((x) => String(x.ID) === String(id));
@@ -3014,7 +3267,7 @@
             <button type="button" class="btn btn-primary" id="btnBitirMontaj" style="width:100%;">🔧 Bitir ve Montaja Gönder</button>
             <button type="button" class="btn btn-done" id="btnBitirKapat" style="width:100%;">✓ Bitir ve Kapat</button>
             <button type="button" id="btnShareWhatsapp" class="btn-whatsapp" style="margin-top:0; background:#25D366; color:#fff;">WhatsApp ile Gönder</button>
-            ${isAdmin() ? `<button type="button" id="btnBitirDeleteEmir" style="width:100%; padding:11px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
+            ${hasPermission("silme") ? `<button type="button" id="btnBitirDeleteEmir" style="width:100%; padding:11px; border:1px solid #fecaca; border-radius:10px; background:var(--danger-bg); color:var(--danger); font-size:13.5px; font-weight:700; cursor:pointer;">🗑️ İş Emrini Sil</button>` : ""}
           </div>
         </form>
       `;
@@ -3260,8 +3513,12 @@
     /* INIT */
     const hasCache = loadFromCache();
     renderAll();
+    selectFirstAllowedTab();
+    checkDeepLink();
     if ((!hasCache || !sessionStorage.getItem(STORAGE_KEYS.FETCHED_ONCE)) && getApiUrl()) {
       fetchData();
+    } else if (!isAdmin() && !getActiveUser() && state.kullanicilar.length > 0) {
+      openSorumluLoginSheet();
     }
 
     function buildWhatsAppMessage(e) {
