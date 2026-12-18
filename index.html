@@ -529,6 +529,88 @@
       gap: 8px;
       margin-bottom: 12px;
     }
+    .montaj-hat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .montaj-hat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .montaj-hat-card:active {
+      transform: scale(0.98);
+    }
+    .montaj-hat-card.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .montaj-hat-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .montaj-hat-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .montaj-hat-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: #dbeafe;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .montaj-hat-bar-bg {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .montaj-hat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .montaj-hat-bar-fill.ok { background: linear-gradient(90deg, #0d9488, #2563eb); }
+    .montaj-hat-bar-fill.warn { background: #f59e0b; }
+    .montaj-hat-bar-fill.danger { background: #dc2626; }
+    .montaj-hat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .montaj-overdue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .checklist-item {
       display: flex;
       align-items: center;
@@ -1308,6 +1390,8 @@
             <div class="kpi-lbl">Sevkiyat</div>
           </div>
         </div>
+        <div class="chips-row no-scrollbar" id="montajHatChips"></div>
+        <div class="montaj-hat-grid" id="montajHatCards"></div>
         <div class="card-list" id="montajList"></div>
       </section>
 
@@ -1467,6 +1551,8 @@
     ];
 
     const HATLAR = ["Tümü", "Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
+    const MONTAJ_HATLAR = ["Tümü", "Kollektör", "Etanj", "Camlı Pano", "Özel İmalat", "Eko Seri"];
+    const MONTAJ_HAT_CAPACITY = 5;
     const $ = (id) => document.getElementById(id);
 
     const state = {
@@ -1478,6 +1564,7 @@
       islemlerSub: null,
       durumFilter: "Tümü",
       montajFilter: "Tümü",
+      montajHatFilter: "Tümü",
       search: "",
       activeTab: "imalat",
       loading: false
@@ -2035,90 +2122,130 @@
         c.addEventListener("click", () => openBitirSheet(c.dataset.id));
       });
     }
+    function getMontajStartDate(e) {
+      const raw = e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || "";
+      if (!raw) return null;
+      const d = new Date(String(raw).replace(" ", "T"));
+      return isNaN(d.getTime()) ? null : d;
+    }
 
-    function renderIslemlerRapor(container) {
-      const hatList = HATLAR.filter((h) => h !== "Tümü");
-      const totalPlan = state.emirler.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
-      const totalDone = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
-      const doneCount = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").length;
-      const pct = totalPlan > 0 ? Math.min(100, Math.round((totalDone / totalPlan) * 100)) : 0;
+    function isMontajOverdue(e) {
+      if (String(e.Durum || "").trim() !== "Montajda") return false;
+      const d = getMontajStartDate(e);
+      if (!d) return false;
+      const diffHours = (Date.now() - d.getTime()) / (1000 * 60 * 60);
+      return diffHours >= 24;
+    }
 
-      const barsHtml = hatList.map((hat) => {
-        const items = state.emirler.filter((e) => e.Hat === hat);
-        const hPlan = items.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
-        const hDone = items.filter((e) => String(e.Durum || "").trim() === "Bitti").reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
-        const hPct = hPlan > 0 ? Math.min(100, Math.round((hDone / hPlan) * 100)) : 0;
+    function renderMontajHatCards() {
+      const grid = $("montajHatCards");
+      if (!grid) return;
+      const validHats = MONTAJ_HATLAR.filter((h) => h !== "Tümü");
+      grid.innerHTML = validHats.map((hat) => {
+        const items = state.emirler.filter((e) => {
+          const d = String(e.Durum || "").trim();
+          const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+          return d === "Montajda" && mh === hat;
+        });
+        const activeCount = items.length;
+        const pct = Math.min(100, Math.round((activeCount / MONTAJ_HAT_CAPACITY) * 100));
+        const fillCls = pct >= 80 ? "danger" : (pct >= 60 ? "warn" : "ok");
+        const overdueCount = items.filter(isMontajOverdue).length;
+        const isActive = state.montajHatFilter === hat;
+
         return `
-          <div class="bar-row">
-            <div class="bar-head"><span>${escapeHtml(hat)}</span><span>${hDone} / ${hPlan} (${hPct}%)</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${hPct}%"></div></div>
+          <div class="montaj-hat-card ${isActive ? "active" : ""}" data-mhat-card="${escapeHtml(hat)}">
+            <div class="montaj-hat-card-head">
+              <div class="montaj-hat-name">${escapeHtml(hat)}</div>
+              <span class="montaj-hat-count">${activeCount} iş</span>
+            </div>
+            <div class="montaj-hat-bar-bg">
+              <div class="montaj-hat-bar-fill ${fillCls}" style="width:${pct}%;"></div>
+            </div>
+            <div class="montaj-hat-meta">
+              <span>Doluluk</span>
+              <span>%${pct}</span>
+            </div>
+            ${overdueCount > 0 ? `<div class="montaj-overdue-pill">⚠️ ${overdueCount} Geciken İş</div>` : ""}
           </div>
         `;
       }).join("");
 
-      container.innerHTML = `
-        <div class="montaj-kpi-grid">
-          <div class="kpi-card"><div class="kpi-val green">${totalDone}</div><div class="kpi-lbl">Üretilen</div></div>
-          <div class="kpi-card"><div class="kpi-val blue">${doneCount}</div><div class="kpi-lbl">Biten İş</div></div>
-          <div class="kpi-card"><div class="kpi-val orange">%${pct}</div><div class="kpi-lbl">Verimlilik</div></div>
-        </div>
-        <div class="info-card">
-          <div class="section-title" style="margin-bottom:10px;">Hat Bazlı Planlanan vs. Gerçekleşen</div>
-          ${barsHtml}
-        </div>
-        <button type="button" id="btnExportCsv" style="width:100%; padding:12px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">📥 Excel / CSV İndir</button>
-      `;
-
-      $("btnExportCsv").addEventListener("click", () => {
-        const header = ["Is_Emri_No", "Hat", "Urun_Kodu", "Urun_Adi", "Uretilecek_Miktar", "Uretilen_Miktar", "Durum", "Notlar"];
-        const rows = state.emirler.map((e) => header.map((h) => String(e[h] ?? "").replace(/;/g, ",")).join(";"));
-        const csv = "\uFEFF" + header.join(";") + "\n" + rows.join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `CP_Uretim_Raporu_${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        showToast("CSV raporu indirildi");
+      grid.querySelectorAll(".montaj-hat-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const picked = card.dataset.mhatCard;
+          state.montajHatFilter = state.montajHatFilter === picked ? "Tümü" : picked;
+          renderMontaj();
+        });
       });
     }
 
-    function renderIslemlerAyarlar(container) {
-      const adminActive = isAdmin();
-      container.innerHTML = `
-        <div class="info-card">
-          <form id="islOperatorForm">
-            <div class="form-group">
-              <label class="form-label">Varsayılan Vardiya Operatör Adı / Sicil</label>
-              <input type="text" id="islCfgOperator" class="form-control" placeholder="Örn: Ahmet Yılmaz" value="${escapeHtml(getOperatorName())}" />
-            </div>
-            <button type="submit" style="width:100%; padding:11px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Operatör Adını Kaydet</button>
-          </form>
-        </div>
-        <div class="info-card" style="display:grid; gap:8px;">
-          <button type="button" id="islBtnAdmin" style="width:100%; padding:11px; border:none; border-radius:10px; background:${adminActive ? "var(--danger)" : "var(--success)"}; color:#fff; font-weight:700; cursor:pointer;">
-            ${adminActive ? "🔓 Admin Oturumunu Kapat" : "🔒 Admin Girişi Yap"}
+    function renderMontajHatChips() {
+      const wrap = $("montajHatChips");
+      if (!wrap) return;
+      wrap.innerHTML = MONTAJ_HATLAR.map((hat) => {
+        const activeCount = state.emirler.filter((e) => {
+          const d = String(e.Durum || "").trim();
+          const mh = String(e.Montaj_Hatti || e.montajHatti || "").trim();
+          if (hat === "Tümü") return d === "Montajda";
+          return d === "Montajda" && mh === hat;
+        }).length;
+        const isActive = state.montajHatFilter === hat;
+        return `
+          <button type="button" class="chip ${isActive ? "active" : ""}" data-mhat="${escapeHtml(hat)}">
+            <span>${escapeHtml(hat)}</span>
+            <span class="chip-count">${activeCount}</span>
           </button>
-          <button type="button" id="islBtnRefresh" style="width:100%; padding:11px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--primary); font-weight:700; cursor:pointer;">
-            🔄 Önbelleği Yenile (Sunucudan Çek)
-          </button>
+        `;
+      }).join("");
+      wrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.montajHatFilter = btn.dataset.mhat;
+          renderMontaj();
+        });
+      });
+    }
+
+    function openMontajHatSelectSheet(id) {
+      const e = state.emirler.find((x) => String(x.ID) === String(id));
+      if (!e) return;
+      const validMontajHats = MONTAJ_HATLAR.filter((h) => h !== "Tümü");
+      const html = `
+        <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
+          <b>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</b> için montaj hattını seçin:
+        </p>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px;" id="montajHatSelectList">
+          ${validMontajHats.map((hat) => `
+            <button type="button" class="btn-adim-ok" data-mhat-pick="${escapeHtml(hat)}" style="width:100%; padding:13px 14px; font-size:14px; border-radius:12px; background:var(--primary); text-align:left; display:flex; justify-content:space-between; align-items:center;">
+              <span>🔧 ${escapeHtml(hat)}</span>
+              <span>Başlat ›</span>
+            </button>
+          `).join("")}
         </div>
       `;
-      $("islOperatorForm").addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, $("islCfgOperator").value.trim());
-        renderOperatorChip();
-        showToast("Operatör adı kaydedildi");
-      });
-      $("islBtnAdmin").addEventListener("click", openAdminLoginSheet);
-      $("islBtnRefresh").addEventListener("click", async () => {
-        showToast("Veriler yenileniyor...");
-        await fetchData();
+      openSheet("Montaj Hattı Seç", html);
+      $("montajHatSelectList").querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const pickedHat = btn.dataset.mhatPick;
+          const opName = getOperatorName();
+          const res = await postAction({
+            action: "setDurum",
+            ID: e.ID,
+            Durum: "Montajda",
+            Montaj_Hatti: pickedHat,
+            Montaj_Operator: opName
+          }, btn);
+          if (res && res.ok === true) closeSheet();
+        });
       });
     }
 
     function renderMontaj() {
       const listEl = $("montajList");
       if (!listEl) return;
+
+      renderMontajHatChips();
+      renderMontajHatCards();
 
       const allMontaj = state.emirler.filter((e) => isMontajDurum(e.Durum));
       const bekleyen = allMontaj.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor");
@@ -2134,9 +2261,13 @@
         card.classList.toggle("active-filter", state.montajFilter === card.dataset.mfilter);
       });
 
-      const filtered = state.montajFilter === "Tümü"
-        ? allMontaj
-        : allMontaj.filter((e) => String(e.Durum || "").trim() === state.montajFilter);
+      const filtered = allMontaj.filter((e) => {
+        const d = String(e.Durum || "").trim();
+        const mh = String(e.Montaj_Hatti || "").trim();
+        if (state.montajFilter !== "Tümü" && d !== state.montajFilter) return false;
+        if (state.montajHatFilter !== "Tümü" && mh !== state.montajHatFilter) return false;
+        return true;
+      });
 
       if (!filtered.length) {
         listEl.innerHTML = `<div class="empty-state">Bu filtrede montaj iş emri bulunmuyor.</div>`;
@@ -2145,6 +2276,8 @@
 
       listEl.innerHTML = filtered.map((e) => {
         const d = String(e.Durum || "").trim();
+        const mh = String(e.Montaj_Hatti || "").trim();
+        const op = String(e.Montaj_Operator || "").trim();
         let nextAction = "";
         let nextLabel = "";
         if (d === "Montaj Bekliyor") {
@@ -2163,12 +2296,18 @@
               <div>
                 <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                 <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
+                ${mh && (d === "Montajda" || d === "Sevkiyata Hazır") ? `
+                  <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <span class="badge badge-montajda">Montaj Hattı: ${escapeHtml(mh)}</span>
+                    ${op ? `<span class="badge" style="background:#f1f5f9; color:#334155;">👤 ${escapeHtml(op)}</span>` : ""}
+                  </div>
+                ` : ""}
               </div>
               <span class="${badgeClass(d)}">${escapeHtml(d)}</span>
             </div>
             ${nextAction ? `
               <div style="margin-top:10px;">
-                <button type="button" class="btn btn-primary btn-montaj-next" data-id="${escapeHtml(e.ID)}" data-next="${escapeHtml(nextAction)}" style="width:100%;">${nextLabel}</button>
+                <button type="button" class="btn btn-primary btn-montaj-next" data-id="${escapeHtml(e.ID)}" data-next="${escapeHtml(nextAction)}" style="width:100%; padding:10px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">${nextLabel}</button>
               </div>
             ` : ""}
           </div>
@@ -2178,7 +2317,11 @@
       listEl.querySelectorAll(".btn-montaj-next").forEach((btn) => {
         btn.addEventListener("click", async (ev) => {
           ev.stopPropagation();
-          await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: btn.dataset.next }, btn);
+          if (btn.dataset.next === "Montajda") {
+            openMontajHatSelectSheet(btn.dataset.id);
+          } else {
+            await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: btn.dataset.next }, btn);
+          }
         });
       });
     }
