@@ -82,11 +82,13 @@
 
     /* Push transition layers */
     .app-header,
-    .app-content {
+    .app-content,
+    .bottom-nav {
       transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
     }
     .app-shell.detail-open .app-header,
-    .app-shell.detail-open .app-content {
+    .app-shell.detail-open .app-content,
+    .app-shell.detail-open .bottom-nav {
       transform: translateX(-28%);
     }
 
@@ -208,7 +210,78 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 12px 92px;
+      padding: 12px 12px 110px;
+    }
+
+    /* Tab Views */
+    .tab-view {
+      display: none;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px env(safe-area-inset-bottom, 6px);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .app-shell.detail-open .bottom-nav {
+      transform: translateX(calc(-50% - 28%));
+    }
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 800;
+      background: #eff6ff;
+    }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
     }
 
     /* Period Selector */
@@ -444,66 +517,166 @@
     }
     .badge-bekliyor { background: var(--warning-bg); color: var(--warning); }
     .badge-basladi { background: #dbeafe; color: var(--accent); }
+    .badge-montaj-bekliyor { background: #ede9fe; color: #6d28d9; }
+    .badge-montajda { background: #dbeafe; color: #1d4ed8; }
+    .badge-sevkiyat { background: #dcfce7; color: #15803d; }
     .badge-bitti { background: var(--success-bg); color: var(--success); }
 
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: #475569;
-      margin-top: 8px;
+    /* Montaj KPI & Kontrol Listesi */
+    .montaj-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .card-meta b {
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist-item.checked {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+    .checklist-item-title {
+      font-size: 13px;
+      font-weight: 700;
       color: var(--text);
     }
-
-    .card-dates {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+    .checklist-item-sub {
       font-size: 11px;
       color: var(--muted);
+      margin-top: 2px;
     }
-    .card-dates span b {
-      color: #334155;
-      font-weight: 600;
+    .hat-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
-
-    .card-actions {
+    .hat-card-stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
     }
-    .btn {
-      border: none;
+    .hat-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .hat-stat-val.blue { color: var(--accent); }
+    .hat-stat-val.orange { color: var(--warning); }
+    .hat-stat-val.red { color: var(--danger); }
+    .hat-stat-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .hat-subview-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hat-back-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+    .hat-back-btn:active {
+      background: #f1f5f9;
+    }
+    .hat-subview-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* İşlemler Menü Kartları */
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .menu-card:active {
+      transform: scale(0.99);
+      border-color: var(--accent);
+    }
+    .menu-card.locked {
+      opacity: 0.72;
+      background: #f8fafc;
+    }
+    .menu-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: opacity 0.15s ease, transform 0.1s ease;
+      font-size: 19px;
+      flex-shrink: 0;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-      pointer-events: none;
+    .menu-card.locked .menu-icon {
+      background: #e2e8f0;
+      color: var(--muted);
     }
-    .btn-start { background: #dbeafe; color: #1d4ed8; }
-    .btn-done { background: var(--success); color: #fff; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); }
-    .btn-danger-solid { background: var(--danger); color: #fff; }
+    .menu-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .menu-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .menu-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .menu-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
 
     /* Compact History Strip */
     .history-strip {
@@ -557,7 +730,7 @@
     .fab {
       position: absolute;
       right: 16px;
-      bottom: 20px;
+      bottom: 78px;
       z-index: 20;
       width: 56px;
       height: 56px;
@@ -958,7 +1131,7 @@
     .toast {
       position: absolute;
       left: 50%;
-      bottom: 84px;
+      bottom: 92px;
       transform: translate(-50%, 16px);
       z-index: 60;
       background: rgba(15, 23, 42, 0.92);
@@ -1094,65 +1267,137 @@
       </div>
     </header>
 
-    <!-- Pull-to-refresh Indicator -->
-    <div class="ptr-indicator" id="ptrIndicator">Yenileniyor...</div>
+    <div class="ptr-indicator" id="ptrIndicator">Yenilemek için çek...</div>
 
-    <!-- Main Content -->
     <main class="app-content" id="appContent">
-      <!-- Period Selector -->
-      <div class="period-bar" id="periodBar">
-        <button class="period-btn" data-period="gun">Bugün</button>
-        <button class="period-btn active" data-period="hafta">Hafta</button>
-        <button class="period-btn" data-period="ay">Ay</button>
-        <button class="period-btn" data-period="yil">Yıl</button>
-      </div>
-
-      <!-- KPI Grid -->
-      <div class="kpi-grid">
-        <div class="kpi-card" id="kpiUretilen">
-          <div class="kpi-val green" id="kpiUretilenVal">0</div>
-          <div class="kpi-lbl">Üretilen</div>
+      <!-- SEKME 1: İMALAT -->
+      <section class="tab-view active" id="view-imalat" data-tab="imalat">
+        <div id="imalatHatsView">
+          <div class="section-head" style="margin-top: 2px;">
+            <div class="section-title">Üretim Hatları</div>
+            <span class="badge badge-basladi" id="totalOpenBadge">0 açık iş</span>
+          </div>
+          <div class="card-list" id="hatCardsGrid"></div>
         </div>
-        <div class="kpi-card" id="kpiBiten">
-          <div class="kpi-val" id="kpiBitenVal">0</div>
-          <div class="kpi-lbl">Biten</div>
+        <div id="imalatOrdersView" style="display: none;">
+          <div class="hat-subview-header">
+            <button type="button" class="hat-back-btn" id="btnBackToHats">← Hatlar</button>
+            <div class="hat-subview-title" id="selectedHatTitle">Hat</div>
+          </div>
+          <div class="card-list" id="sahaList"></div>
         </div>
-        <div class="kpi-card" id="kpiBasladi">
-          <div class="kpi-val blue" id="kpiBasladiVal">0</div>
-          <div class="kpi-lbl">Başladı</div>
+      </section>
+
+      <!-- SEKME 2: MONTAJ -->
+      <section class="tab-view" id="view-montaj" data-tab="montaj">
+        <div class="section-head" style="margin-top: 2px;">
+          <div class="section-title">Montaj & Sevkiyat</div>
+          <span class="badge badge-montaj-bekliyor" id="montajTotalBadge">0 iş emri</span>
         </div>
-        <div class="kpi-card" id="kpiBekliyor">
-          <div class="kpi-val orange" id="kpiBekliyorVal">0</div>
-          <div class="kpi-lbl">Bekliyor</div>
+        <div class="montaj-kpi-grid">
+          <div class="kpi-card" data-mfilter="Montaj Bekliyor">
+            <div class="kpi-val orange" id="mkpiBekleyenVal">0</div>
+            <div class="kpi-lbl">Bekleyen</div>
+          </div>
+          <div class="kpi-card" data-mfilter="Montajda">
+            <div class="kpi-val blue" id="mkpiAktifVal">0</div>
+            <div class="kpi-lbl">Montajda</div>
+          </div>
+          <div class="kpi-card" data-mfilter="Sevkiyata Hazır">
+            <div class="kpi-val green" id="mkpiSevkVal">0</div>
+            <div class="kpi-lbl">Sevkiyat</div>
+          </div>
         </div>
-      </div>
+        <div class="card-list" id="montajList"></div>
+      </section>
 
-      <!-- Hat Chips -->
-      <div class="chips-row" id="hatChips"></div>
+      <!-- SEKME 3: İŞLEMLER -->
+      <section class="tab-view" id="view-islemler" data-tab="islemler">
+        <div id="islemlerMenuView">
+          <div class="section-head" style="margin-top: 2px;">
+            <div class="section-title">İşlemler & Araçlar</div>
+            <span class="badge badge-basladi" id="islemlerRoleBadge">Operatör</span>
+          </div>
+          <div class="card-list" id="islemlerMenuList">
+            <div class="menu-card" id="menuNewEmir" data-sub="yeni">
+              <div class="menu-icon">➕</div>
+              <div class="menu-text">
+                <div class="menu-title">Yeni İş Emri Girişi</div>
+                <div class="menu-sub" id="menuNewEmirSub">Admin / Planlama yetkisi gerektirir</div>
+              </div>
+              <div class="menu-arrow" id="menuNewEmirArrow">🔒</div>
+            </div>
+            <div class="menu-card" data-sub="arama">
+              <div class="menu-icon">🔍</div>
+              <div class="menu-text">
+                <div class="menu-title">İş Emri Arama</div>
+                <div class="menu-sub">Stok kodu, ürün adı veya iş emri no ile ara</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="menu-card" data-sub="tumu">
+              <div class="menu-icon">📋</div>
+              <div class="menu-text">
+                <div class="menu-title">Tüm İş Emirleri</div>
+                <div class="menu-sub">Aktif, bekleyen ve montajdaki tüm emirler</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="menu-card" data-sub="gecmis">
+              <div class="menu-icon">✅</div>
+              <div class="menu-text">
+                <div class="menu-title">Son Kapanmış Emirler</div>
+                <div class="menu-sub">Bitti olarak işaretlenen iş emirleri geçmişi</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="menu-card" data-sub="rapor">
+              <div class="menu-icon">📊</div>
+              <div class="menu-text">
+                <div class="menu-title">Raporlar ve Verimlilik Analizi</div>
+                <div class="menu-sub">Hat bazlı üretim, gecikme ve CSV/Excel dışa aktar</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="menu-card" data-sub="ayarlar">
+              <div class="menu-icon">⚙️</div>
+              <div class="menu-text">
+                <div class="menu-title">Ayarlar ve Admin Yönetimi</div>
+                <div class="menu-sub">Varsayılan operatör adı, Admin girişi ve önbellek</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+          </div>
+        </div>
 
-      <!-- Search -->
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Ürün kodu, ad veya iş emri ara..." />
-      </div>
-
-      <!-- Active Work Orders -->
-      <div class="section-head">
-        <div class="section-title" id="sahaSectionTitle">Aktif İş Emirleri</div>
-        <button class="section-link" id="btnOpenRapor">Rapor Detayı →</button>
-      </div>
-      <div class="card-list" id="sahaList"></div>
-
-      <!-- Recent Completed -->
-      <div class="section-head" style="margin-top: 18px;">
-        <div class="section-title">Son Bitenler</div>
-        <button class="section-link" id="btnOpenGecmis">Tümünü Gör →</button>
-      </div>
-      <div class="history-strip" id="gecmisStrip"></div>
+        <div id="islemlerSubView" style="display: none;">
+          <div class="hat-subview-header">
+            <button type="button" class="hat-back-btn" id="btnBackToIslemler">← İşlemler</button>
+            <div class="hat-subview-title" id="islemlerSubTitle">Modül</div>
+          </div>
+          <div id="islemlerSubContent"></div>
+        </div>
+      </section>
     </main>
 
-    <!-- Floating Action Button -->
+    <!-- Floating Action Button (Yalnızca İmalat sekmesinde görünür) -->
     <button class="fab" id="btnFabAdd" aria-label="Yeni İş Emri Aç">+</button>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Ana Navigasyon">
+      <button class="nav-btn active" data-tab="imalat" aria-label="İmalat">
+        <svg viewBox="0 0 24 24"><path d="M2 20V9l6 4V9l6 4V5l8 4v11H2z"/></svg>
+        <span>İmalat</span>
+      </button>
+      <button class="nav-btn" data-tab="montaj" aria-label="Montaj">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>Montaj</span>
+      </button>
+      <button class="nav-btn" data-tab="islemler" aria-label="İşlemler">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>İşlemler</span>
+      </button>
+    </nav>
 
     <!-- Detail Panel (Push transition) -->
     <div class="detail-backdrop" id="detailBackdrop"></div>
@@ -1214,16 +1459,109 @@
       }
     ];
 
+    const MONTAJ_ADIMLARI = [
+      { key: "mekanik", title: "Mekanik Montaj", desc: "Kabin, kapak, kilit ve menteşe montajı" },
+      { key: "elektrik", title: "Elektrik / Kablaj", desc: "Şalt malzemeleri ve iç kablolama kontrolü" },
+      { key: "kalite", title: "Son Kalite Kontrol", desc: "Ölçüsel, görsel ve fonksiyon testi" },
+      { key: "paket", title: "Paketleme & Etiketleme", desc: "Sevkiyata hazır ambalaj ve etiket kontrolü" }
+    ];
+
+    const HATLAR = ["Tümü", "Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      emirler: [],
+      katalog: [],
+      period: "hafta",
+      hatFilter: "Tümü",
+      selectedHat: null,
+      islemlerSub: null,
+      durumFilter: "Tümü",
+      montajFilter: "Tümü",
+      search: "",
+      activeTab: "imalat",
+      loading: false
+    };
+
+    function badgeClass(durum) {
+      const d = String(durum || "").trim();
+      if (d === "Başladı") return "badge badge-basladi";
+      if (d === "Montaj Bekliyor") return "badge badge-montaj-bekliyor";
+      if (d === "Montajda") return "badge badge-montajda";
+      if (d === "Sevkiyata Hazır") return "badge badge-sevkiyat";
+      if (d === "Bitti") return "badge badge-bitti";
+      return "badge badge-bekliyor";
+    }
+
+    function isMontajDurum(durum) {
+      const d = String(durum || "").trim();
+      return d === "Montaj Bekliyor" || d === "Montajda" || d === "Sevkiyata Hazır";
+    }
+
+    function isImalatOpenDurum(durum) {
+      const d = String(durum || "").trim();
+      return d !== "Bitti" && !isMontajDurum(d);
+    }
+
+    function getHatLoadCounts(hatName) {
+      const items = state.emirler.filter((e) => e.Hat === hatName && isImalatOpenDurum(e.Durum));
+      const basladi = items.filter((e) => String(e.Durum || "").trim() === "Başladı").length;
+      const bekliyor = items.filter((e) => String(e.Durum || "").trim() !== "Başladı").length;
+      return { basladi, bekliyor, total: items.length };
+    }
+
+    function openGecmisDetail() {
+      switchTab("islemler");
+      openIslemlerSub("gecmis");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getApiUrl() {
+      return localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL;
+    }
+    function getApiPass() {
+      return localStorage.getItem(STORAGE_KEYS.API_PASS) || "";
+    }
     function getOperatorName() {
       return (localStorage.getItem(STORAGE_KEYS.OPERATOR_NAME) || "").trim();
+    }
+    function getAdminPin() {
+      return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
+    }
+    function isAdmin() {
+      return Boolean(getAdminPin());
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatNowTr() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
     function renderOperatorChip() {
       const chip = $("headerOperatorChip");
       if (!chip) return;
-      const op = getOperatorName();
-      if (op) {
-        chip.textContent = "👤 " + op;
+      const name = getOperatorName();
+      if (name) {
+        chip.textContent = `👤 ${name}`;
         chip.classList.add("visible");
       } else {
         chip.textContent = "";
@@ -1231,509 +1569,69 @@
       }
     }
 
-    function getAdminPin() {
-      return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
-    }
-
-    function isAdmin() {
-      return Boolean(getAdminPin());
-    }
-
     function renderAdminChip() {
       const btn = $("btnAdminToggle");
       const fab = $("btnFabAdd");
-      if (isAdmin()) {
-        if (btn) {
-          btn.textContent = "🔓 Admin Aktif";
-          btn.classList.add("active");
-        }
-        if (fab) fab.style.display = "inline-flex";
-      } else {
-        if (btn) {
-          btn.textContent = "🔒 Operatör";
-          btn.classList.remove("active");
-        }
-        if (fab) fab.style.display = "none";
+      const active = isAdmin();
+      if (btn) {
+        btn.classList.toggle("active", active);
+        btn.textContent = active ? "🔓 Admin Aktif" : "🔒 Operatör";
+      }
+      if (fab) {
+        fab.style.display = active && state.activeTab === "imalat" ? "inline-flex" : "none";
+      }
+      const roleBadge = $("islemlerRoleBadge");
+      if (roleBadge) {
+        roleBadge.textContent = active ? "Admin Aktif" : "Operatör";
+        roleBadge.className = active ? "badge badge-bitti" : "badge badge-bekliyor";
+      }
+      const menuNew = $("menuNewEmir");
+      const menuNewSub = $("menuNewEmirSub");
+      const menuNewArrow = $("menuNewEmirArrow");
+      if (menuNew) {
+        menuNew.classList.toggle("locked", !active);
+        if (menuNewSub) menuNewSub.textContent = active ? "Akıllı ürün seçici ile yeni iş emri aç" : "Admin / Planlama yetkisi gerektirir";
+        if (menuNewArrow) menuNewArrow.textContent = active ? "›" : "🔒";
       }
     }
 
-    function parseAdimlar(raw) {
-      const def = {
-        pres: { onay: false, isim: "", tarih: "" },
-        hat: { onay: false, isim: "", tarih: "" },
-        boya: { onay: false, isim: "", tarih: "" }
-      };
-      if (!raw) return def;
-      try {
-        const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
-        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return def;
-        ["pres", "hat", "boya"].forEach((k) => {
-          if (obj[k] && typeof obj[k] === "object") {
-            def[k] = {
-              onay: Boolean(obj[k].onay),
-              isim: String(obj[k].isim || "").trim(),
-              tarih: String(obj[k].tarih || "").trim()
-            };
-          }
-        });
-      } catch (_) {}
-      return def;
-    }
-
-    function formatNowTr() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    const HATLAR = ["Tümü", "Seri İmalat", "Kollektör", "Punch-Lazer", "Etanj-KE", "-5 Pres"];
-
-    const state = {
-      emirler: [],
-      katalog: [],
-      period: "hafta",
-      hatFilter: "Tümü",
-      durumFilter: "Tümü",
-      search: "",
-      loading: false
-    };
-
-    const $ = (id) => document.getElementById(id);
-
-    /* HELPERS */
-    function getApiUrl() {
-      return (localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL).trim();
-    }
-
-    function getApiPass() {
-      return (localStorage.getItem(STORAGE_KEYS.API_PASS) || "").trim();
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    function setLoading(flag) {
-      state.loading = flag;
-      $("headerSub").textContent = flag ? "Güncelleniyor..." : "Saha Takip & Üretim Özeti";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function parseDateValue(raw, fallbackNo) {
-      if (raw) {
-        const s = String(raw).trim();
-        const iso = s.replace(" ", "T");
-        const d = new Date(iso);
-        if (!isNaN(d.getTime())) return d;
-        const m = s.match(/^(\d{2})\.(\d{2})\.(\d{2,4})(?:\s+(\d{2}):(\d{2}))?/);
-        if (m) {
-          const yr = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
-          return new Date(yr, Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0));
-        }
-      }
-      if (fallbackNo) {
-        const m = String(fallbackNo).match(/IE-(\d{2})(\d{2})(\d{2})-(\d{2})(\d{2})/);
-        if (m) {
-          return new Date(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
-        }
-      }
-      return null;
-    }
-
-    function formatShortDate(raw, fallbackNo) {
-      const d = parseDateValue(raw, fallbackNo);
-      if (!d) return "-";
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function inPeriod(dateObj, period) {
-      if (!dateObj) return true;
-      const now = new Date();
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      if (period === "gun") {
-        return dateObj >= startOfDay;
-      }
-      if (period === "hafta") {
-        const diff = (now - dateObj) / (1000 * 60 * 60 * 24);
-        return diff <= 7;
-      }
-      if (period === "ay") {
-        return dateObj.getFullYear() === now.getFullYear() && dateObj.getMonth() === now.getMonth();
-      }
-      if (period === "yil") {
-        return dateObj.getFullYear() === now.getFullYear();
-      }
-      return true;
-    }
-
-    function getDoneInPeriod(period) {
-      return state.emirler.filter((e) => {
-        if (String(e.Durum || "").trim() !== "Bitti") return false;
-        const d = parseDateValue(
-          e.Bitis_Tarihi || e.Baslama_Tarihi || e.Acilis_Tarihi || e.Termin_Tarihi,
-          e.Is_Emri_No
-        );
-        return inPeriod(d, period);
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-view").forEach((v) => {
+        v.classList.toggle("active", v.dataset.tab === tabName);
       });
-    }
-
-    function badgeClass(durum) {
-      const d = String(durum || "").trim();
-      if (d === "Bitti") return "badge badge-bitti";
-      if (d === "Başladı") return "badge badge-basladi";
-      return "badge badge-bekliyor";
-    }
-
-    function getOverdueHours(e) {
-      if (String(e.Durum || "").trim() !== "Başladı") return 0;
-      if (!e.Baslama_Tarihi) return 0;
-      const dStart = parseDateValue(e.Baslama_Tarihi);
-      if (!dStart) return 0;
-      const hours = (Date.now() - dStart.getTime()) / (1000 * 60 * 60);
-      return hours > 24 ? hours : 0;
-    }
-
-    function formatOverdueLabel(hours) {
-      if (hours >= 48) {
-        const days = Math.floor(hours / 24);
-        const remHrs = Math.floor(hours % 24);
-        return remHrs > 0 ? `${days} gün ${remHrs} saattir açık` : `${days} gündür açık`;
-      }
-      return `${Math.floor(hours)} saattir açık`;
-    }
-
-    function getHatLoadCounts(hatName) {
-      const open = state.emirler.filter((e) => {
-        if (String(e.Durum || "").trim() === "Bitti") return false;
-        if (hatName !== "Tümü" && e.Hat !== hatName) return false;
-        return true;
+      $("bottomNav").querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
       });
-      const basladi = open.filter((e) => String(e.Durum || "").trim() === "Başladı").length;
-      const bekliyor = open.length - basladi;
-      return { total: open.length, basladi, bekliyor };
-    }
-
-    function loadFromCache() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CACHE);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.emirler)) {
-          state.emirler = parsed.emirler;
-          state.katalog = parsed.katalog || [];
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-
-    async function fetchData() {
-      const baseUrl = getApiUrl();
-      if (!baseUrl) return;
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        showToast("Bağlantı hatası, lütfen tekrar deneyin");
-        return;
+      if (tabName !== "islemler" && state.islemlerSub) {
+        closeIslemlerSub(true);
       }
-      setLoading(true);
-      try {
-        const pass = getApiPass();
-        const sep = baseUrl.includes("?") ? "&" : "?";
-        const url = pass ? `${baseUrl}${sep}sifre=${encodeURIComponent(pass)}` : baseUrl;
-        const res = await fetch(url, { method: "GET", redirect: "follow" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        if (json && json.ok !== false) {
-          state.emirler = json.Uretim_Is_Emirleri || [];
-          state.katalog = json.Urun_Katalogu || [];
-          try {
-            localStorage.setItem(
-              STORAGE_KEYS.CACHE,
-              JSON.stringify({ emirler: state.emirler, katalog: state.katalog })
-            );
-            sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
-          } catch (_) {}
-          renderAll();
-        } else {
-          showToast((json && json.error) || "API yanıt hatası");
-        }
-      } catch (e) {
-        showToast("API bağlantısı bekleniyor (Sağ üst : Ayarlar'dan kontrol edin)");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function postAction(payload, triggerBtn = null) {
-      const baseUrl = getApiUrl();
-      if (!baseUrl) {
-        showToast("Önce ⋮ Ayarlar'dan Webhook URL kaydedin");
-        return null;
-      }
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        showToast("Bağlantı hatası, lütfen tekrar deneyin");
-        return null;
-      }
-
-      let originalText = "";
-      let originalDisabled = false;
-      if (triggerBtn) {
-        if (triggerBtn.disabled) return null;
-        originalText = triggerBtn.innerHTML;
-        originalDisabled = triggerBtn.disabled;
-        triggerBtn.disabled = true;
-        triggerBtn.textContent = "İşleniyor...";
-      }
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-      setLoading(true);
-      try {
-        const pass = getApiPass();
-        const body = pass ? { ...payload, sifre: pass } : { ...payload };
-        if (body.action === "addEmir" || body.action === "editEmir" || body.action === "sil") {
-          body.adminPin = getAdminPin();
-        }
-        const res = await fetch(baseUrl, {
-          method: "POST",
-          redirect: "follow",
-          body: JSON.stringify(body),
-          signal: controller.signal
-        });
-
-        if (!res.ok) {
-          showToast("Sunucu hatası (HTTP " + res.status + "), lütfen tekrar deneyin");
-          return null;
-        }
-
-        const json = await res.json();
-        if (json && json.ok === true) {
-          showToast(json.message || "İşlem tamamlandı");
-          if (body.action !== "adminLogin") {
-            await fetchData();
-          }
-          return json;
-        } else {
-          const errMsg = (json && json.error) || "İşlem sunucu tarafından reddedildi";
-          if (
-            (body.action === "addEmir" || body.action === "editEmir" || body.action === "sil") &&
-            String(errMsg).toLowerCase().includes("admin")
-          ) {
-            localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
-            renderAdminChip();
-            showToast("Admin yetkisi geçersiz, oturum kapatıldı");
-          } else {
-            showToast(errMsg);
-          }
-          return null;
-        }
-      } catch (e) {
-        showToast("Bağlantı hatası, lütfen tekrar deneyin");
-        return null;
-      } finally {
-        clearTimeout(timeoutId);
-        if (triggerBtn) {
-          triggerBtn.disabled = originalDisabled;
-          triggerBtn.innerHTML = originalText;
-        }
-        setLoading(false);
-      }
-    }
-
-    /* RENDERERS */
-    function renderRapor() {
-      const done = getDoneInPeriod(state.period);
-      const totalUretilen = done.reduce((sum, e) => sum + Number(e.Uretilen_Miktar || 0), 0);
-      const basladiCount = state.emirler.filter((e) => e.Durum === "Başladı").length;
-      const bekliyorCount = state.emirler.filter((e) => e.Durum !== "Başladı" && e.Durum !== "Bitti").length;
-
-      $("kpiUretilenVal").textContent = totalUretilen.toLocaleString("tr-TR");
-      $("kpiBitenVal").textContent = done.length;
-      $("kpiBasladiVal").textContent = basladiCount;
-      $("kpiBekliyorVal").textContent = bekliyorCount;
-
-      $("kpiBasladi").classList.toggle("active-filter", state.durumFilter === "Başladı");
-      $("kpiBekliyor").classList.toggle("active-filter", state.durumFilter === "Bekliyor");
-    }
-
-    function renderHatChips() {
-      const box = $("hatChips");
-      box.innerHTML = HATLAR.map((h) => {
-        const counts = getHatLoadCounts(h);
-        const isWarn = h !== "Tümü" && counts.basladi > 1;
-        return `
-          <button class="chip ${state.hatFilter === h ? "active" : ""}" data-hat="${escapeHtml(h)}">
-            <span>${escapeHtml(h)}</span>
-            <span class="chip-count ${isWarn ? "warn" : ""}" title="${isWarn ? "Birden fazla aktif iş emri var" : "Açık iş emri sayısı"}">${counts.total}</span>
-          </button>
-        `;
-      }).join("");
-      box.querySelectorAll(".chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.hatFilter = btn.dataset.hat;
-          renderHatChips();
-          renderSaha();
-        });
-      });
-    }
-
-    function renderSaha() {
-      const q = state.search.trim().toLowerCase();
-      const active = state.emirler.filter((e) => {
-        if (String(e.Durum || "").trim() === "Bitti") return false;
-        if (state.hatFilter !== "Tümü" && e.Hat !== state.hatFilter) return false;
-        if (state.durumFilter === "Başladı" && e.Durum !== "Başladı") return false;
-        if (state.durumFilter === "Bekliyor" && e.Durum === "Başladı") return false;
-        if (q) {
-          const hay = `${e.Urun_Kodu} ${e.Urun_Adi} ${e.Is_Emri_No} ${e.Hat}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      // Öncelik sıralaması: 1) Geciken (24+ saat), 2) Normal Başladı, 3) Bekliyor
-      active.sort((a, b) => {
-        const aOver = getOverdueHours(a);
-        const bOver = getOverdueHours(b);
-        const aRank = aOver > 0 ? 0 : (String(a.Durum || "").trim() === "Başladı" ? 1 : 2);
-        const bRank = bOver > 0 ? 0 : (String(b.Durum || "").trim() === "Başladı" ? 1 : 2);
-        if (aRank !== bRank) return aRank - bRank;
-        if (aRank === 0) return bOver - aOver;
-        return 0;
-      });
-
-      const title = state.durumFilter === "Tümü"
-        ? `Aktif İş Emirleri (${active.length})`
-        : `${state.durumFilter} İş Emirleri (${active.length})`;
-      $("sahaSectionTitle").textContent = title;
-
-      const list = $("sahaList");
-      if (!active.length) {
-        list.innerHTML = `<div class="empty-state">Bu filtreye uygun aktif iş emri yok.</div>`;
-        return;
-      }
-
-      list.innerHTML = active.map((e) => {
-        const acilis = formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No);
-        const baslama = e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-";
-        const bitis = e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-";
-        const overdueHrs = getOverdueHours(e);
-        const isOverdue = overdueHrs > 0;
-        return `
-          <div class="emir-card ${isOverdue ? "overdue" : ""}" data-id="${escapeHtml(e.ID)}">
-            <div class="card-top">
-              <div>
-                <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")}</div>
-              </div>
-              <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
-            </div>
-            ${isOverdue ? `<div><span class="badge badge-overdue">⚠ ${escapeHtml(formatOverdueLabel(overdueHrs))}</span></div>` : ""}
-            <div class="card-meta">
-              <span>Hat: <b>${escapeHtml(e.Hat || "-")}</b></span>
-              <span>Hedef: <b>${Number(e.Uretilecek_Miktar || 0)} ad</b></span>
-            </div>
-            <div class="card-dates">
-              <span>Açılış: <b>${acilis}</b></span>
-              <span>Başlama: <b>${baslama}</b></span>
-              <span>Bitiş: <b>${bitis}</b></span>
-            </div>
-            <div class="card-actions">
-              <button class="btn btn-start" data-action="baslat" data-id="${escapeHtml(e.ID)}">▶ Başladı</button>
-              <button class="btn btn-done" data-action="bitir" data-id="${escapeHtml(e.ID)}">✓ Bitti</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      list.querySelectorAll(".emir-card").forEach((card) => {
-        card.addEventListener("click", (ev) => {
-          const btn = ev.target.closest("button[data-action]");
-          if (btn) {
-            ev.stopPropagation();
-            const id = btn.dataset.id;
-            if (btn.dataset.action === "baslat") {
-              postAction({ action: "baslat", ID: id }, btn);
-            } else if (btn.dataset.action === "bitir") {
-              openBitirSheet(id);
-            }
-            return;
-          }
-          openEmirDetail(card.dataset.id);
-        });
-      });
-    }
-
-    function renderGecmis() {
-      const done = state.emirler.filter((e) => e.Durum === "Bitti").slice().reverse().slice(0, 3);
-      const box = $("gecmisStrip");
-      if (!done.length) {
-        box.innerHTML = `<div class="empty-state">Henüz tamamlanan iş emri yok.</div>`;
-        return;
-      }
-      box.innerHTML = done.map((e) => `
-        <div class="history-mini" data-id="${escapeHtml(e.ID)}">
-          <div>
-            <div class="history-mini-title">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-            <div class="history-mini-sub">${escapeHtml(e.Hat || "-")} • ${formatShortDate(e.Bitis_Tarihi || e.Acilis_Tarihi, e.Is_Emri_No)}</div>
-          </div>
-          <div class="history-mini-qty">${Number(e.Uretilen_Miktar || 0)} ad</div>
-        </div>
-      `).join("");
-      box.querySelectorAll(".history-mini").forEach((row) => {
-        row.addEventListener("click", () => openEmirDetail(row.dataset.id));
-      });
-    }
-
-    function renderKatalogDatalist() {
-      const dl = $("katalogList");
-      dl.innerHTML = state.katalog.map((k) => `<option value="${escapeHtml(k.Stok_Kodu)}">${escapeHtml(k.Stok_Adi)}</option>`).join("");
-    }
-
-    function renderAll() {
-      renderOperatorChip();
       renderAdminChip();
-      renderRapor();
-      renderHatChips();
-      renderSaha();
-      renderGecmis();
-      renderKatalogDatalist();
+      if (tabName === "imalat") {
+        renderHatCards();
+        if (state.selectedHat) renderSaha();
+      } else if (tabName === "montaj") {
+        renderMontaj();
+      } else if (tabName === "islemler") {
+        renderIslemlerMenu();
+      }
     }
 
-    /* NAVIGATION: DETAIL PANEL & BOTTOM SHEET (NATIVE HISTORY BACK) */
     function openDetail(title, html) {
       $("detailTitle").textContent = title;
       $("detailBody").innerHTML = html;
       $("detailBackdrop").classList.add("open");
       $("detailPanel").classList.add("open");
-      $("detailPanel").setAttribute("aria-hidden", "false");
       $("appShell").classList.add("detail-open");
-      try {
-        history.pushState({ panel: "detail" }, "");
-      } catch (_) {}
+      history.pushState({ layer: "detail" }, "");
     }
 
-    function closeDetail(fromPopState = false) {
-      const wasOpen = $("detailPanel").classList.contains("open");
+    function closeDetail(silent) {
       $("detailBackdrop").classList.remove("open");
       $("detailPanel").classList.remove("open");
-      $("detailPanel").setAttribute("aria-hidden", "true");
       $("appShell").classList.remove("detail-open");
-      if (wasOpen && !fromPopState && history.state && history.state.panel === "detail") {
-        try { history.back(); } catch (_) {}
+      if (!silent && history.state && history.state.layer === "detail") {
+        history.back();
       }
     }
 
@@ -1742,19 +1640,14 @@
       $("sheetBody").innerHTML = html;
       $("sheetBackdrop").classList.add("open");
       $("bottomSheet").classList.add("open");
-      $("bottomSheet").setAttribute("aria-hidden", "false");
-      try {
-        history.pushState({ panel: "sheet" }, "");
-      } catch (_) {}
+      history.pushState({ layer: "sheet" }, "");
     }
 
-    function closeSheet(fromPopState = false) {
-      const wasOpen = $("bottomSheet").classList.contains("open");
+    function closeSheet(silent) {
       $("sheetBackdrop").classList.remove("open");
       $("bottomSheet").classList.remove("open");
-      $("bottomSheet").setAttribute("aria-hidden", "true");
-      if (wasOpen && !fromPopState && history.state && history.state.panel === "sheet") {
-        try { history.back(); } catch (_) {}
+      if (!silent && history.state && history.state.layer === "sheet") {
+        history.back();
       }
     }
 
@@ -1763,502 +1656,623 @@
         closeSheet(true);
       } else if ($("detailPanel").classList.contains("open")) {
         closeDetail(true);
+      } else if (state.islemlerSub) {
+        closeIslemlerSub(true);
+      } else if (state.selectedHat) {
+        closeHatOrders(true);
       }
     });
 
-    /* DETAIL VIEWS */
-    function formatDuration(minutes) {
-      if (minutes === null || isNaN(minutes) || minutes < 0) return "-";
-      const rounded = Math.round(minutes);
-      const hrs = Math.floor(rounded / 60);
-      const mins = rounded % 60;
-      if (hrs > 0 && mins > 0) return `${hrs} sa ${mins} dk`;
-      if (hrs > 0) return `${hrs} sa`;
-      return `${mins} dk`;
+    function saveCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify({
+          emirler: state.emirler,
+          katalog: state.katalog
+        }));
+      } catch (_) {}
     }
 
-    function openEmirDetail(id) {
-      const e = state.emirler.find((x) => String(x.ID) === String(id));
-      if (!e) return;
-      const isBitti = String(e.Durum || "").trim() === "Bitti";
-      const adimlarObj = parseAdimlar(e.Adimlar);
-      const savedOp = getOperatorName();
+    function loadFromCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CACHE);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.emirler)) state.emirler = parsed.emirler;
+        if (Array.isArray(parsed.katalog)) state.katalog = parsed.katalog;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
 
-      const adimlarHtml = ADIM_TANIMLARI.map((adim) => {
-        const st = adimlarObj[adim.key] || { onay: false, isim: "", tarih: "" };
-        const approved = Boolean(st.onay);
-        return `
-          <div class="adim-card ${approved ? "approved" : ""}" data-adim-card="${adim.key}">
-            <div class="adim-head">
-              <div style="min-width:0;">
-                <div class="adim-title">${escapeHtml(adim.title)}</div>
-                <div class="adim-desc">${escapeHtml(adim.desc)}</div>
-              </div>
-              <span class="badge ${approved ? "badge-bitti" : "badge-bekliyor"}">${approved ? "✓ Onaylandı" : "Bekliyor"}</span>
-            </div>
-            ${approved ? `
-              <div class="adim-meta">Onaylayan: ${escapeHtml(st.isim || "-")} • ${escapeHtml(st.tarih || "-")}</div>
-              ${!isBitti ? `
-                <div class="adim-actions">
-                  <button type="button" class="btn-adim-cancel" data-adim-undo="${adim.key}">Onayı Kaldır</button>
-                </div>
-              ` : ""}
-            ` : (!isBitti ? `
-              <div class="adim-actions" data-adim-trigger-wrap="${adim.key}">
-                <button type="button" class="btn-adim-ok" data-adim-open="${adim.key}">✓ Onayla${savedOp ? ` (${escapeHtml(savedOp)})` : ""}</button>
-              </div>
-              <div class="adim-inline-form" data-adim-form="${adim.key}">
-                <input type="text" class="adim-inline-input" data-adim-input="${adim.key}" placeholder="Onaylayan İsim (Örn: Ahmet Y.)" value="${escapeHtml(savedOp)}" />
-                <button type="button" class="btn-adim-ok" data-adim-save="${adim.key}">Kaydet</button>
-                <button type="button" class="btn-adim-cancel" data-adim-close="${adim.key}">İptal</button>
-              </div>
-            ` : "")}
-          </div>
-        `;
-      }).join("");
+    async function fetchData() {
+      const url = getApiUrl();
+      if (!url) return;
+      state.loading = true;
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (res.ok && json && json.ok) {
+          state.emirler = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
+          state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
+          saveCache();
+          sessionStorage.setItem(STORAGE_KEYS.FETCHED_ONCE, "1");
+          renderAll();
+        }
+      } catch (_) {
+        showToast("Bağlantı hatası, önbellek gösteriliyor");
+      } finally {
+        state.loading = false;
+      }
+    }
 
-      const html = `
-        <div class="info-card">
-          <div class="card-top" style="margin-bottom:8px;">
-            <div>
-              <div class="card-code" style="font-size:18px;">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-              <div class="card-name" style="font-size:13px;">${escapeHtml(e.Urun_Adi || "-")}</div>
-            </div>
-            <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
-          </div>
-          <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || "-")}</span></div>
-          <div class="info-row"><span>Hat</span><span>${escapeHtml(e.Hat || "-")}</span></div>
-          <div class="info-row"><span>Hedef Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} ad</span></div>
-          <div class="info-row"><span>Üretilen Miktar</span><span>${Number(e.Uretilen_Miktar || 0)} ad</span></div>
-          <div class="info-row"><span>Açılış Tarihi</span><span>${formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No)}</span></div>
-          <div class="info-row"><span>Başlama Tarihi</span><span>${e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-"}</span></div>
-          <div class="info-row"><span>Bitiş Tarihi</span><span>${e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-"}</span></div>
-          <div class="info-row"><span>Notlar</span><span>${escapeHtml(e.Notlar || "-")}</span></div>
-        </div>
+    async function postAction(payload, triggerBtn) {
+      const url = getApiUrl();
+      if (!url) {
+        showToast("Önce Webhook URL ayarlayın");
+        return null;
+      }
+      if (!navigator.onLine) {
+        showToast("Bağlantı hatası, lütfen tekrar deneyin");
+        return null;
+      }
 
-        <div class="adimlar-section">
-          <div class="section-title" style="margin: 12px 2px 8px;">Üretim Süreç ve Kalite Onayları ${isBitti ? '<span style="color:var(--muted); font-weight:500;">(Kilitli)</span>' : ''}</div>
-          ${adimlarHtml}
-        </div>
+      const needsAdmin = ["addEmir", "editEmir", "sil"].includes(payload.action);
+      if (needsAdmin) {
+        payload.adminPin = getAdminPin();
+      }
 
-        <div style="margin-bottom:8px;">
-          <button type="button" class="btn btn-primary" id="detBtnPrint" style="width:100%;">🖨 Yazdır / PDF</button>
-        </div>
+      const oldText = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "İşleniyor...";
+      }
 
-        ${isBitti ? `
-          <div style="margin-bottom:8px; text-align:center;">
-            <span class="badge badge-bitti" style="padding:10px 14px; font-size:13px; width:100%; justify-content:center;">✓ Tamamlandı (Kapalı)</span>
-          </div>
-        ` : `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <button class="btn btn-start" id="detBtnStart">▶ Başladı</button>
-            <button class="btn btn-done" id="detBtnDone">✓ Bitti</button>
-          </div>
-        `}
-        ${isAdmin() ? `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button class="btn btn-outline" id="detBtnEdit">✎ Düzenle</button>
-            <button class="btn btn-danger" id="detBtnDelete">🗑 Sil</button>
-          </div>
-        ` : ""}
-      `;
-      openDetail("İş Emri Detayı", html);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      $("detBtnPrint").onclick = () => printEmirForm(e);
-
-      // 3 Aşamalı Onay Blokları etkileşimleri
-      if (!isBitti) {
-        const bodyEl = $("detailBody");
-
-        const submitAdimlar = async (nextObj, triggerBtn) => {
-          const jsonStr = JSON.stringify(nextObj);
-          const res = await postAction({
-            action: "updateAdimlar",
-            ID: e.ID,
-            Adimlar: jsonStr
-          }, triggerBtn);
-          if (res && res.ok === true) {
-            e.Adimlar = jsonStr;
-            openEmirDetail(e.ID);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const json = await res.json();
+        if (!res.ok || !json || json.ok !== true) {
+          const errMsg = (json && json.error) || "İşlem başarısız oldu";
+          if (errMsg.toLowerCase().includes("admin") || errMsg.toLowerCase().includes("yetki")) {
+            localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+            renderAdminChip();
           }
-        };
-
-        bodyEl.querySelectorAll("[data-adim-open]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const key = btn.dataset.adimOpen;
-            const currentOp = getOperatorName();
-            // Varsayılan operatör adı kayıtlıysa tek dokunuşla doğrudan onayla
-            if (currentOp) {
-              const nextObj = parseAdimlar(e.Adimlar);
-              nextObj[key] = { onay: true, isim: currentOp, tarih: formatNowTr() };
-              await submitAdimlar(nextObj, btn);
-              return;
-            }
-            // Kayıtlı operatör yoksa satır içi isim girişini aç
-            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
-            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
-            const input = bodyEl.querySelector(`[data-adim-input="${key}"]`);
-            if (wrap) wrap.style.display = "none";
-            if (form) form.classList.add("open");
-            if (input) {
-              input.focus();
-              input.select();
-            }
-          });
-        });
-
-        bodyEl.querySelectorAll("[data-adim-close]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const key = btn.dataset.adimClose;
-            const wrap = bodyEl.querySelector(`[data-adim-trigger-wrap="${key}"]`);
-            const form = bodyEl.querySelector(`[data-adim-form="${key}"]`);
-            if (form) form.classList.remove("open");
-            if (wrap) wrap.style.display = "flex";
-          });
-        });
-
-        bodyEl.querySelectorAll("[data-adim-save]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const key = btn.dataset.adimSave;
-            const input = bodyEl.querySelector(`[data-adim-input="${key}"]`);
-            const isim = input ? input.value.trim() : "";
-            if (!isim) {
-              showToast("Lütfen onaylayan isim girin");
-              if (input) input.focus();
-              return;
-            }
-            try {
-              localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, isim);
-            } catch (_) {}
-            renderOperatorChip();
-            const nextObj = parseAdimlar(e.Adimlar);
-            nextObj[key] = { onay: true, isim, tarih: formatNowTr() };
-            await submitAdimlar(nextObj, btn);
-          });
-        });
-
-        bodyEl.querySelectorAll("[data-adim-undo]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const key = btn.dataset.adimUndo;
-            const nextObj = parseAdimlar(e.Adimlar);
-            nextObj[key] = { onay: false, isim: "", tarih: "" };
-            await submitAdimlar(nextObj, btn);
-          });
-        });
-      }
-
-      if (!isBitti) {
-        $("detBtnStart").onclick = async () => {
-          const res = await postAction({ action: "baslat", ID: e.ID }, $("detBtnStart"));
-          if (res && res.ok === true) closeDetail();
-        };
-        $("detBtnDone").onclick = () => {
-          closeDetail(true);
-          openBitirSheet(e.ID);
-        };
-      }
-      if (isAdmin() && $("detBtnEdit")) {
-        $("detBtnEdit").onclick = () => {
-          closeDetail(true);
-          openEditEmirSheet(e.ID);
-        };
-      }
-      if (isAdmin() && $("detBtnDelete")) {
-        $("detBtnDelete").onclick = () => {
-          closeDetail(true);
-          openDeleteConfirmSheet(e.ID);
-        };
+          showToast(errMsg);
+          return json || { ok: false, error: errMsg };
+        }
+        showToast(json.message || "İşlem başarılı");
+        await fetchData();
+        return json;
+      } catch (_) {
+        showToast("Bağlantı hatası, lütfen tekrar deneyin");
+        return null;
+      } finally {
+        clearTimeout(timeoutId);
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = oldText;
+        }
       }
     }
 
-    function printEmirForm(e) {
-      const adimlarObj = parseAdimlar(e.Adimlar);
-      const printArea = $("print-area");
-      if (!printArea) return;
+    function openHatOrders(hatName) {
+      state.selectedHat = hatName;
+      $("imalatHatsView").style.display = "none";
+      $("imalatOrdersView").style.display = "block";
+      $("selectedHatTitle").textContent = hatName;
+      renderSaha();
+      history.pushState({ layer: "hat" }, "");
+    }
 
-      const onayRowsHtml = ADIM_TANIMLARI.map((adim) => {
-        const st = adimlarObj[adim.key] || { onay: false, isim: "", tarih: "" };
-        const approved = Boolean(st.onay);
-        return `
-          <tr>
-            <td style="font-weight:700; width:22%;">${escapeHtml(adim.title)}</td>
-            <td style="width:32%; font-size:9.5pt;">${escapeHtml(adim.desc)}</td>
-            <td style="width:15%; text-align:center; font-weight:700;">
-              ${approved ? "✅ Onaylandı" : '<div class="pf-sign-box"></div>'}
-            </td>
-            <td style="width:16%; text-align:center;">
-              ${approved ? escapeHtml(st.isim || "-") : '<div class="pf-sign-box"></div>'}
-            </td>
-            <td style="width:15%; text-align:center; font-size:9.5pt;">
-              ${approved ? escapeHtml(st.tarih || "-") : '<div class="pf-sign-box"></div>'}
-            </td>
-          </tr>
-        `;
-      }).join("");
+    function closeHatOrders(silent) {
+      state.selectedHat = null;
+      $("imalatOrdersView").style.display = "none";
+      $("imalatHatsView").style.display = "block";
+      renderHatCards();
+      if (!silent && history.state && history.state.layer === "hat") {
+        history.back();
+      }
+    }
 
-      printArea.innerHTML = `
-        <div class="pf-header">
-          <h1>ÇETİNKAYA PANO - ÜRETİM İŞ EMRİ FORMU</h1>
-          <p>Üretim Saha Takip ve Kalite Onay Belgesi</p>
-        </div>
+    function renderIslemlerMenu() {
+      renderAdminChip();
+      if ($("islemlerMenuView")) $("islemlerMenuView").style.display = "block";
+      if ($("islemlerSubView")) $("islemlerSubView").style.display = "none";
+    }
 
-        <table class="pf-table">
-          <tbody>
-            <tr>
-              <td class="pf-label">İş Emri No</td>
-              <td class="pf-val"><strong>${escapeHtml(e.Is_Emri_No || e.ID || "-")}</strong></td>
-              <td class="pf-label">Tarih</td>
-              <td class="pf-val">${formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No)}</td>
-            </tr>
-            <tr>
-              <td class="pf-label">Hedef Hat</td>
-              <td class="pf-val"><strong>${escapeHtml(e.Hat || "-")}</strong></td>
-              <td class="pf-label">Durum</td>
-              <td class="pf-val"><strong>${escapeHtml(e.Durum || "Bekliyor")}</strong></td>
-            </tr>
-            <tr>
-              <td class="pf-label">Ürün Kodu</td>
-              <td class="pf-val"><strong>${escapeHtml(e.Urun_Kodu || "-")}</strong></td>
-              <td class="pf-label">Ürün Adı</td>
-              <td class="pf-val">${escapeHtml(e.Urun_Adi || "-")}</td>
-            </tr>
-            <tr>
-              <td class="pf-label">Üretilecek Miktar</td>
-              <td class="pf-val"><strong>${Number(e.Uretilecek_Miktar || 0)} ad</strong></td>
-              <td class="pf-label">Üretilen Miktar</td>
-              <td class="pf-val"><strong>${Number(e.Uretilen_Miktar || 0)} ad</strong></td>
-            </tr>
-            <tr>
-              <td class="pf-label">Başlama Tarihi</td>
-              <td class="pf-val">${e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-"}</td>
-              <td class="pf-label">Bitiş Tarihi</td>
-              <td class="pf-val">${e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-"}</td>
-            </tr>
-            <tr>
-              <td class="pf-label">Notlar</td>
-              <td class="pf-val" colspan="3">${escapeHtml(e.Notlar || "-")}</td>
-            </tr>
-          </tbody>
-        </table>
+    function closeIslemlerSub(silent) {
+      state.islemlerSub = null;
+      if ($("islemlerSubView")) $("islemlerSubView").style.display = "none";
+      if ($("islemlerMenuView")) $("islemlerMenuView").style.display = "block";
+      if (!silent && history.state && history.state.layer === "islemlerSub") {
+        history.back();
+      }
+    }
 
-        <div class="pf-section-title">Üretim Süreç ve Kalite Onayları</div>
-        <table class="pf-table">
-          <thead>
-            <tr>
-              <th>Aşama Adı</th>
-              <th>Kontrol Maddeleri</th>
-              <th style="text-align:center;">Onay Durumu</th>
-              <th style="text-align:center;">Onaylayan Operatör</th>
-              <th style="text-align:center;">Tarih / Saat</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${onayRowsHtml}
-          </tbody>
-        </table>
+    function openIslemlerSub(subKey) {
+      if (subKey === "yeni" && !isAdmin()) {
+        showToast("Yeni iş emri açmak için Admin girişi yapın");
+        return;
+      }
+      state.islemlerSub = subKey;
+      $("islemlerMenuView").style.display = "none";
+      $("islemlerSubView").style.display = "block";
+      history.pushState({ layer: "islemlerSub", sub: subKey }, "");
 
-        <div class="pf-footer">
-          <span>Yazdırma Tarihi: ${formatNowTr()}</span>
-          <span>Form Kodu: CP-UIF-01</span>
-        </div>
+      const titleEl = $("islemlerSubTitle");
+      const contentEl = $("islemlerSubContent");
+      if (subKey === "yeni") {
+        titleEl.textContent = "Yeni İş Emri Girişi";
+        renderIslemlerNewEmir(contentEl);
+      } else if (subKey === "arama") {
+        titleEl.textContent = "İş Emri Arama";
+        renderIslemlerArama(contentEl);
+      } else if (subKey === "tumu") {
+        titleEl.textContent = "Tüm İş Emirleri";
+        renderIslemlerTumu(contentEl);
+      } else if (subKey === "gecmis") {
+        titleEl.textContent = "Son Kapanmış Emirler";
+        renderIslemlerGecmis(contentEl);
+      } else if (subKey === "rapor") {
+        titleEl.textContent = "Raporlar ve Verimlilik";
+        renderIslemlerRapor(contentEl);
+      } else if (subKey === "ayarlar") {
+        titleEl.textContent = "Ayarlar ve Admin Yönetimi";
+        renderIslemlerAyarlar(contentEl);
+      }
+    }
+
+    function renderIslemlerNewEmir(container) {
+      const lastHat = localStorage.getItem(STORAGE_KEYS.LAST_HAT) || "";
+      const validHats = HATLAR.filter((h) => h !== "Tümü");
+      const defaultHat = validHats.includes(lastHat) ? lastHat : validHats[0];
+      const hatOpts = validHats
+        .map((h) => `<option value="${escapeHtml(h)}" ${h === defaultHat ? "selected" : ""}>${escapeHtml(h)}</option>`)
+        .join("");
+      container.innerHTML = `
+        <form id="islNewEmirForm" class="info-card">
+          <div class="form-group ac-wrapper">
+            <label class="form-label">Ürün Kodu (veya ürün adıyla ara)</label>
+            <input type="text" id="islNewKod" class="form-control" autocomplete="off" placeholder="Örn: ÇP 405020 E veya pano adı..." required />
+            <div class="ac-list no-scrollbar" id="islNewKodDropdown"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ürün Adı</label>
+            <input type="text" id="islNewAd" class="form-control" placeholder="Ürün adı" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Üretim Hattı</label>
+            <select id="islNewHat" class="form-control">${hatOpts}</select>
+            <div class="hat-load-info empty" id="islNewHatLoadInfo"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Üretilecek Miktar (Adet)</label>
+            <input type="number" id="islNewMiktar" class="form-control" min="1" placeholder="Örn: 500" required />
+            <div class="qty-chips" id="islNewQtyChips">
+              <button type="button" class="qty-chip" data-add="10">+10</button>
+              <button type="button" class="qty-chip" data-add="50">+50</button>
+              <button type="button" class="qty-chip" data-add="100">+100</button>
+              <button type="button" class="qty-chip reset" data-reset="1">Sıfırla</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notlar</label>
+            <textarea id="islNewNot" class="form-control" rows="3" placeholder="Opsiyonel not..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">İş Emrini Kaydet</button>
+        </form>
       `;
+      const kodInput = $("islNewKod");
+      const adInput = $("islNewAd");
+      const hatSelect = $("islNewHat");
+      const hatLoadInfo = $("islNewHatLoadInfo");
+      const dropdown = $("islNewKodDropdown");
 
-      window.print();
-    }
+      const updateHatLoadInfo = () => {
+        const counts = getHatLoadCounts(hatSelect.value);
+        if (counts.total > 0) {
+          hatLoadInfo.textContent = `Bu hatta şu an ${counts.basladi} aktif, ${counts.bekliyor} bekleyen iş emri var`;
+          hatLoadInfo.classList.remove("empty");
+        } else {
+          hatLoadInfo.textContent = "";
+          hatLoadInfo.classList.add("empty");
+        }
+      };
+      updateHatLoadInfo();
+      hatSelect.addEventListener("change", updateHatLoadInfo);
 
-    function openRaporDetail() {
-      const done = getDoneInPeriod(state.period);
-      const totalPlan = done.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
-      const totalUretilen = done.reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
-      const genelVerim = totalPlan > 0 ? Math.round((totalUretilen / totalPlan) * 100) : 0;
+      const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
+      const renderAcList = (query) => {
+        const q = toTrLower(query).trim();
+        if (!q) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
+        const matches = state.katalog
+          .filter((k) => toTrLower(k.Stok_Kodu).includes(q) || toTrLower(k.Stok_Adi).includes(q))
+          .slice(0, 15);
+        if (!matches.length) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
+        dropdown.innerHTML = matches.map((k, idx) => `
+          <div class="ac-item" data-idx="${idx}">
+            <div style="min-width:0;">
+              <div class="ac-item-code">${escapeHtml(k.Stok_Kodu)}</div>
+              <div class="ac-item-name">${escapeHtml(k.Stok_Adi || "-")}</div>
+            </div>
+            ${k.Varsayilan_Hat ? `<span class="ac-item-hat">${escapeHtml(k.Varsayilan_Hat)}</span>` : ""}
+          </div>
+        `).join("");
+        dropdown.classList.add("open");
+        dropdown.querySelectorAll(".ac-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            const chosen = matches[Number(item.dataset.idx)];
+            if (!chosen) return;
+            kodInput.value = chosen.Stok_Kodu || "";
+            if (chosen.Stok_Adi) adInput.value = chosen.Stok_Adi;
+            if (chosen.Varsayilan_Hat && validHats.includes(chosen.Varsayilan_Hat)) {
+              hatSelect.value = chosen.Varsayilan_Hat;
+              updateHatLoadInfo();
+            }
+            dropdown.classList.remove("open");
+          });
+        });
+      };
+      kodInput.addEventListener("input", () => renderAcList(kodInput.value));
+      kodInput.addEventListener("focus", () => { if (kodInput.value.trim()) renderAcList(kodInput.value); });
 
-      // Genel ortalama tamamlanma süresi
-      const genelSureler = done
-        .map((e) => {
-          if (!e.Baslama_Tarihi || !e.Bitis_Tarihi) return null;
-          const dStart = parseDateValue(e.Baslama_Tarihi);
-          const dEnd = parseDateValue(e.Bitis_Tarihi);
-          if (!dStart || !dEnd || dEnd < dStart) return null;
-          return (dEnd - dStart) / (1000 * 60);
-        })
-        .filter((v) => v !== null);
-      const genelOrtSure = genelSureler.length
-        ? genelSureler.reduce((a, b) => a + b, 0) / genelSureler.length
-        : null;
-
-      const hatList = HATLAR.filter((h) => h !== "Tümü");
-      const hatStats = hatList.map((hat) => {
-        const items = done.filter((e) => (e.Hat || "") === hat);
-        const plan = items.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
-        const gercek = items.reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
-        const yuzde = plan > 0 ? Math.round((gercek / plan) * 100) : (gercek > 0 ? 100 : 0);
-        const sureler = items
-          .map((e) => {
-            if (!e.Baslama_Tarihi || !e.Bitis_Tarihi) return null;
-            const dStart = parseDateValue(e.Baslama_Tarihi);
-            const dEnd = parseDateValue(e.Bitis_Tarihi);
-            if (!dStart || !dEnd || dEnd < dStart) return null;
-            return (dEnd - dStart) / (1000 * 60);
-          })
-          .filter((v) => v !== null);
-        const ortSure = sureler.length
-          ? sureler.reduce((a, b) => a + b, 0) / sureler.length
-          : null;
-        return { hat, count: items.length, plan, gercek, yuzde, ortSure };
+      $("islNewQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = $("islNewMiktar");
+          input.value = btn.dataset.reset ? "" : Number(input.value || 0) + Number(btn.dataset.add || 0);
+        });
       });
 
-      const periodLabels = { gun: "Bugün", hafta: "Bu Hafta", ay: "Bu Ay", yil: "Bu Yıl" };
-      const periodLabel = periodLabels[state.period] || state.period.toUpperCase();
-
-      const html = `
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-          <button class="btn btn-primary" id="btnExportCsv">📥 Excel / CSV İndir</button>
-          <button class="btn btn-outline" id="btnCopySummary">📋 Özeti Kopyala</button>
-        </div>
-
-        <div class="info-card">
-          <div class="info-row"><span>Dönem</span><span>${escapeHtml(periodLabel)}</span></div>
-          <div class="info-row"><span>Biten İş Emri</span><span>${done.length} ad</span></div>
-          <div class="info-row"><span>Planlanan / Gerçekleşen</span><span>${totalPlan.toLocaleString("tr-TR")} / ${totalUretilen.toLocaleString("tr-TR")} ad</span></div>
-          <div class="info-row"><span>Genel Verimlilik</span><span>%${genelVerim}</span></div>
-          <div class="info-row"><span>Ort. Tamamlanma Süresi</span><span>${formatDuration(genelOrtSure)}</span></div>
-        </div>
-
-        <div class="section-title" style="margin: 12px 2px 8px;">Hat Bazında Performans</div>
-        ${hatStats.map((st) => `
-          <div class="info-card" style="margin-bottom:10px; padding:12px;">
-            <div class="card-top" style="margin-bottom:6px;">
-              <div style="font-size:14px; font-weight:800; color:var(--primary);">${escapeHtml(st.hat)}</div>
-              <span class="badge ${st.yuzde >= 100 ? "badge-bitti" : (st.gercek > 0 ? "badge-basladi" : "badge-bekliyor")}">%${st.yuzde}</span>
-            </div>
-            <div class="bar-track" style="margin-bottom:8px;">
-              <div class="bar-fill" style="width:${Math.min(100, Math.max(0, st.yuzde))}%"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569; margin-bottom:4px;">
-              <span>Planlanan: <b style="color:var(--text);">${st.plan.toLocaleString("tr-TR")} ad</b></span>
-              <span>Gerçekleşen: <b style="color:var(--success);">${st.gercek.toLocaleString("tr-TR")} ad</b></span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-              <span>Tamamlanan: <b style="color:#334155;">${st.count} iş emri</b></span>
-              <span>Ort. Süre: <b style="color:#334155;">${formatDuration(st.ortSure)}</b></span>
-            </div>
-          </div>
-        `).join("")}
-      `;
-      openDetail("Rapor Detayı", html);
-
-      // Excel / CSV İndir
-      $("btnExportCsv").onclick = () => {
-        if (!done.length) {
-          showToast("İndirilecek tamamlanmış iş emri yok");
-          return;
+      $("islNewEmirForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
+        const selectedHat = hatSelect.value;
+        const res = await postAction({
+          action: "addEmir",
+          Hat: selectedHat,
+          Urun_Kodu: kodInput.value.trim(),
+          Urun_Adi: adInput.value.trim(),
+          Uretilecek_Miktar: Number($("islNewMiktar").value || 0),
+          Notlar: $("islNewNot").value.trim()
+        }, submitBtn);
+        if (res && res.ok === true) {
+          try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
+          closeIslemlerSub();
         }
-        const headers = [
-          "ID", "İş Emri No", "Hat", "Ürün Kodu", "Ürün Adı",
-          "Planlanan Miktar", "Üretilen Miktar", "Durum",
-          "Açılış Tarihi", "Başlama Tarihi", "Bitiş Tarihi", "Notlar"
-        ];
-        const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-        const rows = done.map((e) => [
-          e.ID, e.Is_Emri_No, e.Hat, e.Urun_Kodu, e.Urun_Adi,
-          Number(e.Uretilecek_Miktar || 0), Number(e.Uretilen_Miktar || 0), e.Durum,
-          e.Acilis_Tarihi, e.Baslama_Tarihi, e.Bitis_Tarihi, e.Notlar
-        ].map(escapeCsv).join(";"));
-
-        const csvContent = "\uFEFF" + headers.map(escapeCsv).join(";") + "\r\n" + rows.join("\r\n");
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, "0");
-        const fileName = `CP_Uretim_Raporu_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.csv`;
-
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        showToast("CSV raporu indirildi");
-      };
-
-      // WhatsApp / Vardiya Özeti Kopyala
-      $("btnCopySummary").onclick = async () => {
-        const lines = [
-          `📊 Çetinkaya Pano Üretim Özeti (${periodLabel})`,
-          `• Tamamlanan İş Emri: ${done.length} ad`,
-          `• Planlanan / Üretilen: ${totalPlan.toLocaleString("tr-TR")} / ${totalUretilen.toLocaleString("tr-TR")} ad (%${genelVerim})`,
-          `• Ort. Tamamlanma Süresi: ${formatDuration(genelOrtSure)}`,
-          ``,
-          `🏭 Hat Bazında Dağılım:`
-        ];
-        hatStats.forEach((st) => {
-          lines.push(`- ${st.hat}: ${st.gercek.toLocaleString("tr-TR")} / ${st.plan.toLocaleString("tr-TR")} ad (%${st.yuzde}) | Ort: ${formatDuration(st.ortSure)}`);
-        });
-        const text = lines.join("\n");
-
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("Rapor özeti panoya kopyalandı");
-        } catch (_) {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showToast("Rapor özeti panoya kopyalandı");
-        }
-      };
+      });
     }
 
-    function openGecmisDetail() {
-      const done = state.emirler.filter((e) => e.Durum === "Bitti").slice().reverse();
-      const html = `
+    function renderIslemlerArama(container) {
+      container.innerHTML = `
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="gecmisSearch" class="search-input" placeholder="Biten işlerde ara..." />
+          <input type="text" id="islSearchInput" class="search-input" placeholder="Stok kodu, ürün adı veya iş emri no..." />
         </div>
-        <div class="card-list" id="gecmisFullList"></div>
+        <div class="card-list" id="islSearchResults"></div>
       `;
-      openDetail(`Geçmiş (${done.length})`, html);
-
-      const renderList = (q = "") => {
-        const filtered = done.filter((e) => {
-          if (!q) return true;
-          return `${e.Urun_Kodu} ${e.Urun_Adi} ${e.Is_Emri_No} ${e.Hat}`.toLowerCase().includes(q.toLowerCase());
-        });
-        const box = $("gecmisFullList");
-        if (!filtered.length) {
-          box.innerHTML = `<div class="empty-state">Kayıt bulunamadı.</div>`;
+      const input = $("islSearchInput");
+      const resultsEl = $("islSearchResults");
+      const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
+      const draw = () => {
+        const q = toTrLower(input.value).trim();
+        const list = q
+          ? state.emirler.filter((e) =>
+              toTrLower(e.Urun_Kodu).includes(q) ||
+              toTrLower(e.Urun_Adi).includes(q) ||
+              toTrLower(e.Is_Emri_No).includes(q) ||
+              toTrLower(e.Hat).includes(q)
+            )
+          : state.emirler.slice(0, 20);
+        if (!list.length) {
+          resultsEl.innerHTML = `<div class="empty-state">Eşleşen iş emri bulunamadı.</div>`;
           return;
         }
-        box.innerHTML = filtered.map((e) => `
+        resultsEl.innerHTML = list.map((e) => `
           <div class="emir-card" data-id="${escapeHtml(e.ID)}">
             <div class="card-top">
               <div>
                 <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")}</div>
+                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
               </div>
-              <span class="badge badge-bitti">${Number(e.Uretilen_Miktar || 0)} ad</span>
-            </div>
-            <div class="card-dates">
-              <span>Açılış: <b>${formatShortDate(e.Acilis_Tarihi, e.Is_Emri_No)}</b></span>
-              <span>Başlama: <b>${e.Baslama_Tarihi ? formatShortDate(e.Baslama_Tarihi) : "-"}</b></span>
-              <span>Bitiş: <b>${e.Bitis_Tarihi ? formatShortDate(e.Bitis_Tarihi) : "-"}</b></span>
+              <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
             </div>
           </div>
         `).join("");
-        box.querySelectorAll(".emir-card").forEach((c) => {
-          c.addEventListener("click", () => {
-            closeDetail(true);
-            openEmirDetail(c.dataset.id);
-          });
+        resultsEl.querySelectorAll(".emir-card").forEach((c) => {
+          c.addEventListener("click", () => openBitirSheet(c.dataset.id));
         });
       };
-
-      renderList();
-      $("gecmisSearch").addEventListener("input", (ev) => renderList(ev.target.value));
+      draw();
+      input.addEventListener("input", draw);
     }
+
+    function renderIslemlerTumu(container) {
+      const openList = state.emirler.filter((e) => String(e.Durum || "").trim() !== "Bitti");
+      if (!openList.length) {
+        container.innerHTML = `<div class="empty-state">Aktif, bekleyen veya montajda iş emri bulunmuyor.</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="card-list">` + openList.map((e) => `
+        <div class="emir-card" data-id="${escapeHtml(e.ID)}">
+          <div class="card-top">
+            <div>
+              <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+              <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
+            </div>
+            <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+      container.querySelectorAll(".emir-card").forEach((c) => {
+        c.addEventListener("click", () => openBitirSheet(c.dataset.id));
+      });
+    }
+
+    function renderIslemlerGecmis(container) {
+      const done = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").slice().reverse();
+      if (!done.length) {
+        container.innerHTML = `<div class="empty-state">Tamamlanmış iş emri bulunmuyor.</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="history-strip">` + done.map((e) => `
+        <div class="history-mini" data-id="${escapeHtml(e.ID)}">
+          <div>
+            <div class="history-mini-title">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+            <div class="history-mini-sub">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
+          </div>
+          <span class="history-mini-qty">${Number(e.Uretilen_Miktar || 0)} ad</span>
+        </div>
+      `).join("") + `</div>`;
+      container.querySelectorAll(".history-mini").forEach((c) => {
+        c.addEventListener("click", () => openBitirSheet(c.dataset.id));
+      });
+    }
+
+    function renderIslemlerRapor(container) {
+      const hatList = HATLAR.filter((h) => h !== "Tümü");
+      const totalPlan = state.emirler.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
+      const totalDone = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
+      const doneCount = state.emirler.filter((e) => String(e.Durum || "").trim() === "Bitti").length;
+      const pct = totalPlan > 0 ? Math.min(100, Math.round((totalDone / totalPlan) * 100)) : 0;
+
+      const barsHtml = hatList.map((hat) => {
+        const items = state.emirler.filter((e) => e.Hat === hat);
+        const hPlan = items.reduce((s, e) => s + Number(e.Uretilecek_Miktar || 0), 0);
+        const hDone = items.filter((e) => String(e.Durum || "").trim() === "Bitti").reduce((s, e) => s + Number(e.Uretilen_Miktar || 0), 0);
+        const hPct = hPlan > 0 ? Math.min(100, Math.round((hDone / hPlan) * 100)) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${escapeHtml(hat)}</span><span>${hDone} / ${hPlan} (${hPct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${hPct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="montaj-kpi-grid">
+          <div class="kpi-card"><div class="kpi-val green">${totalDone}</div><div class="kpi-lbl">Üretilen</div></div>
+          <div class="kpi-card"><div class="kpi-val blue">${doneCount}</div><div class="kpi-lbl">Biten İş</div></div>
+          <div class="kpi-card"><div class="kpi-val orange">%${pct}</div><div class="kpi-lbl">Verimlilik</div></div>
+        </div>
+        <div class="info-card">
+          <div class="section-title" style="margin-bottom:10px;">Hat Bazlı Planlanan vs. Gerçekleşen</div>
+          ${barsHtml}
+        </div>
+        <button type="button" id="btnExportCsv" style="width:100%; padding:12px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">📥 Excel / CSV İndir</button>
+      `;
+
+      $("btnExportCsv").addEventListener("click", () => {
+        const header = ["Is_Emri_No", "Hat", "Urun_Kodu", "Urun_Adi", "Uretilecek_Miktar", "Uretilen_Miktar", "Durum", "Notlar"];
+        const rows = state.emirler.map((e) => header.map((h) => String(e[h] ?? "").replace(/;/g, ",")).join(";"));
+        const csv = "\uFEFF" + header.join(";") + "\n" + rows.join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `CP_Uretim_Raporu_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        showToast("CSV raporu indirildi");
+      });
+    }
+
+    function renderIslemlerAyarlar(container) {
+      const adminActive = isAdmin();
+      container.innerHTML = `
+        <div class="info-card">
+          <form id="islOperatorForm">
+            <div class="form-group">
+              <label class="form-label">Varsayılan Vardiya Operatör Adı / Sicil</label>
+              <input type="text" id="islCfgOperator" class="form-control" placeholder="Örn: Ahmet Yılmaz" value="${escapeHtml(getOperatorName())}" />
+            </div>
+            <button type="submit" style="width:100%; padding:11px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Operatör Adını Kaydet</button>
+          </form>
+        </div>
+        <div class="info-card" style="display:grid; gap:8px;">
+          <button type="button" id="islBtnAdmin" style="width:100%; padding:11px; border:none; border-radius:10px; background:${adminActive ? "var(--danger)" : "var(--success)"}; color:#fff; font-weight:700; cursor:pointer;">
+            ${adminActive ? "🔓 Admin Oturumunu Kapat" : "🔒 Admin Girişi Yap"}
+          </button>
+          <button type="button" id="islBtnRefresh" style="width:100%; padding:11px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--primary); font-weight:700; cursor:pointer;">
+            🔄 Önbelleği Yenile (Sunucudan Çek)
+          </button>
+        </div>
+      `;
+      $("islOperatorForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, $("islCfgOperator").value.trim());
+        renderOperatorChip();
+        showToast("Operatör adı kaydedildi");
+      });
+      $("islBtnAdmin").addEventListener("click", openAdminLoginSheet);
+      $("islBtnRefresh").addEventListener("click", async () => {
+        showToast("Veriler yenileniyor...");
+        await fetchData();
+      });
+    }
+
+    function renderMontaj() {
+      const listEl = $("montajList");
+      if (!listEl) return;
+
+      const allMontaj = state.emirler.filter((e) => isMontajDurum(e.Durum));
+      const bekleyen = allMontaj.filter((e) => String(e.Durum || "").trim() === "Montaj Bekliyor");
+      const aktif = allMontaj.filter((e) => String(e.Durum || "").trim() === "Montajda");
+      const sevk = allMontaj.filter((e) => String(e.Durum || "").trim() === "Sevkiyata Hazır");
+
+      if ($("montajTotalBadge")) $("montajTotalBadge").textContent = `${allMontaj.length} iş emri`;
+      if ($("mkpiBekleyenVal")) $("mkpiBekleyenVal").textContent = bekleyen.length;
+      if ($("mkpiAktifVal")) $("mkpiAktifVal").textContent = aktif.length;
+      if ($("mkpiSevkVal")) $("mkpiSevkVal").textContent = sevk.length;
+
+      document.querySelectorAll("[data-mfilter]").forEach((card) => {
+        card.classList.toggle("active-filter", state.montajFilter === card.dataset.mfilter);
+      });
+
+      const filtered = state.montajFilter === "Tümü"
+        ? allMontaj
+        : allMontaj.filter((e) => String(e.Durum || "").trim() === state.montajFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">Bu filtrede montaj iş emri bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((e) => {
+        const d = String(e.Durum || "").trim();
+        let nextAction = "";
+        let nextLabel = "";
+        if (d === "Montaj Bekliyor") {
+          nextAction = "Montajda";
+          nextLabel = "Montajı Başlat";
+        } else if (d === "Montajda") {
+          nextAction = "Sevkiyata Hazır";
+          nextLabel = "Montajı Tamamla";
+        } else if (d === "Sevkiyata Hazır") {
+          nextAction = "Bitti";
+          nextLabel = "Sevk Edildi / Kapat";
+        }
+        return `
+          <div class="emir-card" data-id="${escapeHtml(e.ID)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                <div class="card-name">${escapeHtml(e.Urun_Adi || "-")} • ${escapeHtml(e.Hat || "-")}</div>
+              </div>
+              <span class="${badgeClass(d)}">${escapeHtml(d)}</span>
+            </div>
+            ${nextAction ? `
+              <div style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-montaj-next" data-id="${escapeHtml(e.ID)}" data-next="${escapeHtml(nextAction)}" style="width:100%;">${nextLabel}</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-montaj-next").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          await postAction({ action: "setDurum", ID: btn.dataset.id, Durum: btn.dataset.next }, btn);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderOperatorChip();
+      renderAdminChip();
+      renderHatCards();
+      if (state.selectedHat) renderSaha();
+      renderMontaj();
+    }
+
+    function renderHatCards() {
+      const grid = $("hatCardsGrid");
+      if (!grid) return;
+
+      const hatList = HATLAR.filter((h) => h !== "Tümü");
+      const allOpen = state.emirler.filter((e) => isImalatOpenDurum(e.Durum));
+      if ($("totalOpenBadge")) {
+        $("totalOpenBadge").textContent = `${allOpen.length} açık iş`;
+      }
+
+      grid.innerHTML = hatList.map((hat) => {
+        const c = getHatLoadCounts(hat);
+        return `
+          <div class="emir-card" data-hat="${escapeHtml(hat)}">
+            <div class="card-top">
+              <div>
+                <div class="card-code">${escapeHtml(hat)}</div>
+                <div class="card-name">Üretim Hattı</div>
+              </div>
+              <div class="hat-card-badges">
+                ${c.basladi > 1 ? `<span class="badge badge-bekliyor">Yoğun</span>` : ""}
+                <span class="badge ${c.total > 0 ? "badge-basladi" : "badge-bitti"}">${c.total} iş</span>
+              </div>
+            </div>
+            <div class="hat-card-stats">
+              <div>
+                <div class="hat-stat-val blue">${c.basladi}</div>
+                <div class="hat-stat-lbl">Aktif</div>
+              </div>
+              <div>
+                <div class="hat-stat-val orange">${c.bekliyor}</div>
+                <div class="hat-stat-lbl">Bekliyor</div>
+              </div>
+              <div>
+                <div class="hat-stat-val">${c.total}</div>
+                <div class="hat-stat-lbl">Toplam</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".emir-card").forEach((card) => {
+        card.addEventListener("click", () => openHatOrders(card.dataset.hat));
+      });
+    }
+
+    function renderSaha() {
+      const listEl = $("sahaList");
+      if (!listEl) return;
+      const currentHat = state.selectedHat || state.hatFilter;
+      const active = state.emirler.filter((e) => {
+        if (!isImalatOpenDurum(e.Durum)) return false;
+        if (currentHat !== "Tümü" && e.Hat !== currentHat) return false;
+        return true;
+      });
+      if (!active.length) {
+        listEl.innerHTML = `<div class="empty-state">Bu hatta açık iş emri bulunmuyor.</div>`;
+        return;
+      }
+      listEl.innerHTML = active.map((e) => `
+        <div class="emir-card" data-id="${escapeHtml(e.ID)}">
+          <div class="card-top">
+            <div>
+              <div class="card-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+              <div class="card-name">${escapeHtml(e.Urun_Adi || "-")}</div>
+            </div>
+            <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || "Bekliyor")}</span>
+          </div>
+        </div>
+      `).join("");
+      listEl.querySelectorAll(".emir-card").forEach((c) => {
+        c.addEventListener("click", () => openBitirSheet(c.dataset.id));
+      });
+    }
+
+    function renderRapor() {}
+    function renderHatChips() {}
+    function renderGecmis() {}
+    function renderKatalogDatalist() {}
+    function openRaporDetail() {}
+    function openEmirDetail(id) { openBitirSheet(id); }
 
     function openNewEmirDetail() {
       if (!isAdmin()) {
@@ -2328,7 +2342,6 @@
       hatSelect.addEventListener("change", updateHatLoadInfo);
 
       const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
-
       const renderAcList = (query) => {
         const q = toTrLower(query).trim();
         if (!q) {
@@ -2339,13 +2352,11 @@
         const matches = state.katalog
           .filter((k) => toTrLower(k.Stok_Kodu).includes(q) || toTrLower(k.Stok_Adi).includes(q))
           .slice(0, 15);
-
         if (!matches.length) {
           dropdown.classList.remove("open");
           dropdown.innerHTML = "";
           return;
         }
-
         dropdown.innerHTML = matches.map((k, idx) => `
           <div class="ac-item" data-idx="${idx}">
             <div style="min-width:0;">
@@ -2356,7 +2367,6 @@
           </div>
         `).join("");
         dropdown.classList.add("open");
-
         dropdown.querySelectorAll(".ac-item").forEach((item) => {
           item.addEventListener("click", () => {
             const chosen = matches[Number(item.dataset.idx)];
@@ -2372,43 +2382,16 @@
         });
       };
 
-      kodInput.addEventListener("input", (ev) => {
-        renderAcList(ev.target.value);
-        const val = toTrLower(ev.target.value).trim();
-        const exact = state.katalog.find((k) => toTrLower(k.Stok_Kodu).trim() === val);
-        if (exact) {
-          if (exact.Stok_Adi) adInput.value = exact.Stok_Adi;
-          if (exact.Varsayilan_Hat && validHats.includes(exact.Varsayilan_Hat)) {
-            hatSelect.value = exact.Varsayilan_Hat;
-            updateHatLoadInfo();
-          }
-        }
-      });
-
+      kodInput.addEventListener("input", () => renderAcList(kodInput.value));
       kodInput.addEventListener("focus", () => {
         if (kodInput.value.trim()) renderAcList(kodInput.value);
       });
 
-      document.addEventListener("click", function closeAcOnOutside(ev) {
-        if (!$("newKodDropdown")) {
-          document.removeEventListener("click", closeAcOnOutside);
-          return;
-        }
-        if (!ev.target.closest(".ac-wrapper")) {
-          dropdown.classList.remove("open");
-        }
-      });
-
-      // Hızlı miktar butonları
       $("newQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
           const input = $("newMiktar");
-          if (btn.dataset.reset) {
-            input.value = "";
-          } else {
-            const current = Number(input.value || 0);
-            input.value = current + Number(btn.dataset.add || 0);
-          }
+          if (btn.dataset.reset) input.value = "";
+          else input.value = Number(input.value || 0) + Number(btn.dataset.add || 0);
         });
       });
 
@@ -2425,9 +2408,7 @@
           Notlar: $("newNot").value.trim()
         }, submitBtn);
         if (res && res.ok === true) {
-          try {
-            localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat);
-          } catch (_) {}
+          try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
           closeDetail();
         }
       });
@@ -2542,10 +2523,13 @@
             <label class="form-label">Not</label>
             <textarea id="bitirNot" class="form-control" rows="2">${escapeHtml(e.Notlar || "")}</textarea>
           </div>
-          <button type="submit" class="btn btn-done" style="width:100%;">✓ İşi Tamamla</button>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+            <button type="button" class="btn btn-primary" id="btnBitirMontaj" style="width:100%;">🔧 Bitir ve Montaja Gönder</button>
+            <button type="button" class="btn btn-done" id="btnBitirKapat" style="width:100%;">✓ Bitir ve Kapat</button>
+          </div>
         </form>
       `;
-      openSheet("İş Emrini Bitir", html);
+      openSheet("İş Emrini Tamamla", html);
 
       $("bitirQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2559,17 +2543,19 @@
         });
       });
 
-      $("bitirForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const submitBtn = ev.target.querySelector('button[type="submit"]');
+      const handleFinish = async (targetDurum, triggerBtn) => {
         const res = await postAction({
           action: "bitir",
           ID: e.ID,
+          Durum: targetDurum,
           Uretilen_Miktar: Number($("bitirMiktar").value || 0),
           Notlar: $("bitirNot").value.trim()
-        }, submitBtn);
+        }, triggerBtn);
         if (res && res.ok === true) closeSheet();
-      });
+      };
+
+      $("btnBitirMontaj").onclick = () => handleFinish("Montaj Bekliyor", $("btnBitirMontaj"));
+      $("btnBitirKapat").onclick = () => handleFinish("Bitti", $("btnBitirKapat"));
     }
 
     function openEditEmirSheet(id) {
@@ -2704,43 +2690,68 @@
     $("btnSheetClose").addEventListener("click", () => closeSheet());
     $("sheetBackdrop").addEventListener("click", () => closeSheet());
     $("btnFabAdd").addEventListener("click", openNewEmirDetail);
-    $("btnOpenRapor").addEventListener("click", openRaporDetail);
-    $("btnOpenGecmis").addEventListener("click", openGecmisDetail);
-    $("kpiUretilen").addEventListener("click", openRaporDetail);
-    $("kpiBiten").addEventListener("click", openGecmisDetail);
-
-    $("kpiBasladi").addEventListener("click", () => {
-      state.durumFilter = state.durumFilter === "Başladı" ? "Tümü" : "Başladı";
-      renderRapor();
-      renderSaha();
+    if ($("btnBackToHats")) {
+      $("btnBackToHats").addEventListener("click", () => closeHatOrders());
+    }
+    if ($("btnBackToIslemler")) {
+      $("btnBackToIslemler").addEventListener("click", () => closeIslemlerSub());
+    }
+    document.querySelectorAll("#islemlerMenuList .menu-card").forEach((card) => {
+      card.addEventListener("click", () => openIslemlerSub(card.dataset.sub));
     });
-    $("kpiBekliyor").addEventListener("click", () => {
-      state.durumFilter = state.durumFilter === "Bekliyor" ? "Tümü" : "Bekliyor";
-      renderRapor();
-      renderSaha();
-    });
+    if ($("btnOpenRapor")) $("btnOpenRapor").addEventListener("click", openRaporDetail);
+    if ($("btnOpenGecmis")) $("btnOpenGecmis").addEventListener("click", openGecmisDetail);
+    if ($("kpiUretilen")) $("kpiUretilen").addEventListener("click", openRaporDetail);
+    if ($("kpiBiten")) $("kpiBiten").addEventListener("click", openGecmisDetail);
 
-    $("periodBar").querySelectorAll(".period-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $("periodBar").querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.period = btn.dataset.period;
+    if ($("kpiBasladi")) {
+      $("kpiBasladi").addEventListener("click", () => {
+        state.durumFilter = state.durumFilter === "Başladı" ? "Tümü" : "Başladı";
         renderRapor();
+        renderSaha();
       });
-    });
-
-    $("searchInput").addEventListener("input", (ev) => {
-      state.search = ev.target.value;
-      renderSaha();
-    });
-
-    /* INIT */
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    if ($("kpiBekliyor")) {
+      $("kpiBekliyor").addEventListener("click", () => {
+        state.durumFilter = state.durumFilter === "Bekliyor" ? "Tümü" : "Bekliyor";
+        renderRapor();
+        renderSaha();
       });
     }
 
+    if ($("periodBar")) {
+      $("periodBar").querySelectorAll(".period-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("periodBar").querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.period = btn.dataset.period;
+          renderRapor();
+        });
+      });
+    }
+
+    if ($("searchInput")) {
+      $("searchInput").addEventListener("input", (ev) => {
+        state.search = ev.target.value;
+        renderSaha();
+      });
+    }
+
+    $("bottomNav").querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.querySelectorAll("[data-mfilter]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const f = card.dataset.mfilter;
+        state.montajFilter = state.montajFilter === f ? "Tümü" : f;
+        renderMontaj();
+      });
+    });
+
+    /* INIT */
     const hasCache = loadFromCache();
     renderAll();
     if ((!hasCache || !sessionStorage.getItem(STORAGE_KEYS.FETCHED_ONCE)) && getApiUrl()) {
