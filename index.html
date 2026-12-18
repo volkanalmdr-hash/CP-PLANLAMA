@@ -1874,7 +1874,7 @@
         return null;
       }
 
-      const needsAdmin = ["addEmir", "editEmir", "sil", "deleteEmir", "silEmir"].includes(payload.action);
+      const needsAdmin = ["addEmir", "bulkCreateEmir", "editEmir", "sil", "deleteEmir", "silEmir"].includes(payload.action);
       if (needsAdmin) {
         payload.adminPin = getAdminPin();
       }
@@ -1991,62 +1991,110 @@
       const lastHat = localStorage.getItem(STORAGE_KEYS.LAST_HAT) || "";
       const validHats = HATLAR.filter((h) => h !== "Tümü");
       const defaultHat = validHats.includes(lastHat) ? lastHat : validHats[0];
-      const hatOpts = validHats
-        .map((h) => `<option value="${escapeHtml(h)}" ${h === defaultHat ? "selected" : ""}>${escapeHtml(h)}</option>`)
-        .join("");
+      const bulkItems = [];
+
       container.innerHTML = `
-        <form id="islNewEmirForm" class="info-card">
+        <div class="info-card">
           <div class="form-group ac-wrapper">
-            <label class="form-label">Ürün Kodu (veya ürün adıyla ara)</label>
-            <input type="text" id="islNewKod" class="form-control" autocomplete="off" placeholder="Örn: ÇP 405020 E veya pano adı..." required />
-            <div class="ac-list no-scrollbar" id="islNewKodDropdown"></div>
+            <label class="form-label">Ürün Ara & Listeye Ekle (Stok kodu veya ürün adı)</label>
+            <input type="text" id="islBulkSearch" class="form-control" autocomplete="off" placeholder="Örn: ÇP 405020 E veya pano adı..." />
+            <div class="ac-list no-scrollbar" id="islBulkDropdown"></div>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">
+            Katalogdan seçtiğiniz her ürün aşağıdaki listeye eklenir. İstediğiniz kadar ürün ekleyip tek tuşla açabilirsiniz.
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title">Seçilen Ürünler Listesi</div>
+          <span class="badge badge-basladi" id="islBulkCountBadge">0 ürün</span>
+        </div>
+        <div class="card-list" id="islBulkList">
+          <div class="empty-state">Henüz ürün eklenmedi. Yukarıdan ürün arayıp seçin.</div>
+        </div>
+
+        <div class="info-card" style="margin-top:12px;">
+          <div class="form-group">
+            <label class="form-label">Ortak Termin Tarihi (Opsiyonel)</label>
+            <input type="date" id="islBulkTermin" class="form-control" />
           </div>
           <div class="form-group">
-            <label class="form-label">Ürün Adı</label>
-            <input type="text" id="islNewAd" class="form-control" placeholder="Ürün adı" />
+            <label class="form-label">Ortak Not (Opsiyonel)</label>
+            <textarea id="islBulkNot" class="form-control" rows="2" placeholder="Tüm seçilen iş emirlerine uygulanacak not..."></textarea>
           </div>
-          <div class="form-group">
-            <label class="form-label">Üretim Hattı</label>
-            <select id="islNewHat" class="form-control">${hatOpts}</select>
-            <div class="hat-load-info empty" id="islNewHatLoadInfo"></div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Üretilecek Miktar (Adet)</label>
-            <input type="number" id="islNewMiktar" class="form-control" min="1" placeholder="Örn: 500" required />
-            <div class="qty-chips" id="islNewQtyChips">
-              <button type="button" class="qty-chip" data-add="10">+10</button>
-              <button type="button" class="qty-chip" data-add="50">+50</button>
-              <button type="button" class="qty-chip" data-add="100">+100</button>
-              <button type="button" class="qty-chip reset" data-reset="1">Sıfırla</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Notlar</label>
-            <textarea id="islNewNot" class="form-control" rows="3" placeholder="Opsiyonel not..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">İş Emrini Kaydet</button>
-        </form>
+          <button type="button" id="islBulkSubmitBtn" disabled style="width:100%; padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-size:14px; font-weight:700; cursor:pointer; opacity:0.5;">İş Emirlerini Aç (0 Ürün)</button>
+        </div>
       `;
-      const kodInput = $("islNewKod");
-      const adInput = $("islNewAd");
-      const hatSelect = $("islNewHat");
-      const hatLoadInfo = $("islNewHatLoadInfo");
-      const dropdown = $("islNewKodDropdown");
 
-      const updateHatLoadInfo = () => {
-        const counts = getHatLoadCounts(hatSelect.value);
-        if (counts.total > 0) {
-          hatLoadInfo.textContent = `Bu hatta şu an ${counts.basladi} aktif, ${counts.bekliyor} bekleyen iş emri var`;
-          hatLoadInfo.classList.remove("empty");
-        } else {
-          hatLoadInfo.textContent = "";
-          hatLoadInfo.classList.add("empty");
-        }
-      };
-      updateHatLoadInfo();
-      hatSelect.addEventListener("change", updateHatLoadInfo);
-
+      const searchInput = $("islBulkSearch");
+      const dropdown = $("islBulkDropdown");
+      const listEl = $("islBulkList");
+      const countBadge = $("islBulkCountBadge");
+      const submitBtn = $("islBulkSubmitBtn");
       const toTrLower = (s) => String(s || "").toLocaleLowerCase("tr-TR");
+
+      const updateSubmitState = () => {
+        const n = bulkItems.length;
+        countBadge.textContent = `${n} ürün`;
+        submitBtn.textContent = `İş Emirlerini Aç (${n} Ürün)`;
+        submitBtn.disabled = n === 0;
+        submitBtn.style.opacity = n === 0 ? "0.5" : "1";
+      };
+
+      const renderBulkList = () => {
+        updateSubmitState();
+        if (!bulkItems.length) {
+          listEl.innerHTML = `<div class="empty-state">Henüz ürün eklenmedi. Yukarıdan ürün arayıp seçin.</div>`;
+          return;
+        }
+        listEl.innerHTML = bulkItems.map((item, idx) => {
+          const hatOpts = validHats
+            .map((h) => `<option value="${escapeHtml(h)}" ${h === item.Hat ? "selected" : ""}>${escapeHtml(h)}</option>`)
+            .join("");
+          return `
+            <div class="emir-card" style="cursor:default;">
+              <div class="card-top" style="margin-bottom:8px;">
+                <div style="min-width:0;">
+                  <div class="card-code">${escapeHtml(item.Urun_Kodu)}</div>
+                  <div class="card-name">${escapeHtml(item.Urun_Adi || "-")}</div>
+                </div>
+                <button type="button" class="btn-adim-cancel" data-bulk-remove="${idx}" style="color:var(--danger); background:var(--danger-bg); font-weight:700; padding:5px 9px;">✕ Sil</button>
+              </div>
+              <div style="display:grid; grid-template-columns:100px 1fr; gap:8px; align-items:center;">
+                <div>
+                  <label class="form-label" style="font-size:10.5px; margin-bottom:2px;">Adet</label>
+                  <input type="number" min="1" class="form-control" data-bulk-qty="${idx}" value="${item.Uretilecek_Miktar}" style="padding:7px 9px; font-size:13px;" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:10.5px; margin-bottom:2px;">İmalat Hattı</label>
+                  <select class="form-control" data-bulk-hat="${idx}" style="padding:7px 9px; font-size:13px;">${hatOpts}</select>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-bulk-remove]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            bulkItems.splice(Number(btn.dataset.bulkRemove), 1);
+            renderBulkList();
+          });
+        });
+        listEl.querySelectorAll("[data-bulk-qty]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.dataset.bulkQty);
+            bulkItems[idx].Uretilecek_Miktar = Math.max(1, Number(inp.value || 1));
+          });
+        });
+        listEl.querySelectorAll("[data-bulk-hat]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const idx = Number(sel.dataset.bulkHat);
+            bulkItems[idx].Hat = sel.value;
+            try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, sel.value); } catch (_) {}
+          });
+        });
+      };
+
       const renderAcList = (query) => {
         const q = toTrLower(query).trim();
         if (!q) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
@@ -2054,65 +2102,66 @@
           .filter((k) => toTrLower(k.Stok_Kodu).includes(q) || toTrLower(k.Stok_Adi).includes(q))
           .slice(0, 15);
         if (!matches.length) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
-        dropdown.innerHTML = matches.map((k, idx) => `
-          <div class="ac-item" data-idx="${idx}">
-            <div style="min-width:0;">
-              <div class="ac-item-code">${escapeHtml(k.Stok_Kodu)}</div>
-              <div class="ac-item-name">${escapeHtml(k.Stok_Adi || "-")}</div>
+        dropdown.innerHTML = matches.map((k, idx) => {
+          const already = bulkItems.some((b) => b.Urun_Kodu === k.Stok_Kodu);
+          return `
+            <div class="ac-item" data-idx="${idx}">
+              <div style="min-width:0;">
+                <div class="ac-item-code">${already ? "✓ " : ""}${escapeHtml(k.Stok_Kodu)}</div>
+                <div class="ac-item-name">${escapeHtml(k.Stok_Adi || "-")}</div>
+              </div>
+              ${k.Varsayilan_Hat ? `<span class="ac-item-hat">${escapeHtml(k.Varsayilan_Hat)}</span>` : ""}
             </div>
-            ${k.Varsayilan_Hat ? `<span class="ac-item-hat">${escapeHtml(k.Varsayilan_Hat)}</span>` : ""}
-          </div>
-        `).join("");
+          `;
+        }).join("");
         dropdown.classList.add("open");
         dropdown.querySelectorAll(".ac-item").forEach((item) => {
           item.addEventListener("click", () => {
             const chosen = matches[Number(item.dataset.idx)];
             if (!chosen) return;
-            kodInput.value = chosen.Stok_Kodu || "";
-            if (chosen.Stok_Adi) adInput.value = chosen.Stok_Adi;
-            if (chosen.Varsayilan_Hat && validHats.includes(chosen.Varsayilan_Hat)) {
-              hatSelect.value = chosen.Varsayilan_Hat;
-              updateHatLoadInfo();
-            }
+            const pickedHat = (chosen.Varsayilan_Hat && validHats.includes(chosen.Varsayilan_Hat))
+              ? chosen.Varsayilan_Hat
+              : (localStorage.getItem(STORAGE_KEYS.LAST_HAT) || defaultHat);
+            bulkItems.push({
+              Urun_Kodu: chosen.Stok_Kodu || "",
+              Urun_Adi: chosen.Stok_Adi || "",
+              Hat: validHats.includes(pickedHat) ? pickedHat : defaultHat,
+              Uretilecek_Miktar: 1
+            });
+            searchInput.value = "";
             dropdown.classList.remove("open");
+            dropdown.innerHTML = "";
+            renderBulkList();
           });
         });
       };
-      kodInput.addEventListener("input", () => renderAcList(kodInput.value));
-      kodInput.addEventListener("focus", () => { if (kodInput.value.trim()) renderAcList(kodInput.value); });
 
-      $("islNewQtyChips").querySelectorAll(".qty-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const input = $("islNewMiktar");
-          input.value = btn.dataset.reset ? "" : Number(input.value || 0) + Number(btn.dataset.add || 0);
-        });
-      });
+      searchInput.addEventListener("input", () => renderAcList(searchInput.value));
+      searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderAcList(searchInput.value); });
 
-      $("islNewEmirForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const submitBtn = ev.target.querySelector('button[type="submit"]');
-        const selectedHat = hatSelect.value;
+      submitBtn.addEventListener("click", async () => {
+        if (!bulkItems.length) {
+          showToast("Lütfen önce en az bir ürün seçin");
+          return;
+        }
         const payload = {
-          action: "addEmir",
-          Hat: selectedHat,
-          Urun_Kodu: kodInput.value.trim(),
-          Urun_Adi: adInput.value.trim(),
-          Uretilecek_Miktar: Number($("islNewMiktar").value || 0),
-          Notlar: $("islNewNot").value.trim()
+          action: "bulkCreateEmir",
+          Termin: $("islBulkTermin").value.trim(),
+          Notlar: $("islBulkNot").value.trim(),
+          emirler: bulkItems.map((b) => ({
+            Urun_Kodu: b.Urun_Kodu,
+            Urun_Adi: b.Urun_Adi,
+            Hat: b.Hat,
+            Uretilecek_Miktar: Math.max(1, Number(b.Uretilecek_Miktar || 1))
+          }))
         };
         const res = await postAction(payload, submitBtn);
-        if (res && res.ok === true) {
-          try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
+        if (res && (res.ok === true || res.status === "success")) {
+          const openedCount = res.count || bulkItems.length;
+          bulkItems.length = 0;
+          renderBulkList();
+          showToast(`${openedCount} adet iş emri toplu olarak açıldı`);
           closeIslemlerSub();
-          openWhatsAppCreatedSheet({
-            Is_Emri_No: res.Is_Emri_No || "-",
-            Urun_Kodu: payload.Urun_Kodu,
-            Urun_Adi: payload.Urun_Adi,
-            Uretilecek_Miktar: payload.Uretilecek_Miktar,
-            Hat: payload.Hat,
-            Durum: "Bekliyor",
-            Montaj_Operator: getOperatorName()
-          });
         }
       });
     }
