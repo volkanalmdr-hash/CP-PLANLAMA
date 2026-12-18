@@ -2682,6 +2682,8 @@
         .map((h) => `<option value="${escapeHtml(h)}" ${h === defaultHat ? "selected" : ""}>${escapeHtml(h)}</option>`)
         .join("");
 
+      const bulkQueue = [];
+
       const html = `
         <form id="newEmirForm" class="info-card">
           <div class="form-group ac-wrapper">
@@ -2705,15 +2707,25 @@
               <button type="button" class="qty-chip" data-add="10">+10</button>
               <button type="button" class="qty-chip" data-add="50">+50</button>
               <button type="button" class="qty-chip" data-add="100">+100</button>
+              <button type="button" class="qty-chip" data-add="1000">+1000</button>
               <button type="button" class="qty-chip reset" data-reset="1">Sıfırla</button>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label">Notlar</label>
-            <textarea id="newNot" class="form-control" rows="3" placeholder="Opsiyonel not..."></textarea>
+            <textarea id="newNot" class="form-control" rows="2" placeholder="Opsiyonel not..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">İş Emrini Kaydet</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-size:14px; font-weight:700; cursor:pointer;">Listeye Ekle (+)</button>
         </form>
+
+        <div id="newEmirQueueSection" style="display:none; margin-top:14px;">
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">Açılacak İş Emirleri Listesi</div>
+            <span class="badge badge-basladi" id="newQueueCountBadge">0 emir</span>
+          </div>
+          <div class="card-list" id="newEmirQueueList"></div>
+          <button type="button" id="btnBulkSubmitQueue" style="width:100%; margin-top:12px; padding:13px; border-radius:12px; border:none; background:var(--success); color:#fff; font-size:14.5px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(13,148,136,0.28);">Tüm İş Emirlerini Aç (0 Emir)</button>
+        </div>
       `;
       openDetail("Yeni İş Emri Aç", html);
 
@@ -2722,6 +2734,10 @@
       const hatSelect = $("newHat");
       const hatLoadInfo = $("newHatLoadInfo");
       const dropdown = $("newKodDropdown");
+      const queueSection = $("newEmirQueueSection");
+      const queueList = $("newEmirQueueList");
+      const queueBadge = $("newQueueCountBadge");
+      const bulkBtn = $("btnBulkSubmitQueue");
 
       const updateHatLoadInfo = () => {
         const counts = getHatLoadCounts(hatSelect.value);
@@ -2732,6 +2748,42 @@
           hatLoadInfo.textContent = "";
           hatLoadInfo.classList.add("empty");
         }
+      };
+
+      const renderQueue = () => {
+        const count = bulkQueue.length;
+        if (count === 0) {
+          queueSection.style.display = "none";
+          queueList.innerHTML = "";
+          return;
+        }
+        queueSection.style.display = "block";
+        queueBadge.textContent = `${count} emir`;
+        bulkBtn.textContent = `Tüm İş Emirlerini Aç (${count} Emir)`;
+
+        queueList.innerHTML = bulkQueue.map((item, idx) => `
+          <div class="emir-card" style="cursor:default;">
+            <div class="card-top">
+              <div style="min-width:0;">
+                <div class="card-code">${escapeHtml(item.Urun_Kodu)}</div>
+                <div class="card-name">${escapeHtml(item.Urun_Adi || "-")}</div>
+                <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">
+                  <span class="badge badge-basladi">${escapeHtml(item.Hat)}</span>
+                  <span class="badge badge-bitti">${Number(item.Uretilecek_Miktar || 0)} Adet</span>
+                </div>
+                ${item.Notlar ? `<div style="margin-top:5px; font-size:11.5px; color:var(--muted);">📝 ${escapeHtml(item.Notlar)}</div>` : ""}
+              </div>
+              <button type="button" class="btn-adim-cancel" data-qremove="${idx}" style="color:var(--danger); background:var(--danger-bg); font-weight:700; padding:6px 10px; flex-shrink:0;">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        queueList.querySelectorAll("[data-qremove]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            bulkQueue.splice(Number(btn.dataset.qremove), 1);
+            renderQueue();
+          });
+        });
       };
 
       updateHatLoadInfo();
@@ -2791,31 +2843,51 @@
         });
       });
 
-      $("newEmirForm").addEventListener("submit", async (ev) => {
+      $("newEmirForm").addEventListener("submit", (ev) => {
         ev.preventDefault();
-        const submitBtn = ev.target.querySelector('button[type="submit"]');
+        const kod = kodInput.value.trim();
+        const miktar = Number($("newMiktar").value || 0);
+        if (!kod || miktar < 1) {
+          showToast("Ürün kodu ve geçerli miktar girin");
+          return;
+        }
         const selectedHat = hatSelect.value;
-        const payload = {
-          action: "addEmir",
+        try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
+
+        bulkQueue.push({
           Hat: selectedHat,
-          Urun_Kodu: kodInput.value.trim(),
+          Urun_Kodu: kod,
           Urun_Adi: adInput.value.trim(),
-          Uretilecek_Miktar: Number($("newMiktar").value || 0),
+          Uretilecek_Miktar: miktar,
           Notlar: $("newNot").value.trim()
-        };
-        const res = await postAction(payload, submitBtn);
-        if (res && res.ok === true) {
-          try { localStorage.setItem(STORAGE_KEYS.LAST_HAT, selectedHat); } catch (_) {}
+        });
+
+        kodInput.value = "";
+        adInput.value = "";
+        $("newMiktar").value = "";
+        $("newNot").value = "";
+        dropdown.classList.remove("open");
+        dropdown.innerHTML = "";
+        renderQueue();
+        showToast(`Listeye eklendi (${bulkQueue.length} emir)`);
+        kodInput.focus();
+      });
+
+      bulkBtn.addEventListener("click", async () => {
+        if (!bulkQueue.length) {
+          showToast("Önce listeye en az bir ürün ekleyin");
+          return;
+        }
+        const res = await postAction({
+          action: "bulkCreateEmir",
+          emirler: bulkQueue
+        }, bulkBtn);
+        if (res && (res.ok === true || res.status === "success")) {
+          const openedCount = res.count || bulkQueue.length;
+          bulkQueue.length = 0;
+          renderQueue();
+          showToast(`${openedCount} adet iş emri toplu olarak açıldı`);
           closeDetail(true);
-          openWhatsAppCreatedSheet({
-            Is_Emri_No: res.Is_Emri_No || "-",
-            Urun_Kodu: payload.Urun_Kodu,
-            Urun_Adi: payload.Urun_Adi,
-            Uretilecek_Miktar: payload.Uretilecek_Miktar,
-            Hat: payload.Hat,
-            Durum: "Bekliyor",
-            Montaj_Operator: getOperatorName()
-          });
         }
       });
     }
