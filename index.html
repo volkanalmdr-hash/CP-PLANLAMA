@@ -1703,6 +1703,13 @@
 
     function shareToWhatsApp(emirObj) {
       const text = buildWhatsAppMessage(emirObj);
+      if (navigator.share) {
+        navigator.share({
+          title: "Çetinkaya Pano İş Emri",
+          text: text
+        }).catch(() => {});
+        return;
+      }
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -3284,6 +3291,13 @@
 
     function shareToWhatsApp(emirObj) {
       var text = buildWhatsAppMessage(emirObj);
+      if (navigator.share) {
+        navigator.share({
+          title: "Çetinkaya Pano İş Emri",
+          text: text
+        }).catch(function () {});
+        return;
+      }
       var url = "https://wa.me/?text=" + encodeURIComponent(text);
       window.open(url, "_blank");
     }
