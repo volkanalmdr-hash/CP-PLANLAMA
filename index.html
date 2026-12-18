@@ -45,6 +45,7 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
+      overscroll-behavior-y: none;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #0f172a;
       color: var(--text);
@@ -209,6 +210,7 @@
     .app-content {
       flex: 1;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       padding: 12px 12px 110px;
     }
@@ -3125,12 +3127,15 @@
     (function initPullToRefresh() {
       const content = $("appContent");
       const indicator = $("ptrIndicator");
+      const SHOW_AFTER = 25;   // Göstergenin belirmesi için min. çekme (px)
+      const THRESHOLD = 150;   // Yenilemeyi tetiklemek için min. çekme (px)
+      const MAX_PULL = 180;
       let startY = 0;
       let pulling = false;
       let pullDist = 0;
 
       content.addEventListener("touchstart", (e) => {
-        if (content.scrollTop <= 0 && !state.loading) {
+        if (content.scrollTop === 0 && !state.loading) {
           startY = e.touches[0].clientY;
           pulling = true;
           pullDist = 0;
@@ -3140,13 +3145,18 @@
       content.addEventListener("touchmove", (e) => {
         if (!pulling) return;
         const dy = e.touches[0].clientY - startY;
-        if (dy > 0 && content.scrollTop <= 0) {
-          pullDist = Math.min(dy, 100);
-          indicator.classList.add("visible");
-          indicator.style.transform = `translate(-50%, ${-44 + pullDist * 0.65}px)`;
-          indicator.textContent = pullDist > 60 ? "Yenilemek için bırak..." : "Yenilemek için çek...";
+        if (dy > 0 && content.scrollTop === 0) {
+          pullDist = Math.min(dy, MAX_PULL);
+          if (pullDist > SHOW_AFTER) {
+            indicator.classList.add("visible");
+            indicator.style.transform = `translate(-50%, ${-44 + (pullDist - SHOW_AFTER) * 0.5}px)`;
+            indicator.textContent = pullDist >= THRESHOLD ? "Yenilemek için bırakın..." : "Yenilemek için çekin...";
+          } else {
+            indicator.classList.remove("visible");
+          }
         } else {
           pulling = false;
+          pullDist = 0;
           indicator.classList.remove("visible");
         }
       }, { passive: true });
@@ -3154,7 +3164,7 @@
       const finishPull = async () => {
         if (!pulling) return;
         pulling = false;
-        if (pullDist > 60) {
+        if (pullDist >= THRESHOLD && content.scrollTop === 0) {
           indicator.textContent = "Yenileniyor...";
           await fetchData();
         }
