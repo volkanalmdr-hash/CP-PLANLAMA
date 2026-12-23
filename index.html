@@ -447,6 +447,27 @@
       min-width: 82px;
       padding: 8px 11px;
     }
+    /* FotMob tarzı canlı yatay kaydırma şeridi */
+    .imalat-pager-viewport {
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .imalat-pager-track {
+      display: flex;
+      width: 100%;
+      will-change: transform;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .imalat-pager-track.is-dragging {
+      transition: none;
+    }
+    .imalat-pager-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      padding: 0 1px;
+    }
     .week-pill {
       appearance: none;
       background: var(--hero-pill-bg);
@@ -1144,6 +1165,7 @@
         katalog: [],
         kullanicilar: [],
         selectedHat: 'TUMU',
+        selectedImalatDurum: 'TUMU',
         selectedMontajHat: null,
         emirFilter: 'ACIK',
         search: '',
@@ -1463,60 +1485,111 @@
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
 
       /* TAB 1: İMALAT EMİR TAKİP */
+      function getImalatDurumCounts(hatKey) {
+        const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+        const scoped = hatKey === 'TUMU'
+          ? allOpen
+          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
+        const basladi = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
+        return { total: scoped.length, basladi, bekliyor: scoped.length - basladi };
+      }
+
       function renderImalat() {
         const hatOptions = ['TUMU'].concat(HATLAR);
         const activeHat = hatOptions.includes(state.selectedHat) ? state.selectedHat : 'TUMU';
+        const activeIdx = Math.max(0, hatOptions.indexOf(activeHat));
+        const activeDurum = ['TUMU', 'BASLADI', 'BEKLIYOR'].includes(state.selectedImalatDurum) ? state.selectedImalatDurum : 'TUMU';
 
         const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const list = activeHat === 'TUMU'
-          ? allOpen
-          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === activeHat);
+        const durumCounts = getImalatDurumCounts(activeHat);
+        const durumTitle = activeHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${activeHat.toLocaleUpperCase('tr-TR')} DURUMU`;
 
-        const grouped = new Map();
-        list.forEach(e => {
-          const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
-          if (!grouped.has(hat)) grouped.set(hat, []);
-          grouped.get(hat).push(e);
-        });
+        const buildHatContent = (hatKey) => {
+          let list = hatKey === 'TUMU'
+            ? allOpen
+            : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
 
-        const sortedHats = Array.from(grouped.keys()).sort((a, b) => {
-          const ia = HATLAR.indexOf(a);
-          const ib = HATLAR.indexOf(b);
-          if (ia !== -1 && ib !== -1) return ia - ib;
-          if (ia !== -1) return -1;
-          if (ib !== -1) return 1;
-          return a.localeCompare(b, 'tr');
-        });
+          if (activeDurum === 'BASLADI') {
+            list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
+          } else if (activeDurum === 'BEKLIYOR') {
+            list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
+          }
 
-        const groupedHtml = sortedHats.map(hat => {
-          const items = grouped.get(hat);
-          const icon = HAT_ICONS[hat] || '⚙️';
-          return `
-            <div class="section-header">
-              <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-              <span class="badge badge-basladi">${items.length} iş</span>
-            </div>
-            <div class="tx-list-card">${items.map(e => `
-              <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                <div class="min-w-0">
-                  <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                  <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
-                </div>
-                <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
-              </button>`).join('')}</div>
-          `;
-        }).join('');
+          if (!list.length) {
+            return `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu filtrede açık imalat iş emri bulunmuyor.</div>`;
+          }
+
+          const grouped = new Map();
+          list.forEach(e => {
+            const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
+            if (!grouped.has(hat)) grouped.set(hat, []);
+            grouped.get(hat).push(e);
+          });
+
+          const sortedHats = Array.from(grouped.keys()).sort((a, b) => {
+            const ia = HATLAR.indexOf(a);
+            const ib = HATLAR.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b, 'tr');
+          });
+
+          return sortedHats.map(hat => {
+            const items = grouped.get(hat);
+            const icon = HAT_ICONS[hat] || '⚙️';
+            return `
+              <div class="section-header">
+                <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
+                <span class="badge badge-basladi">${items.length} iş</span>
+              </div>
+              <div class="tx-list-card">${items.map(e => `
+                <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
+                  </div>
+                  <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                </button>`).join('')}</div>
+            `;
+          }).join('');
+        };
+
+        const activeCount = activeHat === 'TUMU'
+          ? allOpen.length
+          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === activeHat).length;
 
         return `
-          <section class="hero-card" id="imalat-hero-card">
+          <section class="hero-card" id="imalat-durum-hero">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
+            <div class="hero-card-header-row" style="margin-bottom:8px;">
+              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
+              <span class="hero-done-badge num" id="imalat-durum-total">${durumCounts.total} İş</span>
+            </div>
+            <div class="period-pills" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+              <button type="button" class="week-pill ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
+                <span class="wp-title">Tümü</span>
+                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş</span>
+              </button>
+              <button type="button" class="week-pill ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
+                <span class="wp-title">Başladı</span>
+                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş</span>
+              </button>
+              <button type="button" class="week-pill ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
+                <span class="wp-title">Bekliyor</span>
+                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="hero-card" id="imalat-hero-card">
             <div class="hero-card-header-row">
               <span class="hero-kicker">İMALAT EMİR TAKİP</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
                 </button>
-                <span class="hero-done-badge num">${list.length} İş</span>
+                <span class="hero-done-badge num" id="imalat-active-count">${activeCount} İş</span>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
@@ -1535,130 +1608,178 @@
             </div>
           </section>
 
-          <div id="imalat-swipe-zone">
-            ${list.length ? groupedHtml
-            : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu grupta açık imalat iş emri bulunmuyor.</div>`}
+          <div class="imalat-pager-viewport" id="imalat-swipe-zone">
+            <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
+              ${hatOptions.map(h => `
+                <div class="imalat-pager-slide" data-hat-slide="${escapeHtml(h)}">
+                  ${buildHatContent(h)}
+                </div>
+              `).join('')}
+            </div>
           </div>
         `;
       }
 
+      function syncImalatPagerUI(hatKey, animate = true) {
+        const hatOptions = ['TUMU'].concat(HATLAR);
+        const idx = Math.max(0, hatOptions.indexOf(hatKey));
+        state.selectedHat = hatOptions[idx];
+
+        const track = document.getElementById('imalat-pager-track');
+        if (track) {
+          track.classList.toggle('is-dragging', !animate);
+          track.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+        }
+
+        const pills = document.querySelectorAll('#imalat-hat-pills .week-pill');
+        pills.forEach(btn => {
+          const isAct = btn.dataset.hat === state.selectedHat;
+          btn.classList.toggle('active', isAct);
+          if (isAct && btn.scrollIntoView) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+
+        const counts = getImalatDurumCounts(state.selectedHat);
+        const badge = document.getElementById('imalat-active-count');
+        if (badge) badge.textContent = `${counts.total} İş`;
+
+        const dTitle = document.getElementById('imalat-durum-title');
+        if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
+        const dTotal = document.getElementById('imalat-durum-total');
+        if (dTotal) dTotal.textContent = `${counts.total} İş`;
+        const cTumu = document.getElementById('imalat-cnt-tumu');
+        if (cTumu) cTumu.textContent = `${counts.total} iş`;
+        const cBas = document.getElementById('imalat-cnt-basladi');
+        if (cBas) cBas.textContent = `${counts.basladi} iş`;
+        const cBek = document.getElementById('imalat-cnt-bekliyor');
+        if (cBek) cBek.textContent = `${counts.bekliyor} iş`;
+      }
+
       /* TAB 2: MONTAJ */
       function renderMontaj() {
+        const montajdaList = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montajda');
+        const bekleyenList = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montaj Bekliyor');
+
+        const buildDonut = (label, val, total, color) => {
+          const r = 46;
+          const circ = 2 * Math.PI * r;
+          const pct = total > 0 ? Math.min(1, val / total) : 0;
+          const offset = circ * (1 - pct);
+          return `
+            <div class="donut-unit">
+              <div class="donut-svg-box">
+                <svg viewBox="0 0 120 120">
+                  <circle class="donut-track-ring" cx="60" cy="60" r="${r}" />
+                  <circle class="donut-progress-ring" cx="60" cy="60" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                </svg>
+                <div class="donut-center-copy">
+                  <div class="donut-center-val num">${val}</div>
+                  <div class="donut-center-lbl">${escapeHtml(label)}</div>
+                </div>
+              </div>
+            </div>`;
+        };
+
+        const totalMontaj = montajdaList.length + bekleyenList.length;
+
         if (state.selectedMontajHat) {
-          const items = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montajda' && String(e.Montaj_Hatti || e.montajHatti || '').trim() === state.selectedMontajHat);
+          const list = montajdaList.filter(e => String(e.Montaj_Hatti || 'Diğer').trim() === state.selectedMontajHat);
           return `
             <div class="subview-bar">
-              <button type="button" class="back-pill-btn" data-action="back-montaj-hats">← Montaj Hatları</button>
-              <div class="subview-title">${escapeHtml(state.selectedMontajHat)}</div>
+              <button type="button" class="back-pill-btn" data-action="back-montaj-hats">← Geri</button>
+              <h2 class="subview-title">🔧 ${escapeHtml(state.selectedMontajHat)}</h2>
             </div>
-            ${items.length ? `<div class="card-stack">${items.map(e => {
-              const overdue = isMontajOverdue(e);
+            ${list.length ? `<div class="tx-list-card">${list.map(e => {
+              const over = isMontajOverdue(e);
               return `
-                <div class="cat-card-shell ${overdue ? 'is-overdue' : ''}">
-                  <button type="button" class="cat-card-trigger" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                    <div class="cat-mid-col">
-                      <div class="cat-name">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="cat-sub">${escapeHtml(e.Urun_Adi || '-')} • ${escapeHtml(e.Montaj_Operator || '-')}</div>
-                    </div>
-                    <span class="${overdue ? 'badge badge-danger' : 'badge badge-montaj'}">${overdue ? '⚠️ Geciken' : 'Montajda'}</span>
-                  </button>
-                </div>`;
-            }).join('')}</div>`
-            : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Aktif montaj yok</div>Bu montaj hattında çalışan iş emri bulunmuyor.</div>`}
+                <button type="button" class="tx-row ${over ? 'is-overdue' : ''}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${escapeHtml(e.Montaj_Operator || '-')}</div>
+                  </div>
+                  <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
+                </button>`;
+            }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Aktif iş yok</div>Bu montaj hattında aktif kayıt bulunmuyor.</div>`}
           `;
         }
 
-        const allMontaj = state.emirler.filter(e => isMontajDurum(e.Durum));
-        const activeM = allMontaj.filter(e => String(e.Durum || '').trim() === 'Montajda').length;
-        const waitM = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montaj Bekliyor');
-        const circ = 2 * Math.PI * 48;
-        const activeRatio = allMontaj.length ? activeM / allMontaj.length : 0;
-        const waitRatio = allMontaj.length ? waitM.length / allMontaj.length : 0;
+        const activeHats = MONTAJ_HATLAR.map(h => {
+          const items = montajdaList.filter(e => String(e.Montaj_Hatti || '').trim() === h);
+          const overdue = items.filter(isMontajOverdue).length;
+          return { name: h, count: items.length, overdue };
+        });
 
         return `
           <section class="hero-card">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row">
-              <span class="hero-kicker">MONTAJ TAKİBİ</span>
-              <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
+              <span class="hero-kicker">MONTAJ TAKİP</span>
+              <div class="hero-top-actions">
+                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
+                  ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
+                </button>
+                <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
+              </div>
             </div>
             <div class="donut-duo-grid">
-              <div class="donut-unit">
-                <div class="donut-svg-box">
-                  <svg viewBox="0 0 120 120">
-                    <circle class="donut-track-ring" cx="60" cy="60" r="48"/>
-                    <circle class="donut-progress-ring" cx="60" cy="60" r="48" stroke="var(--brand-blue)" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - activeRatio)}"/>
-                  </svg>
-                  <div class="donut-center-copy"><span class="donut-center-val num">${activeM}</span><span class="donut-center-lbl">Montajda</span></div>
-                </div>
-              </div>
-              <div class="donut-unit">
-                <div class="donut-svg-box">
-                  <svg viewBox="0 0 120 120">
-                    <circle class="donut-track-ring" cx="60" cy="60" r="48"/>
-                    <circle class="donut-progress-ring" cx="60" cy="60" r="48" stroke="var(--warn)" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - waitRatio)}"/>
-                  </svg>
-                  <div class="donut-center-copy"><span class="donut-center-val num">${waitM.length}</span><span class="donut-center-lbl">Bekliyor</span></div>
-                </div>
-              </div>
+              ${buildDonut('Montajda', montajdaList.length, totalMontaj, '#6D28D9')}
+              ${buildDonut('Bekliyor', bekleyenList.length, totalMontaj, '#D97706')}
             </div>
           </section>
 
-          <div class="section-header"><span class="section-kicker">Montaj Hatları</span></div>
-          <div class="card-stack">${MONTAJ_HATLAR.map(hat => {
-            const items = state.emirler.filter(e => isMontajDurum(e.Durum) && String(e.Montaj_Hatti || e.montajHatti || '').trim() === hat);
-            const aktif = items.filter(e => String(e.Durum || '').trim() === 'Montajda').length;
-            const geciken = items.filter(e => String(e.Durum || '').trim() === 'Montajda' && isMontajOverdue(e)).length;
-            return `
-              <div class="cat-card-shell ${geciken ? 'is-overdue' : ''}">
-                <button type="button" class="cat-card-trigger" data-action="open-mhat" data-mhat="${escapeHtml(hat)}">
-                  <span class="cat-mono-badge ${geciken ? 'is-over' : ''}">🔧</span>
+          <div class="section-header"><span class="section-kicker">Aktif Montaj Hatları</span></div>
+          <div class="card-stack">
+            ${activeHats.map(h => `
+              <div class="cat-card-shell ${h.overdue ? 'is-overdue' : ''}">
+                <button type="button" class="cat-card-trigger" data-action="open-mhat" data-mhat="${escapeHtml(h.name)}">
+                  <div class="cat-mono-badge ${h.overdue ? 'is-over' : ''}">🔧</div>
                   <div class="cat-mid-col">
-                    <div class="cat-name">${escapeHtml(hat)}</div>
-                    <div class="cat-sub">${aktif} aktif • ${items.length - aktif} bekleyen</div>
+                    <div class="cat-name">${escapeHtml(h.name)}</div>
+                    <div class="cat-sub">${h.overdue ? `${h.overdue} geciken iş var` : 'Aktif montaj hattı'}</div>
                   </div>
                   <div class="cat-compact-right">
-                    <span class="cat-rem-big num">${items.length}</span>
-                    ${geciken ? `<span class="badge badge-danger">⚠️ ${geciken}</span>` : `<span class="cat-ratio-sub">Aç ›</span>`}
+                    <div class="cat-rem-big num ${h.overdue ? 'is-over' : ''}">${h.count}</div>
+                    <div class="cat-ratio-sub">aktif iş</div>
                   </div>
                 </button>
-              </div>`;
-          }).join('')}</div>
+              </div>
+            `).join('')}
+          </div>
 
-          <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler (${waitM.length})</span></div>
-          ${waitM.length ? `<div class="tx-list-card">${waitM.map(e => `
+          <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler</span><span class="badge badge-bekliyor">${bekleyenList.length} iş</span></div>
+          ${bekleyenList.length ? `<div class="tx-list-card">${bekleyenList.map(e => `
             <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
               <div class="min-w-0">
                 <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${escapeHtml(e.Hat || '-')}</div>
+                <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
               </div>
               <span class="badge badge-montaj">Başlat ›</span>
-            </button>`).join('')}</div>`
-          : `<div class="empty-state"><div class="empty-state-icon">🔧</div><div class="empty-state-title">Bekleyen iş yok</div>Montaja hazır iş emri geldiğinde burada görünür.</div>`}
+            </button>`).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Montaj bekleyen iş yok</div></div>`}
         `;
       }
 
-      /* TAB 3: İŞ EMİRLERİ (ARAMA & GEÇMİŞ) */
+      /* TAB 3: İŞ EMİRLERİ */
       function renderEmirler() {
+        const f = state.emirFilter || 'ACIK';
         const q = toTrLower(state.search).trim();
-        let list = state.emirler.filter(e => {
+
+        const filtered = state.emirler.filter(e => {
           const d = String(e.Durum || '').trim();
-          if (state.emirFilter === 'ACIK') return isImalatOpenDurum(d);
-          if (state.emirFilter === 'MONTAJ') return isMontajDurum(d);
-          if (state.emirFilter === 'BITTI') return d === 'Bitti';
-          return true;
-        });
-        if (q) {
-          list = list.filter(e =>
+          if (f === 'ACIK' && !isImalatOpenDurum(d)) return false;
+          if (f === 'MONTAJ' && !isMontajDurum(d)) return false;
+          if (f === 'BITTI' && d !== 'Bitti') return false;
+          if (!q) return true;
+          return (
             toTrLower(e.Urun_Kodu).includes(q) ||
             toTrLower(e.Urun_Adi).includes(q) ||
             toTrLower(e.Is_Emri_No).includes(q) ||
             toTrLower(e.Hat).includes(q)
           );
-        }
+        });
 
         const grouped = new Map();
-        list.slice(0, 100).forEach(e => {
+        filtered.forEach(e => {
           const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
           if (!grouped.has(hat)) grouped.set(hat, []);
           grouped.get(hat).push(e);
@@ -1673,99 +1794,96 @@
           return a.localeCompare(b, 'tr');
         });
 
-        const groupedHtml = sortedHats.map(hat => {
-          const items = grouped.get(hat);
-          const icon = HAT_ICONS[hat] || '⚙️';
-          return `
-            <div class="section-header">
-              <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-              <span class="badge badge-basladi">${items.length} iş</span>
-            </div>
-            <div class="tx-list-card">${items.map(e => `
-              <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                <div class="min-w-0">
-                  <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                  <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
+        const listHtml = filtered.length
+          ? sortedHats.map(hat => {
+              const items = grouped.get(hat);
+              const icon = HAT_ICONS[hat] || '⚙️';
+              return `
+                <div class="section-header">
+                  <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
+                  <span class="badge badge-basladi">${items.length} iş</span>
                 </div>
-                <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
-              </button>`).join('')}</div>
-          `;
-        }).join('');
+                <div class="tx-list-card">${items.map(e => `
+                  <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                    <div class="min-w-0">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
+                    </div>
+                    <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                  </button>`).join('')}</div>
+              `;
+            }).join('')
+          : `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Kayıt bulunamadı</div>Arama veya filtre kriterinizi değiştirin.</div>`;
 
         return `
           <section class="hero-card">
+            <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row">
               <span class="hero-kicker">İŞ EMİRLERİ DEFTERİ</span>
               <div class="hero-top-actions">
-                <span class="hero-done-badge num">${list.length} Kayıt</span>
+                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
+                  ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
+                </button>
+                <span class="hero-done-badge num">${filtered.length} Kayıt</span>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
             <div class="defter-search-box">
-              <span class="defter-search-icon">🔍</span>
-              <input id="emir-search-input" type="text" class="defter-search-input" placeholder="Stok kodu, ürün adı veya iş emri no..." value="${escapeHtml(state.search)}" />
+              <svg class="defter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="emir-search-input" type="search" class="defter-search-input" placeholder="Stok kodu, ürün veya iş emri ara..." value="${escapeHtml(state.search)}" />
             </div>
             <div class="period-pills">
-              ${[
-                { k: 'ACIK', t: 'Açık', s: 'İmalat' },
-                { k: 'MONTAJ', t: 'Montaj', s: 'Aktif' },
-                { k: 'BITTI', t: 'Bitti', s: 'Geçmiş' },
-                { k: 'TUMU', t: 'Tümü', s: 'Hepsi' }
-              ].map(f => `
-                <button type="button" class="week-pill ${state.emirFilter === f.k ? 'active' : ''}" data-action="filter-emir" data-f="${f.k}">
-                  <span class="wp-title">${f.t}</span><span class="wp-dates">${f.s}</span>
-                </button>`).join('')}
+              <button type="button" class="week-pill ${f === 'ACIK' ? 'active' : ''}" data-action="filter-emir" data-f="ACIK"><span class="wp-title">Açık</span><span class="wp-dates">İmalat</span></button>
+              <button type="button" class="week-pill ${f === 'MONTAJ' ? 'active' : ''}" data-action="filter-emir" data-f="MONTAJ"><span class="wp-title">Montaj</span><span class="wp-dates">Aktif</span></button>
+              <button type="button" class="week-pill ${f === 'BITTI' ? 'active' : ''}" data-action="filter-emir" data-f="BITTI"><span class="wp-title">Bitti</span><span class="wp-dates">Geçmiş</span></button>
+              <button type="button" class="week-pill ${f === 'TUMU' ? 'active' : ''}" data-action="filter-emir" data-f="TUMU"><span class="wp-title">Tümü</span><span class="wp-dates">Hepsi</span></button>
             </div>
           </section>
-
-          ${list.length ? groupedHtml
-          : `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Kayıt bulunamadı</div>Arama veya filtreyi değiştirmeyi deneyin.</div>`}
+          ${listHtml}
         `;
       }
 
+      /* ANA RENDER */
       function render() {
         const main = document.getElementById('main-content');
-        let banner = '';
-        if (!state.apiUrl) {
-          banner = '<button type="button" class="data-banner" data-action="open-menu"><span>Webhook bağlantısı ayarlanmadı</span><b>Ayarla</b></button>';
-        }
-        let html = '';
-        if (!hasPermission(state.tab)) {
-          html = `<div class="empty-state"><div class="empty-state-icon">🔒</div><div class="empty-state-title">Erişim Kısıtlı</div>Bu modülü görüntüleme yetkiniz bulunmuyor. Yönetici ile iletişime geçin.</div>`;
-        } else if (state.tab === 'montaj') {
-          html = renderMontaj();
-        } else if (state.tab === 'emirler') {
-          html = renderEmirler();
-        } else {
-          html = renderImalat();
-        }
+        if (!main) return;
 
-        main.innerHTML = banner + html;
-        main.classList.remove('tab-view-enter');
-        void main.offsetWidth;
-        main.classList.add('tab-view-enter');
-
-        ['imalat', 'montaj', 'emirler'].forEach(t => {
-          const btn = document.getElementById('nav-' + t);
-          if (btn) {
-            btn.classList.toggle('active', state.tab === t);
-            btn.classList.toggle('is-disabled', !hasPermission(t));
+        // Alt menü aktif/pasif durumları ve yetki kontrolü
+        const navMap = {
+          imalat: document.getElementById('nav-imalat'),
+          montaj: document.getElementById('nav-montaj'),
+          emirler: document.getElementById('nav-emirler'),
+          yeni_emir: document.getElementById('nav-smart-action')
+        };
+        Object.keys(navMap).forEach(k => {
+          const btn = navMap[k];
+          if (!btn) return;
+          const allowed = !isLoggedIn() || hasPermission(k);
+          btn.classList.toggle('is-disabled', !allowed);
+          if (k !== 'yeni_emir') {
+            btn.classList.toggle('active', state.tab === k);
           }
         });
-        const newEmirBtn = document.getElementById('nav-smart-action');
-        if (newEmirBtn) {
-          newEmirBtn.classList.toggle('is-disabled', !hasPermission('yeni_emir'));
-        }
+
+        let html = '';
+        if (state.tab === 'montaj') html = renderMontaj();
+        else if (state.tab === 'emirler') html = renderEmirler();
+        else html = renderImalat();
+
+        main.innerHTML = html;
 
         const searchEl = document.getElementById('emir-search-input');
         if (searchEl) {
-          searchEl.addEventListener('input', (ev) => {
+          searchEl.oninput = (ev) => {
             state.search = ev.target.value;
-            const pos = ev.target.selectionStart;
             render();
-            const next = document.getElementById('emir-search-input');
-            if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
-          });
+            const restored = document.getElementById('emir-search-input');
+            if (restored) {
+              restored.focus();
+              const len = restored.value.length;
+              try { restored.setSelectionRange(len, len); } catch (_) {}
+            }
+          };
         }
       }
 
@@ -2151,14 +2269,20 @@
         } else if (act === 'select-period') {
           state.period = el.dataset.p; render();
         } else if (act === 'select-imalat-hat' || act === 'open-hat') {
-          state.selectedHat = el.dataset.hat;
-          render();
-          const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
-          if (activeBtn && activeBtn.scrollIntoView) {
-            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          if (state.tab === 'imalat' && document.getElementById('imalat-pager-track')) {
+            syncImalatPagerUI(el.dataset.hat, true);
+          } else {
+            state.selectedHat = el.dataset.hat;
+            render();
+            const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
+            if (activeBtn && activeBtn.scrollIntoView) {
+              activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
           }
         } else if (act === 'back-imalat-hats') {
           state.selectedHat = 'TUMU'; render();
+        } else if (act === 'filter-imalat-durum') {
+          state.selectedImalatDurum = el.dataset.durum; render();
         } else if (act === 'open-mhat') {
           state.selectedMontajHat = el.dataset.mhat; render();
         } else if (act === 'back-montaj-hats') {
@@ -2198,117 +2322,134 @@
           currentDy = 0;
           ind.style.height = '0px';
           ind.classList.remove('is-visible', 'is-spinning');
-          if (spinner) spinner.style.transform = '';
+          if (spinner) spinner.style.transform = 'rotate(0deg)';
           txt.textContent = 'Yenilemek için aşağı çekin';
-        }
-
-        function isAtTop() {
-          return (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) <= 2;
         }
 
         app.addEventListener('touchstart', (e) => {
           if (refreshing || e.touches.length !== 1) return;
-          if (!document.querySelector('.slide-page.is-open') && document.getElementById('login-screen').classList.contains('hidden') && isAtTop()) {
-            startY = e.touches[0].clientY;
-            currentDy = 0;
-            pulling = true;
-          } else {
-            pulling = false;
-          }
+          if (window.scrollY > 2) return;
+          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
+          startY = e.touches[0].clientY;
+          currentDy = 0;
+          pulling = true;
         }, { passive: true });
 
         app.addEventListener('touchmove', (e) => {
           if (!pulling || refreshing) return;
-          if (!isAtTop()) {
-            resetPTR();
-            return;
-          }
+          if (window.scrollY > 2) { resetPTR(); return; }
           const dy = e.touches[0].clientY - startY;
-          if (dy <= 0) {
+          if (dy <= START_THRESHOLD) {
             currentDy = 0;
             ind.style.height = '0px';
             ind.classList.remove('is-visible');
             return;
           }
           currentDy = dy;
-          if (dy > START_THRESHOLD) {
-            const pull = Math.min(54, Math.round((dy - START_THRESHOLD) * 0.48));
-            ind.style.height = pull + 'px';
-            ind.classList.add('is-visible');
-            if (spinner) {
-              const deg = Math.min(180, Math.round(((dy - START_THRESHOLD) / (TRIGGER_THRESHOLD - START_THRESHOLD)) * 180));
-              spinner.style.transform = `rotate(${deg}deg)`;
-            }
-            txt.textContent = dy >= TRIGGER_THRESHOLD
-              ? 'Yenilemek için bırakın'
-              : 'Yenilemek için aşağı çekin';
-          }
+          const clamped = Math.min(72, (dy - START_THRESHOLD) * 0.65);
+          ind.style.height = `${Math.round(clamped)}px`;
+          ind.classList.add('is-visible');
+          if (spinner) spinner.style.transform = `rotate(${Math.min(360, (dy - START_THRESHOLD) * 3)}deg)`;
+          txt.textContent = dy >= TRIGGER_THRESHOLD ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
         }, { passive: true });
 
-        app.addEventListener('touchend', async () => {
+        const finishPTR = async () => {
           if (!pulling || refreshing) return;
-          const dy = currentDy;
+          const shouldRefresh = currentDy >= TRIGGER_THRESHOLD;
           pulling = false;
-          if (isAtTop() && dy >= TRIGGER_THRESHOLD) {
-            refreshing = true;
-            ind.style.height = '44px';
-            ind.classList.add('is-visible', 'is-spinning');
-            if (spinner) spinner.style.transform = '';
-            txt.textContent = 'Yenileniyor...';
-            try {
-              await fetchData(false);
-            } finally {
-              refreshing = false;
-              resetPTR();
-            }
-          } else {
+          if (!shouldRefresh) {
+            resetPTR();
+            return;
+          }
+          refreshing = true;
+          ind.style.height = '44px';
+          ind.classList.add('is-visible', 'is-spinning');
+          txt.textContent = 'Yenileniyor...';
+          try {
+            await fetchData(false);
+          } finally {
+            refreshing = false;
             resetPTR();
           }
-        }, { passive: true });
+        };
 
-        app.addEventListener('touchcancel', () => {
-          if (!refreshing) resetPTR();
-        }, { passive: true });
+        app.addEventListener('touchend', finishPTR, { passive: true });
+        app.addEventListener('touchcancel', resetPTR, { passive: true });
       })();
 
-      /* İmalat Hat Grupları Arası Sola / Sağa Kaydırma (Swipe) */
+      /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma (FotMob Tarzı Pager) */
       (function initImalatSwipe() {
         const app = document.getElementById('app');
         if (!app) return;
-        let sx = 0, sy = 0, tracking = false;
+        let sx = 0, sy = 0, dx = 0, tracking = false, isHoriz = null;
+        let startPct = 0, viewportW = 1, curIdx = 0;
 
         app.addEventListener('touchstart', (e) => {
           if (state.tab !== 'imalat' || e.touches.length !== 1) return;
           if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
           if (e.target.closest('#imalat-hat-pills')) return;
+
+          const track = document.getElementById('imalat-pager-track');
+          const zone = document.getElementById('imalat-swipe-zone');
+          if (!track || !zone) return;
+
+          const hatOptions = ['TUMU'].concat(HATLAR);
+          curIdx = Math.max(0, hatOptions.indexOf(state.selectedHat || 'TUMU'));
+          startPct = -curIdx * 100;
+          viewportW = Math.max(1, zone.clientWidth);
+
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
+          dx = 0;
+          isHoriz = null;
           tracking = true;
         }, { passive: true });
 
-        app.addEventListener('touchend', (e) => {
+        app.addEventListener('touchmove', (e) => {
           if (!tracking || state.tab !== 'imalat') return;
-          tracking = false;
-          const touch = e.changedTouches && e.changedTouches[0];
-          if (!touch) return;
-          const dx = touch.clientX - sx;
-          const dy = touch.clientY - sy;
-          if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+          const track = document.getElementById('imalat-pager-track');
+          if (!track) return;
 
-          const hatOptions = ['TUMU'].concat(HATLAR);
-          const curIdx = Math.max(0, hatOptions.indexOf(state.selectedHat || 'TUMU'));
-          let nextIdx = curIdx;
-          if (dx < 0 && curIdx < hatOptions.length - 1) nextIdx = curIdx + 1;
-          else if (dx > 0 && curIdx > 0) nextIdx = curIdx - 1;
-          if (nextIdx === curIdx) return;
+          const curX = e.touches[0].clientX;
+          const curY = e.touches[0].clientY;
+          dx = curX - sx;
+          const dy = curY - sy;
 
-          state.selectedHat = hatOptions[nextIdx];
-          render();
-          const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
-          if (activeBtn && activeBtn.scrollIntoView) {
-            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          if (isHoriz === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            isHoriz = Math.abs(dx) > Math.abs(dy);
+            if (!isHoriz) { tracking = false; return; }
+          }
+
+          if (isHoriz) {
+            const hatOptions = ['TUMU'].concat(HATLAR);
+            let dragPct = (dx / viewportW) * 100;
+            // İlk veya son grupta hafif direnç (lastik efekti)
+            if ((curIdx === 0 && dragPct > 0) || (curIdx === hatOptions.length - 1 && dragPct < 0)) {
+              dragPct *= 0.25;
+            }
+            track.classList.add('is-dragging');
+            track.style.transform = `translate3d(${startPct + dragPct}%, 0, 0)`;
           }
         }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!tracking || state.tab !== 'imalat') return;
+          tracking = false;
+          const track = document.getElementById('imalat-pager-track');
+          if (!track || !isHoriz) return;
+
+          const hatOptions = ['TUMU'].concat(HATLAR);
+          const threshold = Math.min(75, viewportW * 0.18);
+          let nextIdx = curIdx;
+          if (dx < -threshold && curIdx < hatOptions.length - 1) nextIdx = curIdx + 1;
+          else if (dx > threshold && curIdx > 0) nextIdx = curIdx - 1;
+
+          syncImalatPagerUI(hatOptions[nextIdx], true);
+        };
+
+        app.addEventListener('touchend', finishSwipe, { passive: true });
+        app.addEventListener('touchcancel', finishSwipe, { passive: true });
       })();
 
       /* Login Events */
