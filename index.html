@@ -1282,7 +1282,7 @@
       function getAdminPin() { return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || '').trim(); }
       function isAdmin() { return Boolean(getAdminPin()); }
       function getActiveUser() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || 'null'); } catch (_) { return null; }
+        try { const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || 'null'); return u && u.Token ? u : null; } catch (_) { return null; }
       }
       function isLoggedIn() {
         return isAdmin() || Boolean(getActiveUser() && getActiveUser().Kullanici_Adi);
@@ -1369,7 +1369,7 @@
           const p = JSON.parse(raw);
           if (Array.isArray(p.emirler)) state.emirler = p.emirler;
           if (Array.isArray(p.katalog)) state.katalog = p.katalog;
-          if (Array.isArray(p.kullanicilar)) state.kullanicilar = p.kullanicilar;
+          if (Array.isArray(p.kullanicilar)) { state.kullanicilar = p.kullanicilar.map(({ PIN, ...k }) => k); saveCache(); }
           return true;
         } catch (_) { return false; }
       }
@@ -1467,20 +1467,14 @@
           return;
         }
 
-        const user = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(selected));
-        if (!user) {
-          showToast('Kullanıcı bulunamadı, verileri yenileyin');
-          return;
-        }
-        if (String(user.PIN || '').trim() !== pin) {
-          showToast('Hatalı şifre / PIN');
-          return;
-        }
+        const user = await postAction({ action: 'userLogin', Kullanici_Adi: selected, pin }, btn);
+        if (!user || !user.token) return;
 
         localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
         localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, JSON.stringify({
           Kullanici_Adi: user.Kullanici_Adi,
-          Yetkiler: user.Yetkiler || ''
+          Yetkiler: user.Yetkiler || '',
+          Token: user.token
         }));
         localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, user.Kullanici_Adi);
         pinInput.value = '';
@@ -1492,6 +1486,8 @@
         }
         render();
         showToast(`Hoş geldiniz, ${user.Kullanici_Adi}`);
+        await fetchData(true);
+        flushQueue();
       }
 
       async function fetchData(silent) {
@@ -1533,19 +1529,17 @@
           const res = await fetch(state.apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(['adminLogin', 'userLogin'].includes(payload.action) ? payload : withAuth(payload))
           });
           const json = await res.json();
           if (!res.ok || !json || json.ok !== true) {
             const err = (json && json.error) || 'İşlem başarısız';
-            if (err.toLowerCase().includes('admin') || err.toLowerCase().includes('yetki')) {
-              localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
-            }
+            if (json && json.code === 'AUTH_ERROR' && !['adminLogin', 'userLogin'].includes(payload.action)) { endSession(err); return null; }
             showToast(err);
             return null;
           }
           showToast(json.message || 'İşlem başarılı');
-          if (payload.action !== 'adminLogin') await fetchData(true);
+          if (!['adminLogin', 'userLogin'].includes(payload.action)) await fetchData(true);
           return json;
         } catch (_) {
           showToast('Bağlantı hatası, lütfen tekrar deneyin');
@@ -1587,17 +1581,27 @@
           ['Uretilen_Miktar', 'Notlar', 'Montaj_Hatti', 'Montaj_Operator'].forEach(k => { if (p[k] !== undefined) row[k] = p[k]; });
         });
       }
+      function withAuth(p) {
+        const u = getActiveUser();
+        return { ...p, token: u ? u.Token : '', adminPin: getAdminPin() };
+      }
+      function endSession(message) {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+        showToast(message);
+        setTimeout(() => location.reload(), 2000);
+      }
       function enqueue(payload) {
         const same = payload.action === 'updateAdimlar' && queue.find(q => !q.sending && q.payload.action === 'updateAdimlar' && q.payload.ID === payload.ID);
         const item = same || { qid: `${Date.now()}-${Math.random()}` };
-        item.payload = JSON.parse(JSON.stringify(payload));
+        item.payload = JSON.parse(JSON.stringify({ ...payload, Islem_Yapan: getOperatorName() }));
         if (!same) queue.push(item);
         saveQueue(); applyPending(); saveCache();
         return item.qid;
       }
       function flushQueue() {
         if (flushing) return flushing;
-        if (!queue.length || !state.apiUrl) return Promise.resolve();
+        if (!queue.length || !state.apiUrl || !isLoggedIn()) return Promise.resolve();
         flushing = (async () => {
           let sent = 0;
           while (queue.length) {
@@ -1608,12 +1612,17 @@
               const res = await fetch(state.apiUrl, {
                 method: 'POST', keepalive: true,
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(item.payload)
+                body: JSON.stringify(withAuth(item.payload))
               });
               json = await res.json();
             } catch (_) {
               item.sending = false;
               setStepStatus('Cihazda, gönderilecek');
+              break;
+            }
+            if (json && (json.code === 'BUSY' || json.code === 'AUTH_ERROR')) {
+              item.sending = false;
+              if (json.code === 'AUTH_ERROR') endSession(json.error);
               break;
             }
             queue.shift(); saveQueue(); sent++;
@@ -2535,7 +2544,8 @@
             if (!u) return;
             inpName.value = u.Kullanici_Adi || '';
             inpName.readOnly = true;
-            inpPin.value = u.PIN || '';
+            inpPin.value = '';
+            inpPin.placeholder = 'Değiştirmek için yeni PIN';
             delBtn.classList.remove('hidden');
             const raw = String(u.Yetkiler || '').trim();
             const allowed = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : MODULLER.map(m => m.key);
@@ -2550,7 +2560,7 @@
             const ad = inpName.value.trim();
             const pin = inpPin.value.trim();
             if (!ad) { showToast('Kullanıcı adı girin'); return; }
-            if (!pin) { showToast('PIN / Şifre girin'); return; }
+            if (!pin && selUser.value === '__NEW__') { showToast('PIN / Şifre girin'); return; }
             const yetkiler = cbs.filter(cb => cb.checked).map(cb => cb.value);
             const res = await postAction({
               action: 'saveKullanici',
