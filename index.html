@@ -337,21 +337,22 @@
     .hero-pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      font-size: 11.5px;
+      gap: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
       font-weight: 700;
       border-radius: 9999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
       cursor: pointer;
       white-space: nowrap;
     }
+    .hero-pill-btn:hover { background: var(--hero-pill-bg); }
     .hero-pill-btn.is-operator {
-      background: var(--hero-pill-bg);
-      border-color: var(--border-card);
-      color: var(--text-secondary);
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
     }
     .hero-more-btn {
       width: 34px;
@@ -405,40 +406,6 @@
       white-space: nowrap;
     }
 
-    .pace-strip {
-      background: var(--hero-pill-bg);
-      border: 1px solid var(--hero-pill-border);
-      border-radius: 12px;
-      padding: 10px 11px;
-      margin-bottom: 11px;
-    }
-    .pace-strip-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--hero-subtext);
-      margin-bottom: 5px;
-    }
-    .pace-strip-tag { color: var(--brand-blue); font-weight: 700; }
-    .pace-strip-tag.warn { color: var(--warn); }
-    .pace-track {
-      height: 6px;
-      background: var(--hero-track-bg);
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-    .pace-fill {
-      height: 100%;
-      background: var(--brand-blue);
-      border-radius: 9999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .pace-fill.warn { background: #F59E0B; }
-    .pace-fill.danger { background: var(--danger); }
-    .pace-fill.ok { background: var(--accent); }
-
     .period-pills {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -446,16 +413,72 @@
     }
     .hat-pills-scroll {
       display: flex;
-      gap: 6px;
+      gap: 14px;
       overflow-x: auto;
-      padding: 2px 0 6px;
+      padding: 2px 4px 0;
       margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-card);
       -webkit-overflow-scrolling: touch;
     }
-    .hat-pills-scroll .week-pill {
+    .hat-tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       flex: 0 0 auto;
-      min-width: 82px;
-      padding: 8px 12px;
+    }
+    .hat-tab-btn .ht-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.7;
+    }
+    .hat-tab-btn.active {
+      color: var(--brand-blue);
+      border-bottom-color: var(--brand-blue);
+    }
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--bg-track);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .seg-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .seg-btn .seg-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.75;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(7, 33, 70, 0.10);
     }
     /* FotMob tarzı canlı yatay kaydırma şeridi */
     .imalat-pager-viewport {
@@ -503,30 +526,6 @@
       box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
     }
 
-    /* Smart Status Strip */
-    .smart-status-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 12px;
-      line-height: 1.38;
-      font-weight: 600;
-      margin: 10px 0;
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      color: var(--text-secondary);
-      box-shadow: var(--shadow-card);
-    }
-    .smart-status-strip.tone-danger {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
-      color: var(--danger);
-      box-shadow: none;
-    }
-
     /* Hat / Order Cards */
     .card-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
     .cat-card-shell {
@@ -567,7 +566,6 @@
       flex-shrink: 0;
     }
     .cat-mono-badge.is-over { background: var(--danger-soft); color: var(--danger); }
-    .cat-mono-badge.is-ok { background: var(--accent-soft); color: var(--accent); }
     .cat-mid-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .cat-name {
       font-size: 13.5px;
@@ -582,8 +580,6 @@
     .cat-rem-big { font-size: 15px; font-weight: 800; color: var(--text-primary); }
     .cat-rem-big.is-over { color: var(--danger); }
     .cat-ratio-sub { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
-    .progress-track { height: 4px; width: 100%; background: var(--bg-track); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* Badges */
     .badge {
@@ -701,8 +697,8 @@
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 1px solid var(--border-card);
       border-left: 3px solid transparent;
+      border-bottom: 1px solid var(--border-card);
       padding: 12px 14px 12px 12px;
       display: flex;
       align-items: center;
@@ -712,37 +708,63 @@
       cursor: pointer;
       font-family: inherit;
     }
+    .tx-row.st-basladi { border-left-color: var(--brand-blue); }
+    .tx-row.st-bekliyor { border-left-color: var(--warn); }
+    .tx-row.st-montaj { border-left-color: var(--montaj-fg); }
+    .tx-row.st-bitti { border-left-color: var(--accent); }
+    .tx-row.is-overdue { border-left-color: var(--danger); }
     .tx-row:last-child { border-bottom: none; }
     .tx-row:active { background: var(--bg-subtle); }
-    .tx-row.durum-basladi { border-left-color: var(--brand-blue); }
-    .tx-row.durum-bekliyor { border-left-color: var(--warn); }
-    .tx-row.durum-montaj { border-left-color: var(--montaj-fg); }
-    .tx-row.durum-bitti { border-left-color: var(--accent); }
-    .tx-row.is-overdue { border-left-color: var(--danger); }
-    .tx-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .tx-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .tx-row-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tx-row-right { display: inline-flex; align-items: center; flex-shrink: 0; }
-    .tx-chevron { color: var(--text-subtle); font-size: 20px; font-weight: 600; line-height: 1; margin-left: 2px; }
-    .tx-merchant { font-size: 14.5px; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-    .tx-qty { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; white-space: nowrap; }
-    .tx-qty-unit { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-left: 2px; }
+    .tx-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .tx-qty-val { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+    .tx-qty-unit { font-size: 11px; font-weight: 600; color: var(--text-subtle); margin-left: 3px; }
+    .tx-chevron { color: var(--text-subtle); font-size: 20px; font-weight: 600; line-height: 1; opacity: 0.7; }
+    .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+    .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-amount { font-size: 14px; font-weight: 800; color: var(--brand-blue); }
+    .section-cnt { font-size: 12px; font-weight: 700; color: var(--text-subtle); }
+    .hero-admin-link {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
 
-    /* Donut Duo Grid */
+    /* Donut KPI Card for Montaj */
     .donut-duo-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-card);
+      gap: 12px;
+      padding: 4px 0;
     }
-    .donut-unit { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .donut-svg-box { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
-    .donut-svg-box svg { width: 120px; height: 120px; transform: rotate(-90deg); }
-    .donut-track-ring { fill: none; stroke: var(--bg-track); stroke-width: 11; }
+    .donut-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+    }
+    .donut-svg-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-track-ring {
+      fill: none;
+      stroke: var(--bg-track);
+      stroke-width: 11;
+    }
     .donut-progress-ring { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
     .donut-center-copy {
       position: absolute;
@@ -965,27 +987,15 @@
       cursor: pointer;
       font-family: inherit;
     }
-    .btn-whatsapp {
-      width: 100%;
-      height: 44px;
-      border: 1.5px solid #25D366;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--wa-fg);
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
     .btn-receipt-delete {
       width: 100%;
       height: 44px;
-      background: var(--danger-soft);
+      background: transparent;
       color: var(--danger);
       border: 1px solid var(--danger-border);
       border-radius: 999px;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
@@ -997,6 +1007,18 @@
       border: none;
       border-radius: 999px;
       font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid #25D366;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--wa-fg);
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
@@ -1171,9 +1193,7 @@
 
       const STORAGE_KEYS = {
         API_URL: 'cp_saha_api_url',
-        API_PASS: 'cp_saha_api_pass',
         CACHE: 'cp_saha_data_cache',
-        LAST_HAT: 'cp_last_hat',
         OPERATOR_NAME: 'cp_operator_name',
         ADMIN_PIN: 'cp_admin_pin',
         ACTIVE_USER: 'cp_active_user',
@@ -1269,25 +1289,22 @@
         if (d === 'Bitti' || d === 'Sevkiyata Hazır') return 'badge badge-bitti';
         return 'badge badge-bekliyor';
       }
-      function rowStatusClass(durum) {
+      function rowStatusClass(durum, overdue) {
+        if (overdue) return 'is-overdue';
         const d = String(durum || '').trim();
-        if (d === 'Başladı') return 'durum-basladi';
-        if (d === 'Montaj Bekliyor' || d === 'Montajda') return 'durum-montaj';
-        if (d === 'Bitti' || d === 'Sevkiyata Hazır') return 'durum-bitti';
-        return 'durum-bekliyor';
+        if (d === 'Başladı') return 'st-basladi';
+        if (d === 'Montaj Bekliyor' || d === 'Montajda') return 'st-montaj';
+        if (d === 'Bitti' || d === 'Sevkiyata Hazır') return 'st-bitti';
+        return 'st-bekliyor';
       }
       function cleanUrunAdi(adi, kod) {
-        const raw = String(adi || '').trim();
-        if (!raw) return '-';
+        let s = String(adi || '').trim();
         const k = String(kod || '').trim();
-        if (!k) return raw;
-        const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return raw.replace(new RegExp(`\\s*\\(\\s*${esc}\\s*\\)\\s*$`, 'i'), '').trim() || raw;
-      }
-      function getHatCounts(hatName) {
-        const items = state.emirler.filter(e => e.Hat === hatName && isImalatOpenDurum(e.Durum));
-        const basladi = items.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
-        return { basladi, bekliyor: items.length - basladi, total: items.length };
+        if (k) {
+          const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          s = s.replace(new RegExp(`\\(\\s*${escaped}\\s*\\)`, 'gi'), '').trim();
+        }
+        return s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim() || '-';
       }
 
       let toastTimer = null;
@@ -1439,7 +1456,6 @@
         pinInput.value = '';
         hideLoginScreen();
 
-        // Kullanıcının yetkisi olmayan sekmeden başlatma
         if (!hasPermission(state.tab)) {
           const firstAllowed = ['imalat', 'montaj', 'emirler'].find(k => hasPermission(k));
           if (firstAllowed) state.tab = firstAllowed;
@@ -1540,7 +1556,7 @@
         if (openPages.length) {
           closeModal(openPages[openPages.length - 1].id, true);
         } else if (state.selectedHat) {
-          state.selectedHat = null; render();
+          state.selectedHat = 'TUMU'; render();
         } else if (state.selectedMontajHat) {
           state.selectedMontajHat = null; render();
         }
@@ -1614,59 +1630,53 @@
             return `
               <div class="section-header">
                 <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-                <span class="badge badge-basladi">${items.length} iş</span>
+                <span class="section-cnt num">${items.length} iş</span>
               </div>
               <div class="tx-list-card">${items.map(e => `
                 <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                  <div class="tx-row-main">
-                    <div class="tx-row-top">
-                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="tx-qty num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                    </div>
-                    <div class="tx-row-bottom">
-                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                  </div>
+                  <div class="tx-row-right">
+                    <div class="tx-qty-stack">
+                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                       <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
                     </div>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
-                  <span class="tx-chevron" aria-hidden="true">›</span>
                 </button>`).join('')}</div>
             `;
           }).join('');
         };
 
         return `
-          <section class="hero-card" id="imalat-durum-hero">
+          <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
-            <div class="hero-card-header-row">
+            <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
               <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
               <div class="hero-top-actions">
-                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
+                <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
                 </button>
-                <span class="hero-done-badge num" id="imalat-durum-total">${durumCounts.total} İş</span>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
             <div class="hero-main-row" style="margin-bottom:10px;">
-              <div>
-                <span class="hero-rem-label">Toplam Üretilecek Adet</span>
-                <div class="hero-amount num">
-                  <span id="imalat-qty-total">${durumCounts.totalQty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">Adet</span>
-                </div>
+              <div class="hero-amount num" style="font-size:clamp(26px,7vw,32px);">
+                <span id="imalat-qty-total">${durumCounts.totalQty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
               </div>
+              <span class="section-cnt num" id="imalat-durum-total">${durumCounts.total} iş</span>
             </div>
-            <div class="period-pills" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-              <button type="button" class="week-pill ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
-                <span class="wp-title">Tümü</span>
-                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş</span>
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
+                <span>Tümü</span><span class="seg-cnt num" id="imalat-cnt-tumu">${durumCounts.total}</span>
               </button>
-              <button type="button" class="week-pill ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
-                <span class="wp-title">Başladı</span>
-                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş</span>
+              <button type="button" class="seg-btn ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
+                <span>Başladı</span><span class="seg-cnt num" id="imalat-cnt-basladi">${durumCounts.basladi}</span>
               </button>
-              <button type="button" class="week-pill ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
-                <span class="wp-title">Bekliyor</span>
-                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş</span>
+              <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
+                <span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span>
               </button>
             </div>
           </section>
@@ -1678,9 +1688,9 @@
                 : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
               const label = h === 'TUMU' ? 'Tümü' : h;
               return `
-                <button type="button" class="week-pill ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
-                  <span class="wp-title">${escapeHtml(label)}</span>
-                  <span class="wp-dates">${count} iş</span>
+                <button type="button" class="hat-tab-btn ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
+                  <span>${escapeHtml(label)}</span>
+                  <span class="ht-cnt num">${count}</span>
                 </button>`;
             }).join('')}
           </div>
@@ -1708,7 +1718,7 @@
           track.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
         }
 
-        const pills = document.querySelectorAll('#imalat-hat-pills .week-pill');
+        const pills = document.querySelectorAll('#imalat-hat-pills .hat-tab-btn');
         pills.forEach(btn => {
           const isAct = btn.dataset.hat === state.selectedHat;
           btn.classList.toggle('active', isAct);
@@ -1722,15 +1732,15 @@
         const dTitle = document.getElementById('imalat-durum-title');
         if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
         const dTotal = document.getElementById('imalat-durum-total');
-        if (dTotal) dTotal.textContent = `${counts.total} İş`;
+        if (dTotal) dTotal.textContent = `${counts.total} iş`;
         const qTotal = document.getElementById('imalat-qty-total');
         if (qTotal) qTotal.textContent = counts.totalQty.toLocaleString('tr-TR');
         const cTumu = document.getElementById('imalat-cnt-tumu');
-        if (cTumu) cTumu.textContent = `${counts.total} iş`;
+        if (cTumu) cTumu.textContent = `${counts.total}`;
         const cBas = document.getElementById('imalat-cnt-basladi');
-        if (cBas) cBas.textContent = `${counts.basladi} iş`;
+        if (cBas) cBas.textContent = `${counts.basladi}`;
         const cBek = document.getElementById('imalat-cnt-bekliyor');
-        if (cBek) cBek.textContent = `${counts.bekliyor} iş`;
+        if (cBek) cBek.textContent = `${counts.bekliyor}`;
       }
 
       /* TAB 2: MONTAJ */
@@ -1770,18 +1780,18 @@
             ${list.length ? `<div class="tx-list-card">${list.map(e => {
               const over = isMontajOverdue(e);
               return `
-                <button type="button" class="tx-row ${over ? 'is-overdue' : 'durum-montaj'}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                  <div class="tx-row-main">
-                    <div class="tx-row-top">
-                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="tx-qty num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                    </div>
-                    <div class="tx-row-bottom">
-                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                  </div>
+                  <div class="tx-row-right">
+                    <div class="tx-qty-stack">
+                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                       <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
                     </div>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
-                  <span class="tx-chevron" aria-hidden="true">›</span>
                 </button>`;
             }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Aktif iş yok</div>Bu montaj hattında aktif kayıt bulunmuyor.</div>`}
           `;
@@ -1830,16 +1840,16 @@
             `).join('')}
           </div>
 
-          <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler</span><span class="badge badge-bekliyor">${bekleyenList.length} iş</span></div>
+          <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler</span><span class="section-cnt num">${bekleyenList.length} iş</span></div>
           ${bekleyenList.length ? `<div class="tx-list-card">${bekleyenList.map(e => `
-            <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+            <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
               <div class="min-w-0">
                 <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')}</div>
+                <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
               </div>
               <div class="tx-row-right">
                 <div class="tx-qty-stack">
-                  <div class="tx-qty num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                  <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                   <span class="badge badge-montaj">Başlat</span>
                 </div>
                 <span class="tx-chevron" aria-hidden="true">›</span>
@@ -1890,21 +1900,21 @@
               return `
                 <div class="section-header">
                   <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-                  <span class="badge badge-basladi">${items.length} iş</span>
+                  <span class="section-cnt num">${items.length} iş</span>
                 </div>
                 <div class="tx-list-card">${items.map(e => `
                   <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                    <div class="tx-row-main">
-                      <div class="tx-row-top">
-                        <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                        <div class="tx-qty num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      </div>
-                      <div class="tx-row-bottom">
-                        <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                    <div class="min-w-0">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                    </div>
+                    <div class="tx-row-right">
+                      <div class="tx-qty-stack">
+                        <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                         <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
                       </div>
+                      <span class="tx-chevron" aria-hidden="true">›</span>
                     </div>
-                    <span class="tx-chevron" aria-hidden="true">›</span>
                   </button>`).join('')}</div>
               `;
             }).join('')
@@ -1943,7 +1953,6 @@
         const main = document.getElementById('main-content');
         if (!main) return;
 
-        // Alt menü aktif/pasif durumları ve yetki kontrolü
         const navMap = {
           imalat: document.getElementById('nav-imalat'),
           montaj: document.getElementById('nav-montaj'),
@@ -2418,10 +2427,6 @@
           } else {
             state.selectedHat = el.dataset.hat;
             render();
-            const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
-            if (activeBtn && activeBtn.scrollIntoView) {
-              activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            }
           }
         } else if (act === 'back-imalat-hats') {
           state.selectedHat = 'TUMU'; render();
@@ -2568,7 +2573,6 @@
           if (isHoriz) {
             const hatOptions = ['TUMU'].concat(HATLAR);
             let dragPct = (dx / viewportW) * 100;
-            // İlk veya son grupta hafif direnç (lastik efekti)
             if ((curIdx === 0 && dragPct > 0) || (curIdx === hatOptions.length - 1 && dragPct < 0)) {
               dragPct *= 0.25;
             }
