@@ -1490,8 +1490,17 @@
         const scoped = hatKey === 'TUMU'
           ? allOpen
           : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
-        const basladi = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
-        return { total: scoped.length, basladi, bekliyor: scoped.length - basladi };
+        const basladiList = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı');
+        const bekliyorList = scoped.filter(e => String(e.Durum || '').trim() !== 'Başladı');
+        const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
+        return {
+          total: scoped.length,
+          basladi: basladiList.length,
+          bekliyor: bekliyorList.length,
+          totalQty: sumQty(scoped),
+          basladiQty: sumQty(basladiList),
+          bekliyorQty: sumQty(bekliyorList)
+        };
       }
 
       function renderImalat() {
@@ -1562,37 +1571,41 @@
         return `
           <section class="hero-card" id="imalat-durum-hero">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
-            <div class="hero-card-header-row" style="margin-bottom:8px;">
-              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
-              <span class="hero-done-badge num" id="imalat-durum-total">${durumCounts.total} İş</span>
-            </div>
-            <div class="period-pills" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-              <button type="button" class="week-pill ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
-                <span class="wp-title">Tümü</span>
-                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş</span>
-              </button>
-              <button type="button" class="week-pill ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
-                <span class="wp-title">Başladı</span>
-                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş</span>
-              </button>
-              <button type="button" class="week-pill ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
-                <span class="wp-title">Bekliyor</span>
-                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş</span>
-              </button>
-            </div>
-          </section>
-
-          <section class="hero-card" id="imalat-hero-card">
             <div class="hero-card-header-row">
-              <span class="hero-kicker">İMALAT EMİR TAKİP</span>
+              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
                 </button>
-                <span class="hero-done-badge num" id="imalat-active-count">${activeCount} İş</span>
+                <span class="hero-done-badge num" id="imalat-durum-total">${durumCounts.total} İş</span>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
+            <div class="hero-main-row" style="margin-bottom:10px;">
+              <div>
+                <span class="hero-rem-label">Toplam Üretilecek Adet</span>
+                <div class="hero-amount num">
+                  <span id="imalat-qty-total">${durumCounts.totalQty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">Adet</span>
+                </div>
+              </div>
+            </div>
+            <div class="period-pills" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+              <button type="button" class="week-pill ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
+                <span class="wp-title">Tümü</span>
+                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş · ${durumCounts.totalQty.toLocaleString('tr-TR')} ad</span>
+              </button>
+              <button type="button" class="week-pill ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
+                <span class="wp-title">Başladı</span>
+                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş · ${durumCounts.basladiQty.toLocaleString('tr-TR')} ad</span>
+              </button>
+              <button type="button" class="week-pill ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
+                <span class="wp-title">Bekliyor</span>
+                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş · ${durumCounts.bekliyorQty.toLocaleString('tr-TR')} ad</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="hero-card" id="imalat-hero-card" style="padding:10px 12px;">
             <div class="hat-pills-scroll" id="imalat-hat-pills">
               ${hatOptions.map(h => {
                 const count = h === 'TUMU'
@@ -1641,19 +1654,19 @@
         });
 
         const counts = getImalatDurumCounts(state.selectedHat);
-        const badge = document.getElementById('imalat-active-count');
-        if (badge) badge.textContent = `${counts.total} İş`;
 
         const dTitle = document.getElementById('imalat-durum-title');
         if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
         const dTotal = document.getElementById('imalat-durum-total');
         if (dTotal) dTotal.textContent = `${counts.total} İş`;
+        const qTotal = document.getElementById('imalat-qty-total');
+        if (qTotal) qTotal.textContent = counts.totalQty.toLocaleString('tr-TR');
         const cTumu = document.getElementById('imalat-cnt-tumu');
-        if (cTumu) cTumu.textContent = `${counts.total} iş`;
+        if (cTumu) cTumu.textContent = `${counts.total} iş · ${counts.totalQty.toLocaleString('tr-TR')} ad`;
         const cBas = document.getElementById('imalat-cnt-basladi');
-        if (cBas) cBas.textContent = `${counts.basladi} iş`;
+        if (cBas) cBas.textContent = `${counts.basladi} iş · ${counts.basladiQty.toLocaleString('tr-TR')} ad`;
         const cBek = document.getElementById('imalat-cnt-bekliyor');
-        if (cBek) cBek.textContent = `${counts.bekliyor} iş`;
+        if (cBek) cBek.textContent = `${counts.bekliyor} iş · ${counts.bekliyorQty.toLocaleString('tr-TR')} ad`;
       }
 
       /* TAB 2: MONTAJ */
