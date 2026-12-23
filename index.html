@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">
 <head>
@@ -154,13 +153,61 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .hero-amount, .cat-rem-big, .cat-name, .tx-amount, .tx-detail-topbar-title, .donut-center-val, .goal-main-title {
+    .hero-amount, .cat-rem-big, .cat-name, .tx-amount, .tx-detail-topbar-title, .donut-center-val, .goal-main-title, .login-title {
       font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     }
 
     .hidden { display: none !important; }
     .min-w-0 { min-width: 0; }
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+
+    /* Login Screen */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .login-brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .login-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .login-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .login-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
 
     .app-shell {
       width: 100%;
@@ -387,6 +434,18 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
+    }
+    .hat-pills-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .hat-pills-scroll .week-pill {
+      flex: 0 0 auto;
+      min-width: 82px;
+      padding: 8px 11px;
     }
     .week-pill {
       appearance: none;
@@ -681,6 +740,7 @@
       font-family: inherit;
     }
     .bottom-nav button.active { color: var(--nav-active-color); }
+    .bottom-nav button.is-disabled { opacity: 0.35; pointer-events: none; }
     .bottom-nav button svg { width: 21px; height: 21px; stroke-width: 1.9; display: block; }
     .bottom-nav button span { font-size: 11px; font-weight: 600; }
     .nav-plus-circle {
@@ -695,7 +755,7 @@
     }
     .nav-plus-circle svg { width: 16px !important; height: 16px !important; stroke: var(--nav-plus-fg); stroke-width: 2.4; }
 
-    /* Slide Full-Page Modals (index_3.html style) */
+    /* Slide Full-Page Modals */
     .slide-page {
       position: fixed;
       inset: 0;
@@ -884,19 +944,6 @@
       font-family: inherit;
     }
 
-    .qty-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .qty-chip {
-      border: 1px solid var(--border-card);
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .qty-chip.reset { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
-
     .info-row {
       display: flex;
       justify-content: space-between;
@@ -937,7 +984,7 @@
       border-radius: 9999px;
       font-size: 12.5px;
       font-weight: 700;
-      z-index: 1500;
+      z-index: 2500;
       box-shadow: 0 8px 24px rgba(7, 33, 70, 0.34);
       max-width: 92vw;
       text-align: center;
@@ -947,6 +994,36 @@
   </style>
 </head>
 <body>
+  <!-- İlk Açılış: Kullanıcı Giriş Ekranı -->
+  <section id="login-screen" class="login-screen hidden" aria-label="Kullanıcı Girişi">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">🏭</div>
+        <h1 class="login-title">Çetinkaya Pano</h1>
+        <p class="login-sub">Saha Takip Kokpiti · Kullanıcı Girişi</p>
+      </div>
+
+      <div class="receipt-field-group">
+        <label class="form-label" for="login-user-select">Kullanıcı Seçin</label>
+        <select id="login-user-select" class="receipt-select"></select>
+      </div>
+
+      <div class="receipt-field-group hidden" id="login-gas-group">
+        <label class="form-label" for="login-gas-input">Google Apps Script Web App URL (Sadece Admin)</label>
+        <input id="login-gas-input" type="url" class="receipt-input" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="receipt-field-group">
+        <label class="form-label" for="login-pin-input">Şifre / PIN</label>
+        <input id="login-pin-input" type="password" inputmode="numeric" class="receipt-input" placeholder="PIN kodunuzu girin" />
+      </div>
+
+      <button type="button" class="btn-receipt-save" id="login-submit-btn">Giriş Yap</button>
+      <button type="button" class="btn-secondary hidden" id="login-cancel-btn" style="margin-top:8px;">Vazgeç / Geri Dön</button>
+      <p id="login-hint" class="login-sub" style="text-align:center;margin-top:10px;"></p>
+    </div>
+  </section>
+
   <div id="app" class="app-shell">
     <div id="ptr-indicator" class="ptr-indicator" aria-hidden="true">
       <span class="ptr-spinner">↻</span>
@@ -1043,15 +1120,12 @@
         '-5 Pres': '🔨'
       };
 
-      const YETKI_TANIMLARI = [
-        { key: 'imalat', label: 'İmalat Ekranı' },
-        { key: 'montaj', label: 'Montaj Ekranı' },
-        { key: 'yeni_emir', label: 'Yeni İş Emri Açma' },
-        { key: 'silme', label: 'İş Emri Silme' },
-        { key: 'arama', label: 'İş Emri Arama' },
-        { key: 'tum_emirler', label: 'Tüm İş Emirleri Listesi' },
-        { key: 'kapanmis_emirler', label: 'Son Kapanmış Emirler' },
-        { key: 'raporlar', label: 'Raporlar ve Analiz' }
+      const MODULLER = [
+        { key: 'imalat', title: 'İmalat Modülü', desc: 'İmalat hatlarını görüntüleme, başlatma ve bitirme' },
+        { key: 'montaj', title: 'Montaj Modülü', desc: 'Montaj hatları ve kontrol listesi işlemleri' },
+        { key: 'emirler', title: 'İş Emirleri Defteri', desc: 'Tüm kayıtları arama, filtreleme ve geçmişi görme' },
+        { key: 'yeni_emir', title: 'Yeni İş Emri Açma', desc: 'Toplu yeni iş emri oluşturma yetkisi' },
+        { key: 'silme', title: 'İş Emri Silme', desc: 'Mevcut iş emirlerini silme yetkisi' }
       ];
 
       const MONTAJ_ADIMLARI = [
@@ -1069,12 +1143,11 @@
         emirler: [],
         katalog: [],
         kullanicilar: [],
-        selectedHat: null,
+        selectedHat: 'TUMU',
         selectedMontajHat: null,
-        emirFilter: 'ACIK', // ACIK | MONTAJ | BITTI | TUMU
+        emirFilter: 'ACIK',
         search: '',
         isSyncing: false,
-        loading: false,
         bulkQueue: []
       };
 
@@ -1090,12 +1163,16 @@
       function getActiveUser() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_USER) || 'null'); } catch (_) { return null; }
       }
+      function isLoggedIn() {
+        return isAdmin() || Boolean(getActiveUser() && getActiveUser().Kullanici_Adi);
+      }
       function hasPermission(key) {
         if (isAdmin()) return true;
         const active = getActiveUser();
-        if (!active || !active.Kullanici_Adi) return true;
+        if (!active || !active.Kullanici_Adi) return false;
         const fresh = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(active.Kullanici_Adi));
         const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || '');
+        if (!raw) return true;
         return String(raw).split(',').map(s => s.trim()).filter(Boolean).includes(key);
       }
 
@@ -1164,6 +1241,127 @@
         } catch (_) { return false; }
       }
 
+      /* Login Screen Logic */
+      function populateLoginUsers() {
+        const sel = document.getElementById('login-user-select');
+        const gasGroup = document.getElementById('login-gas-group');
+        const gasInput = document.getElementById('login-gas-input');
+        const hint = document.getElementById('login-hint');
+        if (!sel) return;
+
+        const users = state.kullanicilar.filter(k => String(k.Durum || 'Aktif').trim() !== 'Pasif');
+        const options = ['<option value="__ADMIN__">🔑 Admin (Yönetici)</option>']
+          .concat(users.map(u => `<option value="${escapeHtml(u.Kullanici_Adi)}">👤 ${escapeHtml(u.Kullanici_Adi)}</option>`));
+        sel.innerHTML = options.join('');
+
+        const updateGasVisibility = () => {
+          const isAdminSel = sel.value === '__ADMIN__';
+          gasGroup.classList.toggle('hidden', !isAdminSel);
+          if (isAdminSel) {
+            gasInput.value = state.apiUrl || '';
+            hint.textContent = state.apiUrl
+              ? 'Kayıtlı GAS bağlantısı mevcut. Değiştirmek isterseniz güncelleyebilirsiniz.'
+              : 'İlk kurulum: GAS Web App URL adresini girerek tüm kullanıcılar için kaydedin.';
+          } else {
+            hint.textContent = state.apiUrl
+              ? 'Şifrenizi girerek giriş yapabilirsiniz.'
+              : 'Önce Admin girişi yapılarak GAS bağlantısının tanımlanması gerekir.';
+          }
+        };
+
+        sel.onchange = updateGasVisibility;
+        updateGasVisibility();
+      }
+
+      function showLoginScreen() {
+        const el = document.getElementById('login-screen');
+        if (!el) return;
+        populateLoginUsers();
+        const cancelBtn = document.getElementById('login-cancel-btn');
+        if (cancelBtn) cancelBtn.classList.toggle('hidden', !isLoggedIn());
+        el.classList.remove('hidden');
+        document.body.classList.add('modal-scroll-locked');
+      }
+
+      function hideLoginScreen() {
+        const el = document.getElementById('login-screen');
+        if (!el) return;
+        el.classList.add('hidden');
+        if (!document.querySelector('.slide-page.is-open')) {
+          document.body.classList.remove('modal-scroll-locked');
+        }
+      }
+
+      function logoutAll() {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+        closeModal('menu-modal', true);
+        showLoginScreen();
+        showToast('Çıkış yapıldı');
+      }
+
+      async function handleLoginSubmit() {
+        const sel = document.getElementById('login-user-select');
+        const gasInput = document.getElementById('login-gas-input');
+        const pinInput = document.getElementById('login-pin-input');
+        const btn = document.getElementById('login-submit-btn');
+
+        const selected = sel.value;
+        const pin = (pinInput.value || '').trim();
+        if (!pin) { showToast('Lütfen şifre / PIN girin'); return; }
+
+        if (selected === '__ADMIN__') {
+          const url = (gasInput.value || '').trim();
+          if (!url) { showToast('Lütfen GAS Web App URL girin'); return; }
+          state.apiUrl = url;
+          localStorage.setItem(STORAGE_KEYS.API_URL, url);
+
+          const res = await postAction({ action: 'adminLogin', pin }, btn);
+          if (!res) return;
+
+          localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, pin);
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+          localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, 'Admin');
+          pinInput.value = '';
+          hideLoginScreen();
+          await fetchData(true);
+          render();
+          return;
+        }
+
+        if (!state.apiUrl) {
+          showToast('Önce Admin girişi yapılarak GAS URL tanımlanmalı');
+          return;
+        }
+
+        const user = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(selected));
+        if (!user) {
+          showToast('Kullanıcı bulunamadı, verileri yenileyin');
+          return;
+        }
+        if (String(user.PIN || '').trim() !== pin) {
+          showToast('Hatalı şifre / PIN');
+          return;
+        }
+
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, JSON.stringify({
+          Kullanici_Adi: user.Kullanici_Adi,
+          Yetkiler: user.Yetkiler || ''
+        }));
+        localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, user.Kullanici_Adi);
+        pinInput.value = '';
+        hideLoginScreen();
+
+        // Kullanıcının yetkisi olmayan sekmeden başlatma
+        if (!hasPermission(state.tab)) {
+          const firstAllowed = ['imalat', 'montaj', 'emirler'].find(k => hasPermission(k));
+          if (firstAllowed) state.tab = firstAllowed;
+        }
+        render();
+        showToast(`Hoş geldiniz, ${user.Kullanici_Adi}`);
+      }
+
       async function fetchData(silent) {
         if (!state.apiUrl) return;
         state.isSyncing = true;
@@ -1176,6 +1374,9 @@
             state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
             state.kullanicilar = Array.isArray(json.kullanicilar) ? json.kullanicilar : [];
             saveCache();
+            if (!document.getElementById('login-screen').classList.contains('hidden')) {
+              populateLoginUsers();
+            }
             render();
             if (!silent) showToast('✓ Veriler güncellendi');
           }
@@ -1210,7 +1411,7 @@
             return null;
           }
           showToast(json.message || 'İşlem başarılı');
-          await fetchData(true);
+          if (payload.action !== 'adminLogin') await fetchData(true);
           return json;
         } catch (_) {
           showToast('Bağlantı hatası, lütfen tekrar deneyin');
@@ -1243,7 +1444,9 @@
         if (!el || !el.classList.contains('is-open')) return;
         el.classList.remove('is-open');
         el.setAttribute('aria-hidden', 'true');
-        if (!document.querySelector('.slide-page.is-open')) document.body.classList.remove('modal-scroll-locked');
+        if (!document.querySelector('.slide-page.is-open') && document.getElementById('login-screen').classList.contains('hidden')) {
+          document.body.classList.remove('modal-scroll-locked');
+        }
         if (!fromPop && history.state && history.state.modal === id) { try { history.back(); } catch (_) {} }
       }
       window.addEventListener('popstate', () => {
@@ -1259,105 +1462,83 @@
 
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
 
-      /* TAB 1: İMALAT */
+      /* TAB 1: İMALAT EMİR TAKİP */
       function renderImalat() {
-        if (state.selectedHat) {
-          const items = state.emirler.filter(e => isImalatOpenDurum(e.Durum) && e.Hat === state.selectedHat);
+        const hatOptions = ['TUMU'].concat(HATLAR);
+        const activeHat = hatOptions.includes(state.selectedHat) ? state.selectedHat : 'TUMU';
+
+        const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+        const list = activeHat === 'TUMU'
+          ? allOpen
+          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === activeHat);
+
+        const grouped = new Map();
+        list.forEach(e => {
+          const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
+          if (!grouped.has(hat)) grouped.set(hat, []);
+          grouped.get(hat).push(e);
+        });
+
+        const sortedHats = Array.from(grouped.keys()).sort((a, b) => {
+          const ia = HATLAR.indexOf(a);
+          const ib = HATLAR.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b, 'tr');
+        });
+
+        const groupedHtml = sortedHats.map(hat => {
+          const items = grouped.get(hat);
+          const icon = HAT_ICONS[hat] || '⚙️';
           return `
-            <div class="subview-bar">
-              <button type="button" class="back-pill-btn" data-action="back-imalat-hats">← Hatlar</button>
-              <div class="subview-title">${escapeHtml(state.selectedHat)}</div>
+            <div class="section-header">
+              <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
+              <span class="badge badge-basladi">${items.length} iş</span>
             </div>
-            ${items.length ? `<div class="tx-list-card">${items.map(e => `
+            <div class="tx-list-card">${items.map(e => `
               <button type="button" class="tx-row" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
                 <div class="min-w-0">
                   <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                  <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} Adet</div>
+                  <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
                 </div>
                 <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
-              </button>`).join('')}</div>`
-            : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Hat boş</div>Bu hatta açık iş emri bulunmuyor.</div>`}
-          `;
-        }
-
-        const openAll = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const doneCount = state.emirler.filter(e => String(e.Durum || '').trim() === 'Bitti').length;
-        const activeCount = openAll.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
-        const waitCount = openAll.length - activeCount;
-        const denom = Math.max(1, openAll.length);
-        const busyHats = [];
-
-        const cardsHtml = HATLAR.map(hat => {
-          const c = getHatCounts(hat);
-          const isBusy = c.basladi > 1 || c.total >= 5;
-          if (isBusy) busyHats.push(`${hat} (${c.total})`);
-          const pct = c.total > 0 ? Math.min(100, Math.round((c.basladi / c.total) * 100)) : 0;
-          return `
-            <div class="cat-card-shell ${isBusy ? 'is-overdue' : ''}">
-              <button type="button" class="cat-card-trigger" data-action="open-hat" data-hat="${escapeHtml(hat)}">
-                <span class="cat-mono-badge ${isBusy ? 'is-over' : ''}">${HAT_ICONS[hat] || '⚙️'}</span>
-                <div class="cat-mid-col">
-                  <div class="cat-name">${escapeHtml(hat)}</div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${pct}%;background:${isBusy ? 'var(--danger)' : 'var(--brand-blue)'}"></div>
-                  </div>
-                </div>
-                <div class="cat-compact-right">
-                  <span class="cat-rem-big num ${isBusy ? 'is-over' : ''}">${c.total} iş</span>
-                  <span class="cat-ratio-sub">${c.basladi} aktif / ${c.bekliyor} bekleyen ›</span>
-                </div>
-              </button>
-            </div>
+              </button>`).join('')}</div>
           `;
         }).join('');
 
         return `
-          <section class="hero-card">
+          <section class="hero-card" id="imalat-hero-card">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row">
-              <span class="hero-kicker">ÇETİNKAYA PANO · İMALAT</span>
+              <span class="hero-kicker">İMALAT EMİR TAKİP</span>
               <div class="hero-top-actions">
-                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="open-menu">
+                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
                 </button>
+                <span class="hero-done-badge num">${list.length} İş</span>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
-            <div class="hero-main-row">
-              <div>
-                <span class="hero-rem-label">Aktif Üretim Yükü</span>
-                <div class="hero-amount num">${openAll.length}<span class="hero-amount-unit">Açık İş</span></div>
-              </div>
-              <span class="hero-done-badge num">✓ ${doneCount} Biten</span>
-            </div>
-            <div class="pace-strip">
-              <div class="pace-strip-top">
-                <span>Devam Eden (${activeCount})</span>
-                <span class="pace-strip-tag">${Math.round((activeCount / denom) * 100)}% aktif</span>
-              </div>
-              <div class="pace-track"><div class="pace-fill warn" style="width:${Math.min(100, Math.round((activeCount / denom) * 100))}%"></div></div>
-              <div class="pace-strip-top" style="margin-top:8px;">
-                <span>Bekleyen İşler</span>
-                <span class="pace-strip-tag">${waitCount} bekliyor</span>
-              </div>
-              <div class="pace-track"><div class="pace-fill" style="width:${Math.min(100, Math.round((waitCount / denom) * 100))}%"></div></div>
-            </div>
-            <div class="period-pills">
-              ${[
-                { k: 'gun', t: 'Bugün', s: 'Günlük' },
-                { k: 'hafta', t: 'Hafta', s: '7 Gün' },
-                { k: 'ay', t: 'Ay', s: '30 Gün' },
-                { k: 'tumu', t: 'Tümü', s: 'Hepsi' }
-              ].map(p => `
-                <button type="button" class="week-pill ${state.period === p.k ? 'active' : ''}" data-action="select-period" data-p="${p.k}">
-                  <span class="wp-title">${p.t}</span><span class="wp-dates">${p.s}</span>
-                </button>`).join('')}
+            <div class="hat-pills-scroll" id="imalat-hat-pills">
+              ${hatOptions.map(h => {
+                const count = h === 'TUMU'
+                  ? allOpen.length
+                  : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
+                const label = h === 'TUMU' ? 'Tümü' : h;
+                return `
+                  <button type="button" class="week-pill ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
+                    <span class="wp-title">${escapeHtml(label)}</span>
+                    <span class="wp-dates">${count} iş</span>
+                  </button>`;
+              }).join('')}
             </div>
           </section>
 
-          ${busyHats.length ? `<div class="smart-status-strip tone-danger">⚠️ Yoğunluk uyarısı: ${escapeHtml(busyHats.join(', '))}</div>` : ''}
-          <div class="section-header"><span class="section-kicker">İmalat Hatları</span></div>
-          <div class="card-stack">${cardsHtml}</div>
+          <div id="imalat-swipe-zone">
+            ${list.length ? groupedHtml
+            : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu grupta açık imalat iş emri bulunmuyor.</div>`}
+          </div>
         `;
       }
 
@@ -1476,7 +1657,6 @@
           );
         }
 
-        // Hatlara göre grupla
         const grouped = new Map();
         list.slice(0, 100).forEach(e => {
           const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
@@ -1550,9 +1730,15 @@
           banner = '<button type="button" class="data-banner" data-action="open-menu"><span>Webhook bağlantısı ayarlanmadı</span><b>Ayarla</b></button>';
         }
         let html = '';
-        if (state.tab === 'montaj') html = renderMontaj();
-        else if (state.tab === 'emirler') html = renderEmirler();
-        else html = renderImalat();
+        if (!hasPermission(state.tab)) {
+          html = `<div class="empty-state"><div class="empty-state-icon">🔒</div><div class="empty-state-title">Erişim Kısıtlı</div>Bu modülü görüntüleme yetkiniz bulunmuyor. Yönetici ile iletişime geçin.</div>`;
+        } else if (state.tab === 'montaj') {
+          html = renderMontaj();
+        } else if (state.tab === 'emirler') {
+          html = renderEmirler();
+        } else {
+          html = renderImalat();
+        }
 
         main.innerHTML = banner + html;
         main.classList.remove('tab-view-enter');
@@ -1561,8 +1747,15 @@
 
         ['imalat', 'montaj', 'emirler'].forEach(t => {
           const btn = document.getElementById('nav-' + t);
-          if (btn) btn.classList.toggle('active', state.tab === t);
+          if (btn) {
+            btn.classList.toggle('active', state.tab === t);
+            btn.classList.toggle('is-disabled', !hasPermission(t));
+          }
         });
+        const newEmirBtn = document.getElementById('nav-smart-action');
+        if (newEmirBtn) {
+          newEmirBtn.classList.toggle('is-disabled', !hasPermission('yeni_emir'));
+        }
 
         const searchEl = document.getElementById('emir-search-input');
         if (searchEl) {
@@ -1697,7 +1890,7 @@
 
       /* SLIDE PAGE: YENİ İŞ EMRİ (TOPLU) */
       function openNewEmirModal() {
-        if (!isAdmin()) { showToast('Yeni iş emri açmak için Ayarlar\'dan Admin girişi yapın'); openMenuModal(); return; }
+        if (!hasPermission('yeni_emir')) { showToast('Yeni iş emri açma yetkiniz bulunmuyor'); return; }
         state.bulkQueue = [];
         const renderQueue = () => {
           const listEl = document.getElementById('add-queue-list');
@@ -1780,62 +1973,165 @@
       function openMenuModal() {
         const isDark = state.theme === 'dark';
         const admin = isAdmin();
+        const activeUser = getActiveUser();
+
+        const userOptions = ['<option value="__NEW__">+ Yeni Kullanıcı Ekle</option>']
+          .concat(state.kullanicilar.map(u => `<option value="${escapeHtml(u.Kullanici_Adi)}">👤 ${escapeHtml(u.Kullanici_Adi)}</option>`));
+
         document.getElementById('menu-modal-body').innerHTML = `
+          <div class="receipt-form-card">
+            <div class="slide-page-row-between">
+              <div>
+                <div class="tx-merchant">${admin ? '🔓 Admin' : `👤 ${escapeHtml(activeUser ? activeUser.Kullanici_Adi : getOperatorName() || 'Operatör')}`}</div>
+                <div class="tx-meta">${admin ? 'Tam yetkili yönetici oturumu' : 'Kullanıcı oturumu'}</div>
+              </div>
+              <button type="button" class="theme-toggle-btn" style="color:var(--danger);" id="cfg-logout-all">Çıkış Yap</button>
+            </div>
+          </div>
+
           <div class="receipt-form-card">
             <div class="slide-page-row-between">
               <div><div class="tx-merchant">Görünüm Teması</div><div class="tx-meta">${isDark ? 'Karanlık tema aktif' : 'Aydınlık tema aktif'}</div></div>
               <button type="button" class="theme-toggle-btn" id="menu-btn-theme">${isDark ? '☀️ Aydınlık' : '🌙 Karanlık'}</button>
             </div>
           </div>
+
+          ${admin ? `
           <div class="receipt-form-card">
-            <div class="receipt-field-group">
-              <label class="form-label">Varsayılan Operatör Adı</label>
-              <input id="cfg-op" type="text" class="receipt-input" value="${escapeHtml(getOperatorName())}" placeholder="Örn: Ahmet Yılmaz" />
+            <div class="section-header" style="margin-top:0;">
+              <span class="section-kicker">Kullanıcı & Modül Yetkileri</span>
             </div>
             <div class="receipt-field-group">
-              <label class="form-label">Google Apps Script Web App URL</label>
+              <label class="form-label" for="perm-user-select">Düzenlenecek Kullanıcı</label>
+              <select id="perm-user-select" class="receipt-select">${userOptions.join('')}</select>
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="perm-user-name">Kullanıcı Adı</label>
+              <input id="perm-user-name" type="text" class="receipt-input" placeholder="Örn: Ahmet Yılmaz" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="perm-user-pin">PIN / Şifre</label>
+              <input id="perm-user-pin" type="text" inputmode="numeric" class="receipt-input" placeholder="Örn: 1234" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" style="margin-bottom:8px;">Kullanabileceği Modüller</label>
+              <div id="perm-modules-list">
+                ${MODULLER.map(m => `
+                  <label class="checklist-item" data-mod-label="${m.key}">
+                    <input type="checkbox" class="perm-mod-cb" value="${m.key}" />
+                    <div>
+                      <div class="checklist-item-title">${m.title}</div>
+                      <div class="checklist-item-sub">${m.desc}</div>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div style="display:grid;gap:8px;">
+              <button type="button" class="btn-receipt-save" id="perm-save-btn">Yetkileri Kaydet</button>
+              <button type="button" class="btn-receipt-delete hidden" id="perm-delete-btn">🗑️ Kullanıcıyı Sil</button>
+            </div>
+          </div>
+
+          <div class="receipt-form-card">
+            <div class="receipt-field-group">
+              <label class="form-label">Google Apps Script Web App URL (Sadece Admin)</label>
               <input id="cfg-url" type="url" class="receipt-input" value="${escapeHtml(state.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
-            <button type="button" class="btn-receipt-save" id="cfg-save-btn">Ayarları Kaydet ve Yenile</button>
-          </div>
-          <div class="receipt-form-card">
-            <div class="tx-merchant" style="margin-bottom:8px;">${admin ? '🔓 Admin Oturumu Aktif' : '🔒 Admin Girişi'}</div>
-            ${admin
-              ? `<button type="button" class="btn-receipt-delete" id="cfg-admin-logout">Admin Çıkışı Yap</button>`
-              : `<div style="display:flex;gap:8px;"><input id="cfg-pin" type="password" inputmode="numeric" class="receipt-input" placeholder="Admin PIN" /><button type="button" class="theme-toggle-btn" id="cfg-admin-login" style="padding:0 16px;">Giriş</button></div>`}
-          </div>
+            <button type="button" class="btn-receipt-save" id="cfg-save-btn">Bağlantıyı Kaydet ve Yenile</button>
+          </div>` : ''}
+
           <button type="button" class="btn-secondary" id="cfg-refresh-btn">↻ Verileri Şimdi Yenile</button>
         `;
         openModal('menu-modal');
 
+        document.getElementById('cfg-logout-all').onclick = logoutAll;
         document.getElementById('menu-btn-theme').onclick = () => {
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
           applyTheme(); openMenuModal(); render();
         };
-        document.getElementById('cfg-save-btn').onclick = async () => {
-          localStorage.setItem(STORAGE_KEYS.OPERATOR_NAME, document.getElementById('cfg-op').value.trim());
-          state.apiUrl = document.getElementById('cfg-url').value.trim();
-          localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
-          closeModal('menu-modal');
-          await fetchData();
-        };
+
+        if (admin) {
+          const selUser = document.getElementById('perm-user-select');
+          const inpName = document.getElementById('perm-user-name');
+          const inpPin = document.getElementById('perm-user-pin');
+          const delBtn = document.getElementById('perm-delete-btn');
+          const cbs = Array.from(document.querySelectorAll('.perm-mod-cb'));
+
+          const syncCheckStyles = () => {
+            cbs.forEach(cb => {
+              const lbl = cb.closest('.checklist-item');
+              if (lbl) lbl.classList.toggle('checked', cb.checked);
+            });
+          };
+          cbs.forEach(cb => cb.onchange = syncCheckStyles);
+
+          const loadSelectedUser = () => {
+            const val = selUser.value;
+            if (val === '__NEW__') {
+              inpName.value = '';
+              inpName.readOnly = false;
+              inpPin.value = '';
+              delBtn.classList.add('hidden');
+              cbs.forEach(cb => { cb.checked = ['imalat', 'montaj', 'emirler'].includes(cb.value); });
+              syncCheckStyles();
+              return;
+            }
+            const u = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(val));
+            if (!u) return;
+            inpName.value = u.Kullanici_Adi || '';
+            inpName.readOnly = true;
+            inpPin.value = u.PIN || '';
+            delBtn.classList.remove('hidden');
+            const raw = String(u.Yetkiler || '').trim();
+            const allowed = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : MODULLER.map(m => m.key);
+            cbs.forEach(cb => { cb.checked = allowed.includes(cb.value); });
+            syncCheckStyles();
+          };
+
+          selUser.onchange = loadSelectedUser;
+          loadSelectedUser();
+
+          document.getElementById('perm-save-btn').onclick = async (ev) => {
+            const ad = inpName.value.trim();
+            const pin = inpPin.value.trim();
+            if (!ad) { showToast('Kullanıcı adı girin'); return; }
+            if (!pin) { showToast('PIN / Şifre girin'); return; }
+            const yetkiler = cbs.filter(cb => cb.checked).map(cb => cb.value);
+            const res = await postAction({
+              action: 'saveKullanici',
+              Kullanici_Adi: ad,
+              PIN: pin,
+              Yetkiler: yetkiler,
+              Durum: 'Aktif'
+            }, ev.target);
+            if (res) openMenuModal();
+          };
+
+          let confirmUserDel = false;
+          delBtn.onclick = async (ev) => {
+            const ad = inpName.value.trim();
+            if (!ad) return;
+            if (!confirmUserDel) {
+              confirmUserDel = true;
+              ev.target.className = 'btn-danger-solid';
+              ev.target.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
+              return;
+            }
+            const res = await postAction({ action: 'deleteKullanici', Kullanici_Adi: ad }, ev.target);
+            if (res) openMenuModal();
+          };
+
+          document.getElementById('cfg-save-btn').onclick = async () => {
+            state.apiUrl = document.getElementById('cfg-url').value.trim();
+            localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
+            closeModal('menu-modal');
+            await fetchData();
+          };
+        }
+
         document.getElementById('cfg-refresh-btn').onclick = async () => { closeModal('menu-modal'); await fetchData(); };
-        if (document.getElementById('cfg-admin-logout')) {
-          document.getElementById('cfg-admin-logout').onclick = () => {
-            localStorage.removeItem(STORAGE_KEYS.ADMIN_PIN);
-            showToast('Admin oturumu kapatıldı');
-            closeModal('menu-modal'); render();
-          };
-        }
-        if (document.getElementById('cfg-admin-login')) {
-          document.getElementById('cfg-admin-login').onclick = async (ev) => {
-            const pin = document.getElementById('cfg-pin').value.trim();
-            if (!pin) return;
-            const res = await postAction({ action: 'adminLogin', pin }, ev.target);
-            if (res) { localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, pin); closeModal('menu-modal'); render(); }
-          };
-        }
       }
 
       /* Global Click Delegation */
@@ -1844,16 +2140,25 @@
         if (!el) return;
         const act = el.dataset.action;
         if (act === 'switch-tab') {
+          if (!hasPermission(el.dataset.tab)) {
+            showToast('Bu modüle erişim yetkiniz yok');
+            return;
+          }
           state.tab = el.dataset.tab;
-          state.selectedHat = null;
+          state.selectedHat = 'TUMU';
           state.selectedMontajHat = null;
           render();
         } else if (act === 'select-period') {
           state.period = el.dataset.p; render();
-        } else if (act === 'open-hat') {
-          state.selectedHat = el.dataset.hat; render();
+        } else if (act === 'select-imalat-hat' || act === 'open-hat') {
+          state.selectedHat = el.dataset.hat;
+          render();
+          const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
+          if (activeBtn && activeBtn.scrollIntoView) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
         } else if (act === 'back-imalat-hats') {
-          state.selectedHat = null; render();
+          state.selectedHat = 'TUMU'; render();
         } else if (act === 'open-mhat') {
           state.selectedMontajHat = el.dataset.mhat; render();
         } else if (act === 'back-montaj-hats') {
@@ -1866,6 +2171,8 @@
           openNewEmirModal();
         } else if (act === 'open-menu') {
           openMenuModal();
+        } else if (act === 'switch-user') {
+          showLoginScreen();
         } else if (act === 'close-modal') {
           closeModal(el.dataset.modal);
         }
@@ -1879,8 +2186,8 @@
         const spinner = ind ? ind.querySelector('.ptr-spinner') : null;
         if (!app || !ind || !txt) return;
 
-        const START_THRESHOLD = 16;   // Göstergenin belirmesi için min çekme
-        const TRIGGER_THRESHOLD = 110; // Yenilemeyi tetiklemek için min çekme
+        const START_THRESHOLD = 16;
+        const TRIGGER_THRESHOLD = 110;
         let startY = 0;
         let currentDy = 0;
         let pulling = false;
@@ -1901,7 +2208,7 @@
 
         app.addEventListener('touchstart', (e) => {
           if (refreshing || e.touches.length !== 1) return;
-          if (!document.querySelector('.slide-page.is-open') && isAtTop()) {
+          if (!document.querySelector('.slide-page.is-open') && document.getElementById('login-screen').classList.contains('hidden') && isAtTop()) {
             startY = e.touches[0].clientY;
             currentDy = 0;
             pulling = true;
@@ -1964,10 +2271,60 @@
         }, { passive: true });
       })();
 
+      /* İmalat Hat Grupları Arası Sola / Sağa Kaydırma (Swipe) */
+      (function initImalatSwipe() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        let sx = 0, sy = 0, tracking = false;
+
+        app.addEventListener('touchstart', (e) => {
+          if (state.tab !== 'imalat' || e.touches.length !== 1) return;
+          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
+          if (e.target.closest('#imalat-hat-pills')) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          tracking = true;
+        }, { passive: true });
+
+        app.addEventListener('touchend', (e) => {
+          if (!tracking || state.tab !== 'imalat') return;
+          tracking = false;
+          const touch = e.changedTouches && e.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - sx;
+          const dy = touch.clientY - sy;
+          if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+          const hatOptions = ['TUMU'].concat(HATLAR);
+          const curIdx = Math.max(0, hatOptions.indexOf(state.selectedHat || 'TUMU'));
+          let nextIdx = curIdx;
+          if (dx < 0 && curIdx < hatOptions.length - 1) nextIdx = curIdx + 1;
+          else if (dx > 0 && curIdx > 0) nextIdx = curIdx - 1;
+          if (nextIdx === curIdx) return;
+
+          state.selectedHat = hatOptions[nextIdx];
+          render();
+          const activeBtn = document.querySelector('#imalat-hat-pills .week-pill.active');
+          if (activeBtn && activeBtn.scrollIntoView) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        }, { passive: true });
+      })();
+
+      /* Login Events */
+      document.getElementById('login-submit-btn').onclick = handleLoginSubmit;
+      document.getElementById('login-cancel-btn').onclick = hideLoginScreen;
+      document.getElementById('login-pin-input').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') handleLoginSubmit();
+      });
+
       /* Init */
       applyTheme();
       loadCache();
       render();
+      if (!isLoggedIn()) {
+        showLoginScreen();
+      }
       if (state.apiUrl) fetchData(true);
     })();
   </script>
