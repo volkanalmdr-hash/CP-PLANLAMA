@@ -79,6 +79,10 @@
       --cat-icon-fg: #0066B3;
       --nav-plus-bg: #008744;
       --nav-plus-fg: #FFFFFF;
+      --montaj-bg: #EDE9FE;
+      --montaj-fg: #6D28D9;
+      --montaj-border: #DDD6FE;
+      --wa-fg: #15803D;
     }
 
     body.dark-theme,
@@ -130,6 +134,10 @@
       --cat-icon-fg: #38BDF8;
       --nav-plus-bg: #FFFFFF;
       --nav-plus-fg: #0B0D10;
+      --montaj-bg: rgba(139, 92, 246, 0.18);
+      --montaj-fg: #C4B5FD;
+      --montaj-border: rgba(167, 139, 250, 0.28);
+      --wa-fg: #4ADE80;
     }
 
     html, body {
@@ -281,12 +289,13 @@
       overflow: hidden;
       background: var(--hero-bg);
       color: var(--hero-text);
-      border: 1px solid var(--hero-border);
+      border: 1px solid transparent;
       border-radius: 18px;
       padding: 15px 14px;
       box-shadow: var(--hero-shadow);
       margin-bottom: 11px;
     }
+    body.dark-theme .hero-card { border-color: var(--hero-border); box-shadow: none; }
     .hero-sync-bar {
       position: absolute;
       top: 0; left: 0; right: 0;
@@ -439,13 +448,14 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding: 2px 0 6px;
+      margin-bottom: 6px;
       -webkit-overflow-scrolling: touch;
     }
     .hat-pills-scroll .week-pill {
       flex: 0 0 auto;
       min-width: 82px;
-      padding: 8px 11px;
+      padding: 8px 12px;
     }
     /* FotMob tarzı canlı yatay kaydırma şeridi */
     .imalat-pager-viewport {
@@ -521,11 +531,12 @@
     .card-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
     .cat-card-shell {
       background: var(--bg-card);
-      border: 1px solid var(--border-card);
+      border: 1px solid transparent;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: var(--shadow-card);
     }
+    body.dark-theme .cat-card-shell { border-color: var(--border-card); box-shadow: none; }
     .cat-card-shell.is-overdue { border-left: 4px solid var(--danger); }
     .cat-card-trigger {
       appearance: none;
@@ -586,7 +597,7 @@
     }
     .badge-bekliyor { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
     .badge-basladi { background: var(--brand-blue-soft); color: var(--brand-blue-text); border: 1px solid var(--brand-blue-border); }
-    .badge-montaj { background: #EDE9FE; color: #6D28D9; }
+    .badge-montaj { background: var(--montaj-bg); color: var(--montaj-fg); border: 1px solid var(--montaj-border); }
     .badge-bitti { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
     .badge-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
 
@@ -679,11 +690,12 @@
     /* Order Row inside List */
     .tx-list-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-card);
+      border: 1px solid transparent;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--shadow-card);
     }
+    body.dark-theme .tx-list-card { border-color: var(--border-card); box-shadow: none; }
     .tx-row {
       width: 100%;
       background: transparent;
@@ -700,7 +712,9 @@
     }
     .tx-row:last-child { border-bottom: none; }
     .tx-row:active { background: var(--bg-subtle); }
-    .tx-merchant { font-size: 13.5px; font-weight: 800; color: var(--text-primary); }
+    .tx-row-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tx-chevron { color: var(--text-subtle); font-size: 16px; font-weight: 700; line-height: 1; }
+    .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); }
     .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
     .tx-amount { font-size: 14px; font-weight: 800; color: var(--brand-blue); }
 
@@ -825,10 +839,32 @@
     /* Forms inside Slide Pages */
     .receipt-form-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-card);
+      border: 1px solid transparent;
       border-radius: 16px;
       padding: 15px 14px;
       box-shadow: var(--shadow-card);
+    }
+    body.dark-theme .receipt-form-card { border-color: var(--border-card); box-shadow: none; }
+    .detail-hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-card);
+    }
+    .detail-hero-code { font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+    .detail-hero-name { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .qty-warn-strip {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 700;
     }
     .receipt-field-group { margin-bottom: 11px; }
     .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
@@ -922,31 +958,7 @@
       border: 1.5px solid #25D366;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: #15803D;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-receipt-delete {
-      width: 100%;
-      height: 42px;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: none;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-danger-solid {
-      width: 100%;
-      height: 44px;
-      background: var(--danger);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 999px;
+      color: var(--wa-fg);
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
@@ -1030,7 +1042,7 @@
       </div>
 
       <div class="receipt-field-group hidden" id="login-gas-group">
-        <label class="form-label" for="login-gas-input">Google Apps Script Web App URL (Sadece Admin)</label>
+        <label class="form-label" for="login-gas-input">Sunucu Bağlantı Adresi (Sadece Admin)</label>
         <input id="login-gas-input" type="url" class="receipt-input" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
 
@@ -1282,12 +1294,12 @@
           if (isAdminSel) {
             gasInput.value = state.apiUrl || '';
             hint.textContent = state.apiUrl
-              ? 'Kayıtlı GAS bağlantısı mevcut. Değiştirmek isterseniz güncelleyebilirsiniz.'
-              : 'İlk kurulum: GAS Web App URL adresini girerek tüm kullanıcılar için kaydedin.';
+              ? 'Kayıtlı sunucu bağlantısı mevcut. Değiştirmek isterseniz güncelleyebilirsiniz.'
+              : 'İlk kurulum: Sunucu bağlantı adresini girerek tüm kullanıcılar için kaydedin.';
           } else {
             hint.textContent = state.apiUrl
               ? 'Şifrenizi girerek giriş yapabilirsiniz.'
-              : 'Önce Admin girişi yapılarak GAS bağlantısının tanımlanması gerekir.';
+              : 'Önce Admin girişi yapılarak sunucu bağlantısının tanımlanması gerekir.';
           }
         };
 
@@ -1334,7 +1346,7 @@
 
         if (selected === '__ADMIN__') {
           const url = (gasInput.value || '').trim();
-          if (!url) { showToast('Lütfen GAS Web App URL girin'); return; }
+          if (!url) { showToast('Lütfen sunucu bağlantı adresini girin'); return; }
           state.apiUrl = url;
           localStorage.setItem(STORAGE_KEYS.API_URL, url);
 
@@ -1352,7 +1364,7 @@
         }
 
         if (!state.apiUrl) {
-          showToast('Önce Admin girişi yapılarak GAS URL tanımlanmalı');
+          showToast('Önce Admin girişi yapılarak sunucu bağlantısı tanımlanmalı');
           return;
         }
 
@@ -1411,7 +1423,7 @@
       }
 
       async function postAction(payload, btn) {
-        if (!state.apiUrl) { showToast('Önce Webhook URL ayarlayın'); return null; }
+        if (!state.apiUrl) { showToast('Önce sunucu bağlantı adresini ayarlayın'); return null; }
         if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
           payload.adminPin = getAdminPin();
         }
@@ -1558,7 +1570,10 @@
                     <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                     <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
                   </div>
-                  <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                  <div class="tx-row-right">
+                    <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
+                  </div>
                 </button>`).join('')}</div>
             `;
           }).join('');
@@ -1592,34 +1607,32 @@
             <div class="period-pills" style="grid-template-columns:repeat(3,minmax(0,1fr));">
               <button type="button" class="week-pill ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
                 <span class="wp-title">Tümü</span>
-                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş · ${durumCounts.totalQty.toLocaleString('tr-TR')} ad</span>
+                <span class="wp-dates" id="imalat-cnt-tumu">${durumCounts.total} iş</span>
               </button>
               <button type="button" class="week-pill ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
                 <span class="wp-title">Başladı</span>
-                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş · ${durumCounts.basladiQty.toLocaleString('tr-TR')} ad</span>
+                <span class="wp-dates" id="imalat-cnt-basladi">${durumCounts.basladi} iş</span>
               </button>
               <button type="button" class="week-pill ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
                 <span class="wp-title">Bekliyor</span>
-                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş · ${durumCounts.bekliyorQty.toLocaleString('tr-TR')} ad</span>
+                <span class="wp-dates" id="imalat-cnt-bekliyor">${durumCounts.bekliyor} iş</span>
               </button>
             </div>
           </section>
 
-          <section class="hero-card" id="imalat-hero-card" style="padding:10px 12px;">
-            <div class="hat-pills-scroll" id="imalat-hat-pills">
-              ${hatOptions.map(h => {
-                const count = h === 'TUMU'
-                  ? allOpen.length
-                  : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
-                const label = h === 'TUMU' ? 'Tümü' : h;
-                return `
-                  <button type="button" class="week-pill ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
-                    <span class="wp-title">${escapeHtml(label)}</span>
-                    <span class="wp-dates">${count} iş</span>
-                  </button>`;
-              }).join('')}
-            </div>
-          </section>
+          <div class="hat-pills-scroll" id="imalat-hat-pills">
+            ${hatOptions.map(h => {
+              const count = h === 'TUMU'
+                ? allOpen.length
+                : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
+              const label = h === 'TUMU' ? 'Tümü' : h;
+              return `
+                <button type="button" class="week-pill ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
+                  <span class="wp-title">${escapeHtml(label)}</span>
+                  <span class="wp-dates">${count} iş</span>
+                </button>`;
+            }).join('')}
+          </div>
 
           <div class="imalat-pager-viewport" id="imalat-swipe-zone">
             <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
@@ -1662,11 +1675,11 @@
         const qTotal = document.getElementById('imalat-qty-total');
         if (qTotal) qTotal.textContent = counts.totalQty.toLocaleString('tr-TR');
         const cTumu = document.getElementById('imalat-cnt-tumu');
-        if (cTumu) cTumu.textContent = `${counts.total} iş · ${counts.totalQty.toLocaleString('tr-TR')} ad`;
+        if (cTumu) cTumu.textContent = `${counts.total} iş`;
         const cBas = document.getElementById('imalat-cnt-basladi');
-        if (cBas) cBas.textContent = `${counts.basladi} iş · ${counts.basladiQty.toLocaleString('tr-TR')} ad`;
+        if (cBas) cBas.textContent = `${counts.basladi} iş`;
         const cBek = document.getElementById('imalat-cnt-bekliyor');
-        if (cBek) cBek.textContent = `${counts.bekliyor} iş · ${counts.bekliyorQty.toLocaleString('tr-TR')} ad`;
+        if (cBek) cBek.textContent = `${counts.bekliyor} iş`;
       }
 
       /* TAB 2: MONTAJ */
@@ -1708,10 +1721,10 @@
               return `
                 <button type="button" class="tx-row ${over ? 'is-overdue' : ''}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
                   <div class="min-w-0">
-                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${escapeHtml(e.Montaj_Operator || '-')}</div>
+                  <div class="tx-row-right">
+                    <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
-                  <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
                 </button>`;
             }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Aktif iş yok</div>Bu montaj hattında aktif kayıt bulunmuyor.</div>`}
           `;
@@ -1822,7 +1835,10 @@
                       <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                       <div class="tx-meta">${escapeHtml(e.Urun_Adi || '-')} • ${Number(e.Uretilecek_Miktar || 0)} ad</div>
                     </div>
-                    <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                    <div class="tx-row-right">
+                      <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                      <span class="tx-chevron" aria-hidden="true">›</span>
+                    </div>
                   </button>`).join('')}</div>
               `;
             }).join('')
@@ -1920,6 +1936,7 @@
             <div class="receipt-field-group">
               <label class="form-label">Üretilen Miktar</label>
               <input id="det-miktar" type="number" class="receipt-input num" min="0" value="${Number(e.Uretilecek_Miktar || 0)}" />
+              <div id="det-miktar-warn" class="qty-warn-strip hidden"></div>
             </div>
             <div class="receipt-field-group">
               <label class="form-label">Notlar</label>
@@ -1932,25 +1949,38 @@
             </div>
           </div>` : '';
 
+        let savedAdimlar = {};
+        try {
+          if (e.Adimlar && typeof e.Adimlar === 'string') savedAdimlar = JSON.parse(e.Adimlar);
+          else if (e.Adimlar && typeof e.Adimlar === 'object') savedAdimlar = e.Adimlar;
+        } catch (_) { savedAdimlar = {}; }
+
         const montajFinishSection = d === 'Montajda' ? `
           <div class="receipt-form-card">
             <div class="form-label" style="margin-bottom:8px;">Montaj Kontrol Listesi</div>
-            ${MONTAJ_ADIMLARI.map(m => `
-              <label class="checklist-item">
-                <input type="checkbox" />
+            ${MONTAJ_ADIMLARI.map(m => {
+              const isChecked = Boolean(savedAdimlar[m.key]);
+              return `
+              <label class="checklist-item ${isChecked ? 'checked' : ''}">
+                <input type="checkbox" class="det-montaj-cb" data-step="${m.key}" ${isChecked ? 'checked' : ''} />
                 <div><div class="checklist-item-title">${m.title}</div><div class="checklist-item-sub">${m.desc}</div></div>
-              </label>`).join('')}
+              </label>`;
+            }).join('')}
             <button type="button" class="btn-receipt-save" id="det-btn-mfinish" style="margin-top:6px;">✓ Montajı Tamamla / Kapat</button>
           </div>` : '';
 
         document.getElementById('detail-modal-body').innerHTML = `
           <div class="receipt-form-card">
+            <div class="detail-hero-head">
+              <div class="min-w-0">
+                <div class="detail-hero-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div>
+                <div class="detail-hero-name">${escapeHtml(e.Urun_Adi || '-')}</div>
+              </div>
+              <span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span>
+            </div>
             <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || '-')}</span></div>
-            <div class="info-row"><span>Stok Kodu</span><span>${escapeHtml(e.Urun_Kodu || '-')}</span></div>
-            <div class="info-row"><span>Ürün Adı</span><span>${escapeHtml(e.Urun_Adi || '-')}</span></div>
             <div class="info-row"><span>İmalat Hattı</span><span>${escapeHtml(e.Hat || '-')}</span></div>
-            <div class="info-row"><span>Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
-            <div class="info-row"><span>Durum</span><span><span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span></span></div>
+            <div class="info-row"><span>Planlanan Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
             ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
           </div>
           ${finishSection}
@@ -1961,6 +1991,33 @@
         `;
 
         openModal('detail-modal');
+
+        const qtyInp = document.getElementById('det-miktar');
+        const qtyWarn = document.getElementById('det-miktar-warn');
+        if (qtyInp && qtyWarn) {
+          const planned = Number(e.Uretilecek_Miktar || 0);
+          const syncQtyWarn = () => {
+            const val = Number(qtyInp.value || 0);
+            if (planned > 0 && val !== planned) {
+              qtyWarn.textContent = `⚠️ Planlanan miktar ${planned} ad, girilen ${val} ad.`;
+              qtyWarn.classList.remove('hidden');
+            } else {
+              qtyWarn.classList.add('hidden');
+            }
+          };
+          qtyInp.oninput = syncQtyWarn;
+        }
+
+        document.querySelectorAll('.det-montaj-cb').forEach(cb => {
+          cb.onchange = async () => {
+            const lbl = cb.closest('.checklist-item');
+            if (lbl) lbl.classList.toggle('checked', cb.checked);
+            savedAdimlar[cb.dataset.step] = cb.checked;
+            e.Adimlar = JSON.stringify(savedAdimlar);
+            saveCache();
+            await postAction({ action: 'updateAdimlar', ID: e.ID, Adimlar: savedAdimlar });
+          };
+        });
 
         document.getElementById('det-btn-wa').onclick = () => shareToWhatsApp(e);
         if (document.getElementById('det-btn-baslat')) {
@@ -2081,11 +2138,19 @@
           drop.classList.add('open');
           drop.querySelectorAll('.ac-item').forEach(el => el.onclick = () => {
             const c = m[Number(el.dataset.i)];
-            state.bulkQueue.push({
-              Urun_Kodu: c.Stok_Kodu || '', Urun_Adi: c.Stok_Adi || '',
-              Hat: HATLAR.includes(c.Varsayilan_Hat) ? c.Varsayilan_Hat : HATLAR[0],
-              Uretilecek_Miktar: 1
-            });
+            const kod = c.Stok_Kodu || '';
+            const hat = HATLAR.includes(c.Varsayilan_Hat) ? c.Varsayilan_Hat : HATLAR[0];
+            const existing = state.bulkQueue.find(q => q.Urun_Kodu === kod && q.Hat === hat);
+            if (existing) {
+              existing.Uretilecek_Miktar = Number(existing.Uretilecek_Miktar || 1) + 1;
+              showToast(`${kod} miktarı +1 artırıldı (${existing.Uretilecek_Miktar} ad)`);
+            } else {
+              state.bulkQueue.push({
+                Urun_Kodu: kod, Urun_Adi: c.Stok_Adi || '',
+                Hat: hat,
+                Uretilecek_Miktar: 1
+              });
+            }
             inp.value = ''; drop.classList.remove('open'); renderQueue();
           });
         };
@@ -2166,7 +2231,7 @@
 
           <div class="receipt-form-card">
             <div class="receipt-field-group">
-              <label class="form-label">Google Apps Script Web App URL (Sadece Admin)</label>
+              <label class="form-label">Sunucu Bağlantı Adresi (Sadece Admin)</label>
               <input id="cfg-url" type="url" class="receipt-input" value="${escapeHtml(state.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
             <button type="button" class="btn-receipt-save" id="cfg-save-btn">Bağlantıyı Kaydet ve Yenile</button>
