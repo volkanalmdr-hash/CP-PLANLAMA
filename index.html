@@ -54,7 +54,7 @@
       --accent-hover: #006E37;
       --accent-soft: #E6F6EE;
       --accent-border: #B7E4CC;
-      --warn: #D97706;
+      --warn: #B45309;
       --warn-soft: #FFFBEB;
       --warn-border: #FDE68A;
       --danger: #DC2626;
@@ -83,6 +83,7 @@
       --montaj-fg: #6D28D9;
       --montaj-border: #DDD6FE;
       --wa-fg: #15803D;
+      --wa-border: #15803D;
     }
 
     body.dark-theme,
@@ -138,6 +139,7 @@
       --montaj-fg: #C4B5FD;
       --montaj-border: rgba(167, 139, 250, 0.28);
       --wa-fg: #4ADE80;
+      --wa-border: #4ADE80;
     }
 
     html, body {
@@ -151,7 +153,7 @@
       background-color: var(--bg-outer);
     }
 
-    html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -207,12 +209,12 @@
       margin-bottom: 10px;
     }
     .login-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--text-primary);
     }
     .login-sub {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 3px;
     }
@@ -258,7 +260,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 14px;
     }
     .ptr-indicator.is-spinning .ptr-spinner { animation: ptrSpin 0.7s linear infinite; }
     @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -383,14 +385,14 @@
       margin-bottom: 3px;
     }
     .hero-amount {
-      font-size: clamp(28px, 8vw, 38px);
+      font-size: 32px;
       font-weight: 800;
       line-height: 1.06;
       letter-spacing: -0.03em;
       color: var(--hero-text);
     }
     .hero-amount-unit {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-muted);
       margin-left: 4px;
@@ -427,7 +429,7 @@
       border-bottom: 2.5px solid transparent;
       color: var(--text-muted);
       padding: 8px 2px 10px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -462,7 +464,7 @@
       padding: 8px 6px;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -568,7 +570,7 @@
     .cat-mono-badge.is-over { background: var(--danger-soft); color: var(--danger); }
     .cat-mid-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .cat-name {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
@@ -577,9 +579,9 @@
     }
     .cat-sub { font-size: 12px; color: var(--text-muted); }
     .cat-compact-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 2px; text-align: right; }
-    .cat-rem-big { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .cat-rem-big { font-size: 16px; font-weight: 800; color: var(--text-primary); }
     .cat-rem-big.is-over { color: var(--danger); }
-    .cat-ratio-sub { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .cat-ratio-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
     /* Badges */
     .badge {
@@ -641,7 +643,7 @@
       background: transparent;
       border: none;
       outline: none;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--text-primary);
       font-family: inherit;
@@ -663,7 +665,7 @@
       color: var(--text-primary);
       border-radius: 12px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow-card);
@@ -678,10 +680,10 @@
       padding: 28px 20px;
       text-align: center;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 14px;
       box-shadow: var(--shadow-card);
     }
-    .empty-state-icon { font-size: 28px; margin-bottom: 6px; }
+    .empty-state-icon { font-size: 32px; margin-bottom: 6px; }
     .empty-state-title { font-size: 14px; font-weight: 800; color: var(--text-primary); margin-bottom: 3px; }
 
     /* Order Row inside List */
@@ -717,9 +719,9 @@
     .tx-row:active { background: var(--bg-subtle); }
     .tx-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .tx-qty-val { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+    .tx-qty-val { font-size: 16px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
     .tx-qty-unit { font-size: 11px; font-weight: 600; color: var(--text-subtle); margin-left: 3px; }
-    .tx-chevron { color: var(--text-subtle); font-size: 20px; font-weight: 600; line-height: 1; opacity: 0.7; }
+    .tx-chevron { color: var(--text-subtle); font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.7; }
     .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
     .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-amount { font-size: 14px; font-weight: 800; color: var(--brand-blue); }
@@ -729,7 +731,7 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       padding: 4px 6px;
       border-radius: 8px;
@@ -776,7 +778,7 @@
       text-align: center;
     }
     .donut-center-val { font-size: 18px; font-weight: 800; color: var(--text-primary); }
-    .donut-center-lbl { font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .donut-center-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -861,7 +863,7 @@
       cursor: pointer;
     }
     .tx-detail-back-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .tx-detail-topbar-title { font-size: 16.5px; font-weight: 800; color: var(--text-primary); }
+    .tx-detail-topbar-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
     .tx-detail-scroll {
       flex: 1;
       overflow-y: auto;
@@ -890,7 +892,7 @@
       border-bottom: 1px solid var(--border-card);
     }
     .detail-hero-code { font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
-    .detail-hero-name { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .detail-hero-name { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
     .qty-warn-strip {
       margin-top: 6px;
       padding: 7px 10px;
@@ -945,8 +947,8 @@
       gap: 8px;
     }
     .ac-item:last-child { border-bottom: none; }
-    .ac-item-code { font-size: 13px; font-weight: 800; color: var(--text-primary); }
-    .ac-item-name { font-size: 11.5px; color: var(--text-muted); }
+    .ac-item-code { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .ac-item-name { font-size: 12px; color: var(--text-muted); }
 
     /* Buttons */
     .btn-receipt-save {
@@ -956,7 +958,7 @@
       color: #FFFFFF;
       border: none;
       border-radius: 999px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
@@ -970,7 +972,7 @@
       color: #FFFFFF;
       border: none;
       border-radius: 999px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
@@ -982,7 +984,7 @@
       border: 1px solid var(--border-input);
       border-radius: 14px;
       padding: 12px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -994,7 +996,7 @@
       color: var(--danger);
       border: 1px solid var(--danger-border);
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -1006,7 +1008,7 @@
       color: #FFFFFF;
       border: none;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
@@ -1014,7 +1016,7 @@
     .btn-whatsapp {
       width: 100%;
       height: 44px;
-      border: 1.5px solid #25D366;
+      border: 1.5px solid var(--wa-border);
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--wa-fg);
@@ -1042,7 +1044,7 @@
       gap: 12px;
       padding: 8px 0;
       border-bottom: 1px solid var(--border-card);
-      font-size: 13px;
+      font-size: 14px;
     }
     .info-row:last-child { border-bottom: none; }
     .info-row span:first-child { color: var(--text-muted); }
@@ -1061,7 +1063,7 @@
     }
     .checklist-item input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--accent); flex-shrink: 0; }
     .checklist-item.checked { border-color: var(--accent-border); background: var(--accent-soft); }
-    .checklist-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .checklist-item-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .checklist-item-sub { font-size: 11px; color: var(--text-muted); }
 
     .toast-box {
@@ -1074,7 +1076,7 @@
       border: 1px solid rgba(148, 179, 214, 0.24);
       padding: 10px 16px;
       border-radius: 9999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       z-index: 2500;
       box-shadow: 0 8px 24px rgba(7, 33, 70, 0.34);
@@ -1083,6 +1085,23 @@
     }
     body.modal-scroll-locked { overflow: hidden !important; }
     .slide-page-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
+    .defter-search-input::-webkit-search-cancel-button { display: none; }
+  
+    /* Faz 2: hizalama, dokunma alanı, derinlik */
+    .tx-row, .tx-row-right { align-items: baseline; }
+    .tx-chevron { align-self: center; }
+    .tx-merchant, .detail-hero-code, .hero-amount { line-height: 1.25; }
+    .tx-meta, .checklist-item-sub { line-height: 1.4; }
+    .num { font-variant-numeric: tabular-nums; }
+    button, select, input:not([type="checkbox"]), label.checklist-item { min-height: 44px; }
+    .hero-more-btn, .hat-tab-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
+    [data-theme="light"] body:not(.dark-theme) :is(.tx-list-card, .receipt-form-card) { border-color: transparent; }
+    .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+    .pager-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--border-input); transition: width .2s; }
+    .pager-dots i.active { width: 16px; background: var(--brand-blue); }
+      #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
+    #queue-badge[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -1197,7 +1216,8 @@
         OPERATOR_NAME: 'cp_operator_name',
         ADMIN_PIN: 'cp_admin_pin',
         ACTIVE_USER: 'cp_active_user',
-        THEME: 'cp_color_theme_v1'
+        THEME: 'cp_color_theme_v1',
+        UI: 'cp_ui_state_v1'
       };
 
       const HATLAR = ['Seri İmalat', 'Kollektör', 'Punch-Lazer', 'Etanj-KE', '-5 Pres'];
@@ -1229,7 +1249,6 @@
         apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
         theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
         tab: 'imalat',
-        period: 'hafta',
         emirler: [],
         katalog: [],
         kullanicilar: [],
@@ -1241,6 +1260,17 @@
         isSyncing: false,
         bulkQueue: []
       };
+
+      try {
+        const ui = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI) || '{}');
+        ['tab', 'selectedHat', 'selectedImalatDurum', 'selectedMontajHat'].forEach(k => { if (ui[k] !== undefined) state[k] = ui[k]; });
+      } catch (_) {}
+      function saveUi() {
+        try {
+          const { tab, selectedHat, selectedImalatDurum, selectedMontajHat } = state;
+          localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify({ tab, selectedHat, selectedImalatDurum, selectedMontajHat }));
+        } catch (_) {}
+      }
 
       function escapeHtml(str) {
         return String(str ?? '')
@@ -1475,6 +1505,7 @@
             state.emirler = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
             state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
             state.kullanicilar = Array.isArray(json.kullanicilar) ? json.kullanicilar : [];
+            applyPending();
             saveCache();
             if (!document.getElementById('login-screen').classList.contains('hidden')) {
               populateLoginUsers();
@@ -1495,6 +1526,7 @@
         if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
           payload.adminPin = getAdminPin();
         }
+        if (QUEUEABLE.includes(payload.action)) return sendQueued(payload, btn);
         const oldText = btn ? btn.textContent : '';
         if (btn) { btn.disabled = true; btn.textContent = 'İşleniyor...'; }
         try {
@@ -1523,11 +1555,129 @@
         }
       }
 
+      const QUEUE_KEY = 'cp_pending_queue';
+      const QUEUEABLE = ['baslat', 'bitir', 'setDurum', 'updateAdimlar'];
+      let queue = [];
+      try { queue = (JSON.parse(localStorage.getItem(QUEUE_KEY)) || []).map(q => ({ ...q, sending: false })); } catch (_) {}
+      const results = {};
+      let flushing = null, stepTimer;
+
+      function setStepStatus(text) {
+        const el = document.getElementById('det-step-status');
+        if (el) el.textContent = text;
+      }
+      function saveQueue() {
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch (_) { showToast('Cihaz hafızasına yazılamadı, uygulamayı kapatmayın'); }
+        let badge = document.getElementById('queue-badge');
+        if (!badge) {
+          badge = document.createElement('button');
+          badge.id = 'queue-badge'; badge.type = 'button';
+          badge.onclick = () => flushQueue();
+          document.body.appendChild(badge);
+        }
+        badge.hidden = !queue.length;
+        badge.textContent = `Bekleyen ${queue.length} işlem`;
+      }
+      function applyPending() {
+        queue.forEach(({ payload: p }) => {
+          const row = state.emirler.find(x => String(x.ID) === String(p.ID));
+          if (!row) return;
+          if (p.action === 'updateAdimlar') { row.Adimlar = JSON.stringify(p.Adimlar); return; }
+          row.Durum = p.action === 'baslat' ? 'Başladı' : p.Durum;
+          ['Uretilen_Miktar', 'Notlar', 'Montaj_Hatti', 'Montaj_Operator'].forEach(k => { if (p[k] !== undefined) row[k] = p[k]; });
+        });
+      }
+      function enqueue(payload) {
+        const same = payload.action === 'updateAdimlar' && queue.find(q => !q.sending && q.payload.action === 'updateAdimlar' && q.payload.ID === payload.ID);
+        const item = same || { qid: `${Date.now()}-${Math.random()}` };
+        item.payload = JSON.parse(JSON.stringify(payload));
+        if (!same) queue.push(item);
+        saveQueue(); applyPending(); saveCache();
+        return item.qid;
+      }
+      function flushQueue() {
+        if (flushing) return flushing;
+        if (!queue.length || !state.apiUrl) return Promise.resolve();
+        flushing = (async () => {
+          let sent = 0;
+          while (queue.length) {
+            const item = queue[0];
+            item.sending = true;
+            let json;
+            try {
+              const res = await fetch(state.apiUrl, {
+                method: 'POST', keepalive: true,
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(item.payload)
+              });
+              json = await res.json();
+            } catch (_) {
+              item.sending = false;
+              setStepStatus('Cihazda, gönderilecek');
+              break;
+            }
+            queue.shift(); saveQueue(); sent++;
+            results[item.qid] = json;
+            if (!json || json.ok !== true) showToast((json && json.error) || 'Bir işlem sunucu tarafından reddedildi');
+            else setStepStatus('✓ Kaydedildi');
+          }
+          if (sent) await fetchData(true);
+        })().finally(() => { flushing = null; });
+        return flushing;
+      }
+      function queueSteps(id, steps) {
+        enqueue({ action: 'updateAdimlar', ID: id, Adimlar: steps });
+        setStepStatus('Kaydediliyor…');
+        clearTimeout(stepTimer);
+        stepTimer = setTimeout(flushQueue, 500);
+      }
+      async function sendQueued(payload, btn) {
+        const oldText = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'İşleniyor...'; }
+        const qid = enqueue(payload);
+        await flushQueue();
+        if (queue.some(q => q.qid === qid)) await flushQueue();
+        if (btn) { btn.disabled = false; btn.textContent = oldText; }
+        if (queue.some(q => q.qid === qid)) {
+          render();
+          showToast('İnternet bağlantısı kurulamadı. Değişiklik cihazınıza kaydedildi, bağlantı gelince gönderilecek.');
+          return { ok: true, queued: true };
+        }
+        const json = results[qid];
+        if (!json || json.ok !== true) return null;
+        showToast(json.message || 'İşlem başarılı');
+        return json;
+      }
+      window.addEventListener('online', () => flushQueue());
+      document.addEventListener('visibilitychange', () => flushQueue());
+      setInterval(() => flushQueue(), 30000);
+      setTimeout(() => { saveQueue(); flushQueue(); }, 0);
+
+      function armConfirm(btn, message) {
+        if (btn.dataset.armed === message) {
+          clearTimeout(btn.armTimer); btn.textContent = btn.dataset.label; delete btn.dataset.armed;
+          return true;
+        }
+        clearTimeout(btn.armTimer);
+        if (!btn.dataset.armed) btn.dataset.label = btn.textContent;
+        btn.dataset.armed = message; btn.textContent = message;
+        btn.armTimer = setTimeout(() => { btn.textContent = btn.dataset.label; delete btn.dataset.armed; }, 4000);
+        return false;
+      }
+      function finishEmir(e, durum, btn) {
+        const raw = document.getElementById('det-miktar').value.trim();
+        const qty = Number(raw);
+        if (raw === '' || !Number.isFinite(qty) || qty < 0) { showToast('Üretilen miktarı 0 veya daha büyük bir sayı olarak girin'); return null; }
+        const planned = Number(e.Uretilecek_Miktar || 0);
+        if (planned > 0 && qty !== planned && !armConfirm(btn, `Plan ${planned}, girilen ${qty}. Onaylamak için tekrar dokunun`)) return null;
+        return sendQueued({ action: 'bitir', ID: e.ID, Durum: durum, Uretilen_Miktar: qty, Notlar: document.getElementById('det-not').value.trim() }, btn);
+      }
+
       function shareToWhatsApp(e) {
         const no = e.Is_Emri_No || e.ID || '-';
         const miktar = String(e.Durum || '').trim() === 'Bitti' && Number(e.Uretilen_Miktar || 0) > 0
           ? Number(e.Uretilen_Miktar || 0) : Number(e.Uretilecek_Miktar || 0);
-        const text = `*ÇETİNKAYA PANO - İŞ EMRİ*\n• İş Emri No: ${no}\n• Stok Kodu: ${e.Urun_Kodu || '-'}\n• Ürün: ${e.Urun_Adi || '-'}\n• Miktar: ${miktar} Adet\n• Hat: ${e.Hat || '-'}\n• Durum: ${e.Durum || 'Bekliyor'}\n• Operatör: ${e.Montaj_Operator || getOperatorName() || '-'}`;
+        const text = `*ÇETİNKAYA PANO - İŞ EMRİ*\n• İş Emri No: ${no}\n• Stok Kodu: ${e.Urun_Kodu || '-'}\n• Ürün: ${cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-'}\n• Miktar: ${miktar} Adet\n• Hat: ${e.Hat || '-'}\n• Durum: ${e.Durum || 'Bekliyor'}\n• Operatör: ${e.Montaj_Operator || getOperatorName() || '-'}`;
         if (navigator.share) { navigator.share({ title: 'Çetinkaya Pano İş Emri', text }).catch(() => {}); return; }
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       }
@@ -1549,15 +1699,17 @@
         if (!document.querySelector('.slide-page.is-open') && document.getElementById('login-screen').classList.contains('hidden')) {
           document.body.classList.remove('modal-scroll-locked');
         }
-        if (!fromPop && history.state && history.state.modal === id) { try { history.back(); } catch (_) {} }
+        if (!fromPop && history.state && history.state.modal === id) { try { ignorePop++; history.back(); } catch (_) {} }
       }
+      let ignorePop = 0;
       window.addEventListener('popstate', () => {
+        if (ignorePop > 0) { ignorePop--; return; }
         const openPages = document.querySelectorAll('.slide-page.is-open');
         if (openPages.length) {
           closeModal(openPages[openPages.length - 1].id, true);
-        } else if (state.selectedHat) {
+        } else if (state.tab === 'imalat' && state.selectedHat !== 'TUMU') {
           state.selectedHat = 'TUMU'; render();
-        } else if (state.selectedMontajHat) {
+        } else if (state.tab === 'montaj' && state.selectedMontajHat) {
           state.selectedMontajHat = null; render();
         }
       });
@@ -1581,6 +1733,12 @@
           basladiQty: sumQty(basladiList),
           bekliyorQty: sumQty(bekliyorList)
         };
+      }
+
+      function heroOf(c, durum) {
+        if (durum === 'BASLADI') return { qty: c.basladiQty, count: c.basladi };
+        if (durum === 'BEKLIYOR') return { qty: c.bekliyorQty, count: c.bekliyor };
+        return { qty: c.totalQty, count: c.total };
       }
 
       function renderImalat() {
@@ -1663,10 +1821,10 @@
               </div>
             </div>
             <div class="hero-main-row" style="margin-bottom:10px;">
-              <div class="hero-amount num" style="font-size:clamp(26px,7vw,32px);">
-                <span id="imalat-qty-total">${durumCounts.totalQty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
+              <div class="hero-amount num" style="font-size: 32px;">
+                <span id="imalat-qty-total">${heroOf(durumCounts, activeDurum).qty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
               </div>
-              <span class="section-cnt num" id="imalat-durum-total">${durumCounts.total} iş</span>
+              <span class="section-cnt num" id="imalat-durum-total">${heroOf(durumCounts, activeDurum).count} iş</span>
             </div>
             <div class="seg-control">
               <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
@@ -1695,6 +1853,8 @@
             }).join('')}
           </div>
 
+          <div class="pager-dots" aria-hidden="true">${hatOptions.map(h => `<i class="${activeHat === h ? 'active' : ''}"></i>`).join('')}</div>
+
           <div class="imalat-pager-viewport" id="imalat-swipe-zone">
             <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
               ${hatOptions.map(h => `
@@ -1711,6 +1871,7 @@
         const hatOptions = ['TUMU'].concat(HATLAR);
         const idx = Math.max(0, hatOptions.indexOf(hatKey));
         state.selectedHat = hatOptions[idx];
+        saveUi();
 
         const track = document.getElementById('imalat-pager-track');
         if (track) {
@@ -1727,14 +1888,16 @@
           }
         });
 
+        document.querySelectorAll('.pager-dots i').forEach((dot, i) => dot.classList.toggle('active', i === idx));
+
         const counts = getImalatDurumCounts(state.selectedHat);
 
         const dTitle = document.getElementById('imalat-durum-title');
         if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
         const dTotal = document.getElementById('imalat-durum-total');
-        if (dTotal) dTotal.textContent = `${counts.total} iş`;
+        if (dTotal) dTotal.textContent = `${heroOf(counts, state.selectedImalatDurum).count} iş`;
         const qTotal = document.getElementById('imalat-qty-total');
-        if (qTotal) qTotal.textContent = counts.totalQty.toLocaleString('tr-TR');
+        if (qTotal) qTotal.textContent = heroOf(counts, state.selectedImalatDurum).qty.toLocaleString('tr-TR');
         const cTumu = document.getElementById('imalat-cnt-tumu');
         if (cTumu) cTumu.textContent = `${counts.total}`;
         const cBas = document.getElementById('imalat-cnt-basladi');
@@ -1936,6 +2099,7 @@
             <div class="defter-search-box">
               <svg class="defter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input id="emir-search-input" type="search" class="defter-search-input" placeholder="Stok kodu, ürün veya iş emri ara..." value="${escapeHtml(state.search)}" />
+              ${state.search ? '<button type="button" class="search-clear" id="emir-search-clear" aria-label="Aramayı temizle">×</button>' : ''}
             </div>
             <div class="period-pills">
               <button type="button" class="week-pill ${f === 'ACIK' ? 'active' : ''}" data-action="filter-emir" data-f="ACIK"><span class="wp-title">Açık</span><span class="wp-dates">İmalat</span></button>
@@ -1969,14 +2133,26 @@
           }
         });
 
+        if (isLoggedIn() && !hasPermission(state.tab)) {
+          state.tab = ['imalat', 'montaj', 'emirler'].find(k => hasPermission(k)) || 'imalat';
+        }
+
         let html = '';
         if (state.tab === 'montaj') html = renderMontaj();
         else if (state.tab === 'emirler') html = renderEmirler();
         else html = renderImalat();
 
         main.innerHTML = html;
+        saveUi();
+        const pill = main.querySelector('#imalat-hat-pills .hat-tab-btn.active');
+        if (pill) pill.parentElement.scrollLeft = pill.offsetLeft - (pill.parentElement.clientWidth - pill.clientWidth) / 2;
 
         const searchEl = document.getElementById('emir-search-input');
+        const clearEl = document.getElementById('emir-search-clear');
+        if (clearEl) clearEl.onclick = () => {
+          state.search = ''; render();
+          document.getElementById('emir-search-input').focus();
+        };
         if (searchEl) {
           searchEl.oninput = (ev) => {
             state.search = ev.target.value;
@@ -2019,7 +2195,7 @@
             </div>
             <div style="display:grid;gap:8px;">
               ${d === 'Bekliyor' ? `<button type="button" class="btn-receipt-primary" id="det-btn-baslat">▶ İmalatı Başlat</button>` : ''}
-              <button type="button" class="btn-receipt-save" id="det-btn-montaj">🔧 Bitir ve Montaja Gönder</button>
+              <button type="button" class="${d === 'Bekliyor' ? 'btn-secondary' : 'btn-receipt-save'}" id="det-btn-montaj">🔧 Bitir ve Montaja Gönder</button>
               <button type="button" class="btn-secondary" id="det-btn-kapat">✓ Bitir ve Kapat</button>
             </div>
           </div>` : '';
@@ -2033,6 +2209,7 @@
         const montajFinishSection = d === 'Montajda' ? `
           <div class="receipt-form-card">
             <div class="form-label" style="margin-bottom:8px;">Montaj Kontrol Listesi</div>
+            <div class="info-row"><span id="det-step-count">${MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length} / ${MONTAJ_ADIMLARI.length} adım tamamlandı</span><span id="det-step-status" role="status"></span></div>
             ${MONTAJ_ADIMLARI.map(m => {
               const isChecked = Boolean(savedAdimlar[m.key]);
               return `
@@ -2049,7 +2226,7 @@
             <div class="detail-hero-head">
               <div class="min-w-0">
                 <div class="detail-hero-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div>
-                <div class="detail-hero-name">${escapeHtml(e.Urun_Adi || '-')}</div>
+                <div class="detail-hero-name">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-')}</div>
               </div>
               <span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span>
             </div>
@@ -2084,13 +2261,14 @@
         }
 
         document.querySelectorAll('.det-montaj-cb').forEach(cb => {
-          cb.onchange = async () => {
+          cb.onchange = () => {
             const lbl = cb.closest('.checklist-item');
             if (lbl) lbl.classList.toggle('checked', cb.checked);
             savedAdimlar[cb.dataset.step] = cb.checked;
             e.Adimlar = JSON.stringify(savedAdimlar);
             saveCache();
-            await postAction({ action: 'updateAdimlar', ID: e.ID, Adimlar: savedAdimlar });
+            document.getElementById('det-step-count').textContent = `${MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length} / ${MONTAJ_ADIMLARI.length} adım tamamlandı`;
+            queueSteps(e.ID, savedAdimlar);
           };
         });
 
@@ -2103,27 +2281,22 @@
         }
         if (document.getElementById('det-btn-montaj')) {
           document.getElementById('det-btn-montaj').onclick = async (ev) => {
-            const res = await postAction({
-              action: 'bitir', ID: e.ID, Durum: 'Montaj Bekliyor',
-              Uretilen_Miktar: Number(document.getElementById('det-miktar').value || 0),
-              Notlar: document.getElementById('det-not').value.trim()
-            }, ev.target);
+            const res = await finishEmir(e, 'Montaj Bekliyor', ev.currentTarget);
             if (res) closeModal('detail-modal');
           };
         }
         if (document.getElementById('det-btn-kapat')) {
           document.getElementById('det-btn-kapat').onclick = async (ev) => {
-            const res = await postAction({
-              action: 'bitir', ID: e.ID, Durum: 'Bitti',
-              Uretilen_Miktar: Number(document.getElementById('det-miktar').value || 0),
-              Notlar: document.getElementById('det-not').value.trim()
-            }, ev.target);
+            const res = await finishEmir(e, 'Bitti', ev.currentTarget);
             if (res) closeModal('detail-modal');
           };
         }
         if (document.getElementById('det-btn-mfinish')) {
           document.getElementById('det-btn-mfinish').onclick = async (ev) => {
-            const res = await postAction({ action: 'setDurum', ID: e.ID, Durum: 'Bitti' }, ev.target);
+            const btn = ev.currentTarget;
+            const done = MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length;
+            if (done < MONTAJ_ADIMLARI.length && !armConfirm(btn, `${done} / ${MONTAJ_ADIMLARI.length} adım işaretli. Kapatmak için tekrar dokunun`)) return;
+            const res = await postAction({ action: 'setDurum', ID: e.ID, Durum: 'Bitti' }, btn);
             if (res) closeModal('detail-modal');
           };
         }
@@ -2138,14 +2311,23 @@
         });
         if (document.getElementById('det-btn-del')) {
           let confirmDel = false;
+          let delTimer;
           document.getElementById('det-btn-del').onclick = async (ev) => {
             if (!confirmDel) {
               confirmDel = true;
+              const btn = ev.currentTarget;
+              delTimer = setTimeout(() => {
+                confirmDel = false;
+                btn.className = 'btn-receipt-delete';
+                btn.textContent = '🗑️ İş Emrini Sil';
+              }, 4000);
               ev.target.className = 'btn-danger-solid';
               ev.target.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
               return;
             }
+            clearTimeout(delTimer);
             const res = await postAction({ action: 'deleteEmir', ID: e.ID, Is_Emri_No: e.Is_Emri_No || '' }, ev.target);
+            if (res) { queue = queue.filter(q => q.payload.ID !== e.ID); saveQueue(); }
             if (res) closeModal('detail-modal');
           };
         }
@@ -2415,12 +2597,9 @@
             showToast('Bu modüle erişim yetkiniz yok');
             return;
           }
+          if (state.tab === el.dataset.tab) { state.selectedHat = 'TUMU'; state.selectedMontajHat = null; }
           state.tab = el.dataset.tab;
-          state.selectedHat = 'TUMU';
-          state.selectedMontajHat = null;
           render();
-        } else if (act === 'select-period') {
-          state.period = el.dataset.p; render();
         } else if (act === 'select-imalat-hat' || act === 'open-hat') {
           if (state.tab === 'imalat' && document.getElementById('imalat-pager-track')) {
             syncImalatPagerUI(el.dataset.hat, true);
