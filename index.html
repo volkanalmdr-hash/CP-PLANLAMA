@@ -1718,30 +1718,22 @@
       }
 
       function renderImalat() {
-        const hatOptions = ['TUMU'].concat(HATLAR);
-        const activeHat = hatOptions.includes(state.selectedHat) ? state.selectedHat : 'TUMU';
-        const activeIdx = Math.max(0, hatOptions.indexOf(activeHat));
         const activeDurum = ['TUMU', 'BASLADI', 'BEKLIYOR'].includes(state.selectedImalatDurum) ? state.selectedImalatDurum : 'TUMU';
 
         const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const durumCounts = getImalatDurumCounts(activeHat);
-        const durumTitle = activeHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${activeHat.toLocaleUpperCase('tr-TR')} DURUMU`;
+        const durumCounts = getImalatDurumCounts('TUMU');
 
-        const buildHatContent = (hatKey) => {
-          let list = hatKey === 'TUMU'
-            ? allOpen
-            : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
+        let list = allOpen;
+        if (activeDurum === 'BASLADI') {
+          list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
+        } else if (activeDurum === 'BEKLIYOR') {
+          list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
+        }
 
-          if (activeDurum === 'BASLADI') {
-            list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
-          } else if (activeDurum === 'BEKLIYOR') {
-            list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-          }
-
-          if (!list.length) {
-            return `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu filtrede açık imalat iş emri bulunmuyor.</div>`;
-          }
-
+        let groupedHtml = '';
+        if (!list.length) {
+          groupedHtml = `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu filtrede açık imalat iş emri bulunmuyor.</div>`;
+        } else {
           const grouped = new Map();
           list.forEach(e => {
             const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
@@ -1758,7 +1750,7 @@
             return a.localeCompare(b, 'tr');
           });
 
-          return sortedHats.map(hat => {
+          groupedHtml = sortedHats.map(hat => {
             const items = grouped.get(hat);
             const icon = HAT_ICONS[hat] || '⚙️';
             return `
@@ -1782,13 +1774,13 @@
                 </button>`).join('')}</div>
             `;
           }).join('');
-        };
+        }
 
         return `
           <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
-              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
+              <span class="hero-kicker" id="imalat-durum-title">TÜM HATLAR DURUMU</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
@@ -1815,71 +1807,10 @@
             </div>
           </section>
 
-          <div class="hat-pills-scroll" id="imalat-hat-pills">
-            ${hatOptions.map(h => {
-              const count = h === 'TUMU'
-                ? allOpen.length
-                : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
-              const label = h === 'TUMU' ? 'Tümü' : h;
-              return `
-                <button type="button" class="hat-tab-btn ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
-                  <span>${escapeHtml(label)}</span>
-                  <span class="ht-cnt num">${count}</span>
-                </button>`;
-            }).join('')}
-          </div>
-
-          <div class="pager-dots" aria-hidden="true">${hatOptions.map(h => `<i class="${activeHat === h ? 'active' : ''}"></i>`).join('')}</div>
-
-          <div class="imalat-pager-viewport" id="imalat-swipe-zone">
-            <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
-              ${hatOptions.map(h => `
-                <div class="imalat-pager-slide" data-hat-slide="${escapeHtml(h)}">
-                  ${buildHatContent(h)}
-                </div>
-              `).join('')}
-            </div>
+          <div id="imalat-grouped-list">
+            ${groupedHtml}
           </div>
         `;
-      }
-
-      function syncImalatPagerUI(hatKey, animate = true) {
-        const hatOptions = ['TUMU'].concat(HATLAR);
-        const idx = Math.max(0, hatOptions.indexOf(hatKey));
-        state.selectedHat = hatOptions[idx];
-        saveUi();
-
-        const track = document.getElementById('imalat-pager-track');
-        if (track) {
-          track.classList.toggle('is-dragging', !animate);
-          track.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
-        }
-
-        const pills = document.querySelectorAll('#imalat-hat-pills .hat-tab-btn');
-        pills.forEach(btn => {
-          const isAct = btn.dataset.hat === state.selectedHat;
-          btn.classList.toggle('active', isAct);
-          if (isAct && btn.scrollIntoView) {
-            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          }
-        });
-
-        document.querySelectorAll('.pager-dots i').forEach((dot, i) => dot.classList.toggle('active', i === idx));
-
-        const counts = getImalatDurumCounts(state.selectedHat);
-
-        const dTitle = document.getElementById('imalat-durum-title');
-        if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
-        const dTotal = document.getElementById('imalat-durum-total');
-        if (dTotal) dTotal.textContent = `${heroOf(counts, state.selectedImalatDurum).count} iş`;
-        const qTotal = document.getElementById('imalat-qty-total');
-        if (qTotal) qTotal.textContent = heroOf(counts, state.selectedImalatDurum).qty.toLocaleString('tr-TR');
-        const cTumu = document.getElementById('imalat-cnt-tumu');
-        if (cTumu) cTumu.textContent = `${counts.total}`;
-        const cBas = document.getElementById('imalat-cnt-basladi');
-        if (cBas) cBas.textContent = `${counts.basladi}`;
-        const cBek = document.getElementById('imalat-cnt-bekliyor');
-        if (cBek) cBek.textContent = `${counts.bekliyor}`;
       }
 
       /* TAB 2: MONTAJ */
