@@ -192,7 +192,10 @@
       padding: 24px 20px;
       box-shadow: var(--shadow-card);
     }
-    .login-brand { text-align: center; margin-bottom: 18px; }
+    .login-brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
     .login-logo {
       width: 52px;
       height: 52px;
@@ -205,8 +208,16 @@
       font-size: 24px;
       margin-bottom: 10px;
     }
-    .login-title { font-size: 18px; font-weight: 800; color: var(--text-primary); }
-    .login-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .login-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .login-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
 
     .app-shell {
       width: 100%;
@@ -219,176 +230,485 @@
       touch-action: pan-y;
     }
 
+    @keyframes tabViewReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-view-enter { animation: tabViewReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
     /* Pull-to-refresh */
     .ptr-indicator {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      height: 0; overflow: hidden; opacity: 0; color: var(--brand-blue);
-      font-size: 12px; font-weight: 700; transition: height 0.22s ease, opacity 0.2s ease, margin 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 700;
+      transition: height 0.22s ease, opacity 0.2s ease, margin 0.2s ease;
     }
     .ptr-indicator.is-visible { opacity: 1; margin-bottom: 10px; }
     .ptr-spinner {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: var(--brand-blue-soft); border: 1.5px solid var(--brand-blue);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand-blue-soft);
+      border: 1.5px solid var(--brand-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
     }
     .ptr-indicator.is-spinning .ptr-spinner { animation: ptrSpin 0.7s linear infinite; }
     @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+    /* Banner */
+    .data-banner {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--brand-blue-border);
+      border-radius: 12px;
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue-text);
+      font: 700 12.5px/1.35 "Inter", sans-serif;
+      text-align: left;
+      cursor: pointer;
+    }
+    .data-banner b { white-space: nowrap; text-decoration: underline; }
+
     /* Hero Card */
     .hero-card {
-      position: relative; overflow: hidden; background: var(--hero-bg); color: var(--hero-text);
-      border: 1px solid transparent; border-radius: 18px; padding: 15px 14px;
-      box-shadow: var(--hero-shadow); margin-bottom: 11px;
+      position: relative;
+      overflow: hidden;
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border: 1px solid transparent;
+      border-radius: 18px;
+      padding: 15px 14px;
+      box-shadow: var(--hero-shadow);
+      margin-bottom: 11px;
     }
     body.dark-theme .hero-card { border-color: var(--hero-border); box-shadow: none; }
     .hero-sync-bar {
-      position: absolute; top: 0; left: 0; right: 0; height: 2.5px;
-      overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
     }
     .hero-sync-bar.is-syncing { opacity: 1; }
     .hero-sync-bar::after {
-      content: ""; display: block; width: 45%; height: 100%;
+      content: "";
+      display: block;
+      width: 45%;
+      height: 100%;
       background: linear-gradient(90deg, transparent, #00A859, #34D399, transparent);
       animation: heroSyncSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes heroSyncSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 
     .hero-card-header-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      min-height: 32px; margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 32px;
+      margin-bottom: 10px;
     }
     .hero-kicker {
-      display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
-      text-transform: uppercase; color: var(--hero-subtext); white-space: nowrap;
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--hero-subtext);
+      white-space: nowrap;
     }
     .hero-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .hero-pill-btn {
-      display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
-      font-size: 11px; font-weight: 700; border-radius: 9999px;
-      background: transparent; border: 1px solid transparent; color: var(--text-muted);
-      cursor: pointer; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hero-pill-btn:hover { background: var(--hero-pill-bg); }
+    .hero-pill-btn.is-operator {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
     }
     .hero-more-btn {
-      width: 34px; height: 34px; border-radius: 9999px;
-      background: var(--hero-pill-bg); border: 1px solid var(--hero-pill-border);
-      color: var(--hero-text); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0; min-width: 44px;
-    }
-    .hero-main-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .hero-amount { font-size: 32px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; color: var(--hero-text); }
-    .hero-amount-unit { font-size: 16px; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
-    .hero-done-badge {
-      padding: 6px 12px; border-radius: 999px; background: var(--accent-soft);
-      border: 1px solid var(--accent-border); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--hero-pill-border);
+      color: var(--hero-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .period-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .hero-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hero-rem-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hero-label-blue);
+      margin-bottom: 3px;
+    }
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--hero-text);
+    }
+    .hero-amount-unit {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .hero-done-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .period-pills {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
     .hat-pills-scroll {
-      display: flex; gap: 14px; overflow-x: auto; padding: 2px 4px 0; margin-bottom: 6px;
-      border-bottom: 1px solid var(--border-card); -webkit-overflow-scrolling: touch;
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 2px 4px 0;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-card);
+      -webkit-overflow-scrolling: touch;
     }
     .hat-tab-btn {
-      appearance: none; background: transparent; border: none; border-bottom: 2.5px solid transparent;
-      color: var(--text-muted); padding: 8px 2px 10px; font-size: 14px; font-weight: 700;
-      white-space: nowrap; cursor: pointer; font-family: inherit;
-      display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; min-width: 44px; justify-content: center;
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 2px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
     }
-    .hat-tab-btn .ht-cnt { font-size: 11px; font-weight: 700; opacity: 0.7; }
-    .hat-tab-btn.active { color: var(--brand-blue); border-bottom-color: var(--brand-blue); }
-
+    .hat-tab-btn .ht-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.7;
+    }
+    .hat-tab-btn.active {
+      color: var(--brand-blue);
+      border-bottom-color: var(--brand-blue);
+    }
     .seg-control {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-      background: var(--bg-track); padding: 4px; border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--bg-track);
+      padding: 4px;
+      border-radius: 12px;
     }
     .seg-btn {
-      appearance: none; background: transparent; border: none; border-radius: 9px;
-      padding: 8px 6px; color: var(--text-muted); font-family: inherit; font-size: 12px;
-      font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    .seg-btn .seg-cnt { font-size: 11px; font-weight: 700; opacity: 0.75; }
-    .seg-btn.active { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 4px rgba(7, 33, 70, 0.10); }
-
-    .imalat-pager-viewport { width: 100%; overflow: hidden; touch-action: pan-y; }
-    .imalat-pager-track { display: flex; width: 100%; will-change: transform; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-    .imalat-pager-track.is-dragging { transition: none; }
-    .imalat-pager-slide { flex: 0 0 100%; width: 100%; min-width: 0; padding: 0 1px; }
-    .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
-    .pager-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--border-input); transition: width .2s; }
-    .pager-dots i.active { width: 16px; background: var(--brand-blue); }
-
+    .seg-btn .seg-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.75;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(7, 33, 70, 0.10);
+    }
+    /* FotMob tarzı canlı yatay kaydırma şeridi */
+    .imalat-pager-viewport {
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .imalat-pager-track {
+      display: flex;
+      width: 100%;
+      will-change: transform;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .imalat-pager-track.is-dragging {
+      transition: none;
+    }
+    .imalat-pager-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      padding: 0 1px;
+    }
     .week-pill {
-      appearance: none; background: var(--hero-pill-bg); border: 1px solid var(--border-card);
-      color: var(--text-secondary); border-radius: 12px; padding: 8px 4px; min-height: 44px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      cursor: pointer; font-family: inherit;
+      appearance: none;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--border-card);
+      color: var(--text-secondary);
+      border-radius: 12px;
+      padding: 8px 4px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: inherit;
     }
     .week-pill .wp-title { font-size: 12px; font-weight: 800; line-height: 1.2; }
     .week-pill .wp-dates { font-size: 11px; font-weight: 600; opacity: 0.8; }
-    .week-pill.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: var(--pill-active-bg); box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22); }
+    .week-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
+    }
 
+    /* Hat / Order Cards */
     .card-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-    .cat-card-shell { background: var(--bg-card); border: 1px solid transparent; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card); }
+    .cat-card-shell {
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
     body.dark-theme .cat-card-shell { border-color: var(--border-card); box-shadow: none; }
     .cat-card-shell.is-overdue { border-left: 4px solid var(--danger); }
     .cat-card-trigger {
-      appearance: none; background: transparent; border: none; padding: 12px 14px; width: 100%;
-      display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; color: inherit; font-family: inherit;
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 12px 14px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
     }
+    .cat-card-trigger:active { background: var(--bg-subtle); }
     .cat-mono-badge {
-      width: 38px; height: 38px; min-width: 38px; border-radius: 10px;
-      background: var(--cat-icon-bg); color: var(--cat-icon-fg);
-      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 10px;
+      background: var(--cat-icon-bg);
+      color: var(--cat-icon-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
     }
     .cat-mono-badge.is-over { background: var(--danger-soft); color: var(--danger); }
     .cat-mid-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-    .cat-name { font-size: 14px; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .cat-sub { font-size: 12px; color: var(--text-muted); }
     .cat-compact-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 2px; text-align: right; }
     .cat-rem-big { font-size: 16px; font-weight: 800; color: var(--text-primary); }
     .cat-rem-big.is-over { color: var(--danger); }
     .cat-ratio-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
-    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: none; }
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: none;
+    }
     .badge-bekliyor { background: var(--warn-soft); color: var(--warn); }
     .badge-basladi { background: var(--brand-blue-soft); color: var(--brand-blue-text); }
     .badge-montaj { background: var(--montaj-bg); color: var(--montaj-fg); }
     .badge-bitti { background: var(--accent-soft); color: var(--accent); }
     .badge-danger { background: var(--danger-soft); color: var(--danger); }
 
-    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 2px 8px; }
-    .section-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
-
-    .defter-search-box {
-      position: relative; display: flex; align-items: center; height: 42px;
-      background: var(--hero-pill-bg); border: 1px solid var(--border-card); border-radius: 12px;
-      padding: 0 34px 0 36px; margin-bottom: 10px;
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 12px 2px 8px;
     }
-    .defter-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); pointer-events: none; }
-    .defter-search-input { width: 100%; height: 100%; background: transparent; border: none; outline: none; font-size: 14px; font-weight: 500; color: var(--text-primary); font-family: inherit; }
-    .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
 
-    .subview-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    /* Search Box */
+    .defter-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 42px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 0 34px 0 36px;
+      margin-bottom: 10px;
+    }
+    .defter-search-box:focus-within { border-color: var(--brand-blue); box-shadow: 0 0 0 3px var(--brand-blue-soft); }
+    .defter-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+    .defter-search-input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    /* Subview Back Bar */
+    .subview-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     .back-pill-btn {
-      display: inline-flex; align-items: center; gap: 4px; background: var(--bg-card);
-      border: 1px solid var(--border-card); color: var(--text-primary); border-radius: 12px;
-      padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
     }
     .subview-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
 
+    /* Empty State */
     .empty-state {
-      background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px;
-      padding: 28px 20px; text-align: center; color: var(--text-muted); font-size: 14px; box-shadow: var(--shadow-card);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      box-shadow: var(--shadow-card);
     }
     .empty-state-icon { font-size: 32px; margin-bottom: 6px; }
     .empty-state-title { font-size: 14px; font-weight: 800; color: var(--text-primary); margin-bottom: 3px; }
 
-    .tx-list-card { background: var(--bg-card); border: 1px solid transparent; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-card); }
+    /* Order Row inside List */
+    .tx-list-card {
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
     body.dark-theme .tx-list-card { border-color: var(--border-card); box-shadow: none; }
     .tx-row {
-      width: 100%; background: transparent; border: none; border-left: 3px solid transparent;
-      border-bottom: 1px solid var(--border-card); padding: 12px 14px 12px 12px;
-      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-      text-align: left; cursor: pointer; font-family: inherit;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      border-bottom: 1px solid var(--border-card);
+      padding: 12px 14px 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
     }
     .tx-row.st-basladi { border-left-color: var(--brand-blue); }
     .tx-row.st-bekliyor { border-left-color: var(--warn); }
@@ -396,163 +716,396 @@
     .tx-row.st-bitti { border-left-color: var(--accent); }
     .tx-row.is-overdue { border-left-color: var(--danger); }
     .tx-row:last-child { border-bottom: none; }
-    .tx-row-right { display: inline-flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+    .tx-row:active { background: var(--bg-subtle); }
+    .tx-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .tx-qty-val { font-size: 16px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
     .tx-qty-unit { font-size: 11px; font-weight: 600; color: var(--text-subtle); margin-left: 3px; }
-    .tx-chevron { color: var(--text-subtle); font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.7; align-self: center; }
-    .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.25; }
-    .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+    .tx-chevron { color: var(--text-subtle); font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.7; }
+    .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+    .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-amount { font-size: 14px; font-weight: 800; color: var(--brand-blue); }
     .section-cnt { font-size: 12px; font-weight: 700; color: var(--text-subtle); }
-    .hero-admin-link { appearance: none; background: transparent; border: none; color: var(--text-muted); font-size: 12px; font-weight: 700; padding: 4px 6px; border-radius: 8px; cursor: pointer; font-family: inherit; }
-
-    /* İstasyon Gruplama, Nokta İlerleme & Admin Sıralama */
-    .sira-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 24px; height: 20px; padding: 0 6px; border-radius: 6px;
-      background: var(--brand-blue-soft); color: var(--brand-blue-text);
-      font-size: 11px; font-weight: 800; margin-right: 6px; vertical-align: middle;
-    }
-    .tx-ist-sub { font-size: 11.5px; font-weight: 600; color: var(--brand-blue-text); margin-top: 4px; }
-    .dot-progress { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-right: 6px; }
-    .dot-progress i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-input); display: inline-block; }
-    .dot-progress i.done { background: var(--accent); }
-    .dot-progress i.curr { background: var(--brand-blue); }
-    .sort-mode-btn {
-      border: 1px solid var(--border-card); background: var(--bg-card); color: var(--text-primary);
-      border-radius: 999px; padding: 4px 12px; min-height: 32px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
-    }
-    .sort-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
-    .reorder-controls { display: inline-flex; align-items: center; gap: 5px; }
-    .reorder-btn {
-      width: 36px; height: 36px; min-height: 36px; border-radius: 9px; border: 1px solid var(--border-input);
-      background: var(--bg-subtle); color: var(--text-primary); font-size: 13px; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .reorder-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    .istasyon-row {
-      display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
-      border: 1px solid var(--border-card); border-radius: 12px; background: var(--bg-input); margin-bottom: 8px;
-    }
-    .istasyon-row.checked { border-color: var(--accent-border); background: var(--accent-soft); }
-    .istasyon-row-top { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .istasyon-row-top input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--accent); }
-    .istasyon-op-input {
-      width: 100%; background: var(--bg-card); border: 1px solid var(--border-input);
-      border-radius: 10px; padding: 8px 10px; min-height: 40px; font-size: 13px; font-weight: 600;
-      color: var(--text-primary); font-family: inherit;
+    .hero-admin-link {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     /* Donut KPI Card for Montaj */
-    .donut-duo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 0; }
-    .donut-unit { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .donut-svg-box { position: relative; width: 112px; height: 112px; }
-    .donut-svg-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .donut-track-ring { fill: none; stroke: var(--bg-track); stroke-width: 11; }
+    .donut-duo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 4px 0;
+    }
+    .donut-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+    }
+    .donut-svg-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-track-ring {
+      fill: none;
+      stroke: var(--bg-track);
+      stroke-width: 11;
+    }
     .donut-progress-ring { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
-    .donut-center-copy { position: absolute; inset: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .donut-center-copy {
+      position: absolute;
+      inset: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
     .donut-center-val { font-size: 18px; font-weight: 800; color: var(--text-primary); }
     .donut-center-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
 
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px; background: var(--nav-bg); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-card); display: grid; grid-template-columns: repeat(4, 1fr);
-      align-items: center; padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 40;
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-card);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
     }
     .bottom-nav .nav-btn {
-      background: transparent; border: none; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 4px; color: var(--nav-inactive-color); cursor: pointer; min-height: 50px; font-family: inherit;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--nav-inactive-color);
+      cursor: pointer;
+      min-height: 50px;
+      font-family: inherit;
     }
     .bottom-nav button.active { color: var(--nav-active-color); }
     .bottom-nav button.is-disabled { opacity: 0.35; pointer-events: none; }
     .bottom-nav button svg { width: 21px; height: 21px; stroke-width: 1.9; display: block; }
     .bottom-nav button span { font-size: 11px; font-weight: 600; }
     .nav-plus-circle {
-      width: 28px; height: 28px; border-radius: 50%; background: var(--nav-plus-bg); color: var(--nav-plus-fg);
-      display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 135, 68, 0.28);
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--nav-plus-bg);
+      color: var(--nav-plus-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 135, 68, 0.28);
     }
     .nav-plus-circle svg { width: 16px !important; height: 16px !important; stroke: var(--nav-plus-fg); stroke-width: 2.4; }
 
     /* Slide Full-Page Modals */
     .slide-page {
-      position: fixed; inset: 0; z-index: 1300; background: var(--bg-app); color: var(--text-primary);
-      display: flex; flex-direction: column; transform: translateX(100%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
     }
     .slide-page.is-open { transform: translateX(0); pointer-events: auto; }
     .tx-detail-shell { width: 100%; max-width: 520px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; background: var(--bg-app); }
     .tx-detail-topbar {
-      display: flex; align-items: center; gap: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: var(--bg-app); border-bottom: 1px solid var(--border-card); flex-shrink: 0;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-card);
+      flex-shrink: 0;
     }
-    .tx-detail-back-btn { width: 38px; height: 38px; border-radius: 9999px; background: transparent; border: none; color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .tx-detail-back-btn {
+      width: 38px; height: 38px;
+      border-radius: 9999px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
     .tx-detail-back-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
     .tx-detail-topbar-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
-    .tx-detail-scroll { flex: 1; overflow-y: auto; padding: 12px 14px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 11px; }
+    .tx-detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
 
-    .receipt-form-card { background: var(--bg-card); border: 1px solid transparent; border-radius: 16px; padding: 15px 14px; box-shadow: var(--shadow-card); }
+    /* Forms inside Slide Pages */
+    .receipt-form-card {
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 15px 14px;
+      box-shadow: var(--shadow-card);
+    }
     body.dark-theme .receipt-form-card { border-color: var(--border-card); box-shadow: none; }
-    .detail-hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--border-card); }
-    .detail-hero-code { font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.25; }
+    .detail-hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-card);
+    }
+    .detail-hero-code { font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
     .detail-hero-name { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .qty-warn-strip { margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: var(--warn-soft); border: 1px solid var(--warn-border); color: var(--warn); font-size: 12px; font-weight: 700; }
+    .qty-warn-strip {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 700;
+    }
     .receipt-field-group { margin-bottom: 11px; }
     .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
     .receipt-input, .receipt-select, .receipt-textarea {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--border-input);
-      border-radius: 12px; padding: 11px 12px; font-size: 14px; font-weight: 600;
-      color: var(--text-primary); font-family: inherit; outline: none;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+    }
+    .receipt-input:focus, .receipt-select:focus, .receipt-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
+    /* Autocomplete Dropdown */
     .ac-wrapper { position: relative; }
     .ac-list {
-      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 50;
-      background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px;
-      box-shadow: 0 10px 26px rgba(7, 33, 70, 0.16); max-height: 240px; overflow-y: auto; display: none;
+      position: absolute;
+      left: 0; right: 0; top: calc(100% + 4px);
+      z-index: 50;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(7, 33, 70, 0.16);
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
     }
     .ac-list.open { display: block; }
-    .ac-item { padding: 10px 12px; border-bottom: 1px solid var(--border-card); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ac-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-card);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .ac-item:last-child { border-bottom: none; }
     .ac-item-code { font-size: 14px; font-weight: 800; color: var(--text-primary); }
     .ac-item-name { font-size: 12px; color: var(--text-muted); }
 
-    .btn-receipt-save { width: 100%; height: 46px; background: var(--accent); color: #FFFFFF; border: none; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 4px 14px rgba(0, 135, 68, 0.25); }
+    /* Buttons */
+    .btn-receipt-save {
+      width: 100%;
+      height: 46px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(0, 135, 68, 0.25);
+    }
     .btn-receipt-save:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-receipt-primary { width: 100%; height: 46px; background: var(--brand-blue); color: #FFFFFF; border: none; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .btn-secondary { width: 100%; background: var(--bg-track); color: var(--text-primary); border: 1px solid var(--border-input); border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .btn-receipt-delete { width: 100%; height: 44px; background: transparent; color: var(--danger); border: 1px solid var(--danger-border); border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .btn-danger-solid { width: 100%; height: 44px; background: var(--danger); color: #FFFFFF; border: none; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .btn-whatsapp { width: 100%; height: 44px; border: 1.5px solid var(--wa-border); border-radius: 999px; background: var(--accent-soft); color: var(--wa-fg); font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .theme-toggle-btn { background: var(--brand-blue-soft); border: 1px solid var(--brand-blue-border); color: var(--brand-blue-text); border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .btn-receipt-primary {
+      width: 100%;
+      height: 46px;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-track);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-receipt-delete {
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-danger-solid {
+      width: 100%;
+      height: 44px;
+      background: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--wa-border);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--wa-fg);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
 
-    .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-card); font-size: 14px; }
+    .theme-toggle-btn {
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue-text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-card);
+      font-size: 14px;
+    }
     .info-row:last-child { border-bottom: none; }
     .info-row span:first-child { color: var(--text-muted); }
     .info-row span:last-child { font-weight: 700; text-align: right; }
 
-    .checklist-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-card); border-radius: 12px; background: var(--bg-input); margin-bottom: 8px; cursor: pointer; }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      background: var(--bg-input);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
     .checklist-item input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--accent); flex-shrink: 0; }
     .checklist-item.checked { border-color: var(--accent-border); background: var(--accent-soft); }
     .checklist-item-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .checklist-item-sub { font-size: 11px; color: var(--text-muted); }
 
     .toast-box {
-      position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      background: #072146; color: #FFFFFF; border: 1px solid rgba(148, 179, 214, 0.24);
-      padding: 10px 16px; border-radius: 9999px; font-size: 12px; font-weight: 700; z-index: 2500;
-      box-shadow: 0 8px 24px rgba(7, 33, 70, 0.34); max-width: 92vw; text-align: center;
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #072146;
+      color: #FFFFFF;
+      border: 1px solid rgba(148, 179, 214, 0.24);
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 2500;
+      box-shadow: 0 8px 24px rgba(7, 33, 70, 0.34);
+      max-width: 92vw;
+      text-align: center;
     }
     body.modal-scroll-locked { overflow: hidden !important; }
     .slide-page-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
+    .defter-search-input::-webkit-search-cancel-button { display: none; }
+  
+    /* Faz 2: hizalama, dokunma alanı, derinlik */
+    .tx-row, .tx-row-right { align-items: baseline; }
+    .tx-chevron { align-self: center; }
+    .tx-merchant, .detail-hero-code, .hero-amount { line-height: 1.25; }
+    .tx-meta, .checklist-item-sub { line-height: 1.4; }
+    .num { font-variant-numeric: tabular-nums; }
     button, select, input:not([type="checkbox"]), label.checklist-item { min-height: 44px; }
-    #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
+    .hero-more-btn, .hat-tab-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
+    [data-theme="light"] body:not(.dark-theme) :is(.tx-list-card, .receipt-form-card) { border-color: transparent; }
+    .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+    .pager-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--border-input); transition: width .2s; }
+    .pager-dots i.active { width: 16px; background: var(--brand-blue); }
+      #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
     #queue-badge[hidden] { display: none; }
   </style>
 </head>
 <body>
+  <!-- İlk Açılış: Kullanıcı Giriş Ekranı -->
   <section id="login-screen" class="login-screen hidden" aria-label="Kullanıcı Girişi">
     <div class="login-card">
       <div class="login-brand">
@@ -560,18 +1113,22 @@
         <h1 class="login-title">Çetinkaya Pano</h1>
         <p class="login-sub">Saha Takip Kokpiti · Kullanıcı Girişi</p>
       </div>
+
       <div class="receipt-field-group">
         <label class="form-label" for="login-user-select">Kullanıcı Seçin</label>
         <select id="login-user-select" class="receipt-select"></select>
       </div>
+
       <div class="receipt-field-group hidden" id="login-gas-group">
         <label class="form-label" for="login-gas-input">Sunucu Bağlantı Adresi (Sadece Admin)</label>
         <input id="login-gas-input" type="url" class="receipt-input" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
+
       <div class="receipt-field-group">
         <label class="form-label" for="login-pin-input">Şifre / PIN</label>
         <input id="login-pin-input" type="password" inputmode="numeric" class="receipt-input" placeholder="PIN kodunuzu girin" />
       </div>
+
       <button type="button" class="btn-receipt-save" id="login-submit-btn">Giriş Yap</button>
       <button type="button" class="btn-secondary hidden" id="login-cancel-btn" style="margin-top:8px;">Vazgeç / Geri Dön</button>
       <p id="login-hint" class="login-sub" style="text-align:center;margin-top:10px;"></p>
@@ -586,6 +1143,7 @@
     <main id="main-content"></main>
   </div>
 
+  <!-- Alt Gezinme Çubuğu -->
   <nav class="bottom-nav" aria-label="Ana menü">
     <button type="button" id="nav-imalat" class="nav-btn active" data-action="switch-tab" data-tab="imalat">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V9l6 4V9l6 4V5l8 4v11H2z"/></svg>
@@ -600,11 +1158,14 @@
       <span>İş Emirleri</span>
     </button>
     <button type="button" id="nav-smart-action" class="nav-btn" data-action="open-new-emir" aria-label="İş Emri Aç">
-      <span class="nav-plus-circle"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="nav-plus-circle">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
       <span>Yeni Emir</span>
     </button>
   </nav>
 
+  <!-- Tam Ekran Slide Page: Ayarlar & Menü -->
   <section id="menu-modal" class="slide-page" aria-hidden="true" role="dialog">
     <div class="tx-detail-shell">
       <header class="tx-detail-topbar">
@@ -617,6 +1178,7 @@
     </div>
   </section>
 
+  <!-- Tam Ekran Slide Page: İş Emri Detay / Bitir / Montaj / Sil -->
   <section id="detail-modal" class="slide-page" aria-hidden="true" role="dialog">
     <div class="tx-detail-shell">
       <header class="tx-detail-topbar">
@@ -629,6 +1191,7 @@
     </div>
   </section>
 
+  <!-- Tam Ekran Slide Page: Yeni İş Emri Aç -->
   <section id="add-modal" class="slide-page" aria-hidden="true" role="dialog">
     <div class="tx-detail-shell">
       <header class="tx-detail-topbar">
@@ -667,58 +1230,6 @@
         '-5 Pres': '🔨'
       };
 
-      const HAT_ISTASYONLARI = {
-        'Seri İmalat': [
-          { key: 'pres_kesme', title: '1- Pres Kesme' },
-          { key: 'bukum_hazirlik', title: '2- Büküm Hazırlık' },
-          { key: 'kapak', title: '3- Kapak' },
-          { key: 'punta_kaynak', title: '4- Punta Kaynak' },
-          { key: 'boya', title: '5- Boya' }
-        ],
-        'Kollektör': [
-          { key: 'pres_kesme', title: '1- Pres Kesme' },
-          { key: 'bukum_hazirlik', title: '2- Büküm Hazırlık' },
-          { key: 'kapak', title: '3- Kapak' },
-          { key: 'punta_kaynak', title: '4- Punta Kaynak' },
-          { key: 'boya', title: '5- Boya' }
-        ],
-        'Punch-Lazer': [
-          { key: 'punch_lazer', title: '1- Punch Lazer' },
-          { key: 'bukum', title: '2- Büküm' },
-          { key: 'kaynak', title: '3- Kaynak' },
-          { key: 'boya', title: '4- Boya' }
-        ],
-        'Etanj-KE': [
-          { key: 'pres_kesme', title: '1- Pres Kesme' },
-          { key: 'bukum', title: '2- Büküm' },
-          { key: 'kaynak', title: '3- Kaynak' },
-          { key: 'zimpara', title: '4- Zımpara' },
-          { key: 'boya', title: '5- Boya' }
-        ],
-        '-5 Pres': [
-          { key: 'pres_kesme', title: '1- Pres Kesme' },
-          { key: 'boya', title: '2- Boya' },
-          { key: 'montaj', title: '3- Montaj' }
-        ]
-      };
-
-      const VARSAYILAN_OPERATORLER = {
-        'Seri İmalat': {
-          pres_kesme: 'Cemalettin Usta',
-          bukum_hazirlik: 'Kemal Usta, Cevdet Usta',
-          kapak: 'Kemal Usta, Cevdet Usta',
-          punta_kaynak: 'Kemal Usta, Cengiz Usta',
-          boya: 'Cengiz Usta, Kemal Usta'
-        },
-        'Kollektör': {
-          pres_kesme: 'Cemalettin Usta',
-          bukum_hazirlik: 'Kemal Usta, Cevdet Usta',
-          kapak: 'Kemal Usta, Cevdet Usta',
-          punta_kaynak: 'Kemal Usta, Cengiz Usta',
-          boya: 'Cengiz Usta, Kemal Usta'
-        }
-      };
-
       const MODULLER = [
         { key: 'imalat', title: 'İmalat Modülü', desc: 'İmalat hatlarını görüntüleme, başlatma ve bitirme' },
         { key: 'montaj', title: 'Montaj Modülü', desc: 'Montaj hatları ve kontrol listesi işlemleri' },
@@ -747,8 +1258,7 @@
         emirFilter: 'ACIK',
         search: '',
         isSyncing: false,
-        bulkQueue: [],
-        sortModeHat: null
+        bulkQueue: []
       };
 
       try {
@@ -785,46 +1295,6 @@
         const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || '');
         if (!raw) return true;
         return String(raw).split(',').map(s => s.trim()).filter(Boolean).includes(key);
-      }
-
-      function parseAdimlarObj(raw) {
-        if (!raw) return {};
-        if (typeof raw === 'object') return raw;
-        try { return JSON.parse(raw) || {}; } catch (_) { return {}; }
-      }
-
-      function getIstasyonSummary(e) {
-        const rota = HAT_ISTASYONLARI[String(e.Hat || '').trim()];
-        if (!rota) return null;
-        const adimlar = parseAdimlarObj(e.Adimlar);
-        const imalat = adimlar.imalat || {};
-        const defs = VARSAYILAN_OPERATORLER[String(e.Hat || '').trim()] || {};
-        let doneCount = 0;
-        let current = null;
-        for (const st of rota) {
-          const d = imalat[st.key] || {};
-          const op = d.operator || defs[st.key] || '';
-          if (d.done) doneCount++;
-          else if (!current) current = { key: st.key, title: st.title, operator: op, allDone: false };
-        }
-        if (!current) {
-          const last = rota[rota.length - 1];
-          const d = imalat[last.key] || {};
-          current = { key: last.key, title: 'Tamamlandı', operator: d.operator || defs[last.key] || '', allDone: true };
-        }
-        return { rota, imalat, defs, doneCount, total: rota.length, current };
-      }
-
-      function sortBySiraNo(list) {
-        return list.slice().sort((a, b) => (Number(a.Sira_No) || 9999) - (Number(b.Sira_No) || 9999));
-      }
-
-      function renderDotProgress(done, total, hasCurr) {
-        let h = '<span class="dot-progress" aria-hidden="true">';
-        for (let i = 0; i < total; i++) {
-          h += `<i class="${i < done ? 'done' : (hasCurr && i === done ? 'curr' : '')}"></i>`;
-        }
-        return h + '</span>';
       }
 
       function isMontajDurum(d) {
@@ -904,6 +1374,7 @@
         } catch (_) { return false; }
       }
 
+      /* Login Screen Logic */
       function populateLoginUsers() {
         const sel = document.getElementById('login-user-select');
         const gasGroup = document.getElementById('login-gas-group');
@@ -1048,7 +1519,7 @@
 
       async function postAction(payload, btn) {
         if (!state.apiUrl) { showToast('Önce sunucu bağlantı adresini ayarlayın'); return null; }
-        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici', 'reorderEmirler'].includes(payload.action)) {
+        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
           payload.adminPin = getAdminPin();
         }
         if (QUEUEABLE.includes(payload.action)) return sendQueued(payload, btn);
@@ -1090,7 +1561,7 @@
         if (el) el.textContent = text;
       }
       function saveQueue() {
-        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch (_) {}
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch (_) { showToast('Cihaz hafızasına yazılamadı, uygulamayı kapatmayın'); }
         let badge = document.getElementById('queue-badge');
         if (!badge) {
           badge = document.createElement('button');
@@ -1178,7 +1649,7 @@
         if (btn) { btn.disabled = false; btn.textContent = oldText; }
         if (queue.some(q => q.qid === qid)) {
           render();
-          showToast('İnternet bağlantısı kurulamadı. Değişiklik cihazınıza kaydedildi.');
+          showToast('İnternet bağlantısı kurulamadı. Değişiklik cihazınıza kaydedildi, bağlantı gelince gönderilecek.');
           return { ok: true, queued: true };
         }
         const json = results[qid];
@@ -1220,34 +1691,56 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       }
 
+      /* Modal Helpers */
       function openModal(id) {
         const el = document.getElementById(id);
         if (!el) return;
         el.setAttribute('aria-hidden', 'false');
         el.classList.add('is-open');
         document.body.classList.add('modal-scroll-locked');
+        try { history.pushState({ modal: id }, ''); } catch (_) {}
       }
-      function closeModal(id) {
+      function closeModal(id, fromPop) {
         const el = document.getElementById(id);
-        if (!el) return;
+        if (!el || !el.classList.contains('is-open')) return;
         el.classList.remove('is-open');
         el.setAttribute('aria-hidden', 'true');
         if (!document.querySelector('.slide-page.is-open') && document.getElementById('login-screen').classList.contains('hidden')) {
           document.body.classList.remove('modal-scroll-locked');
         }
+        if (!fromPop && history.state && history.state.modal === id) { try { ignorePop++; history.back(); } catch (_) {} }
       }
+      let ignorePop = 0;
+      window.addEventListener('popstate', () => {
+        if (ignorePop > 0) { ignorePop--; return; }
+        const openPages = document.querySelectorAll('.slide-page.is-open');
+        if (openPages.length) {
+          closeModal(openPages[openPages.length - 1].id, true);
+        } else if (state.tab === 'imalat' && state.selectedHat !== 'TUMU') {
+          state.selectedHat = 'TUMU'; render();
+        } else if (state.tab === 'montaj' && state.selectedMontajHat) {
+          state.selectedMontajHat = null; render();
+        }
+      });
 
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
 
+      /* TAB 1: İMALAT EMİR TAKİP */
       function getImalatDurumCounts(hatKey) {
         const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const scoped = hatKey === 'TUMU' ? allOpen : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
+        const scoped = hatKey === 'TUMU'
+          ? allOpen
+          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
         const basladiList = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı');
         const bekliyorList = scoped.filter(e => String(e.Durum || '').trim() !== 'Başladı');
         const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
         return {
-          total: scoped.length, basladi: basladiList.length, bekliyor: bekliyorList.length,
-          totalQty: sumQty(scoped), basladiQty: sumQty(basladiList), bekliyorQty: sumQty(bekliyorList)
+          total: scoped.length,
+          basladi: basladiList.length,
+          bekliyor: bekliyorList.length,
+          totalQty: sumQty(scoped),
+          basladiQty: sumQty(basladiList),
+          bekliyorQty: sumQty(bekliyorList)
         };
       }
 
@@ -1268,70 +1761,18 @@
         const durumTitle = activeHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${activeHat.toLocaleUpperCase('tr-TR')} DURUMU`;
 
         const buildHatContent = (hatKey) => {
-          let list = hatKey === 'TUMU' ? allOpen : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
-          if (activeDurum === 'BASLADI') list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
-          else if (activeDurum === 'BEKLIYOR') list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-          list = sortBySiraNo(list);
+          let list = hatKey === 'TUMU'
+            ? allOpen
+            : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
+
+          if (activeDurum === 'BASLADI') {
+            list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
+          } else if (activeDurum === 'BEKLIYOR') {
+            list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
+          }
 
           if (!list.length) {
             return `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu filtrede açık imalat iş emri bulunmuyor.</div>`;
-          }
-
-          const renderEmirRow = (e, idx, hatName, inSort, len) => {
-            const sum = getIstasyonSummary(e);
-            return `
-              <div class="tx-row ${rowStatusClass(e.Durum)}" ${inSort ? '' : `data-action="open-detail" data-id="${escapeHtml(e.ID)}"`}>
-                <div class="min-w-0" style="flex:1;">
-                  <div class="tx-merchant"><span class="sira-badge num">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                  <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
-                  ${sum ? `<div class="tx-ist-sub">${renderDotProgress(sum.doneCount, sum.total, !sum.current.allDone)}${escapeHtml(sum.current.title)}${sum.current.operator ? ` · 👤 ${escapeHtml(sum.current.operator)}` : ''}</div>` : ''}
-                </div>
-                <div class="tx-row-right">
-                  ${inSort ? `
-                    <div class="reorder-controls">
-                      <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hatName)}" data-id="${escapeHtml(e.ID)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                      <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hatName)}" data-id="${escapeHtml(e.ID)}" data-dir="1" ${idx === len - 1 ? 'disabled' : ''}>▼</button>
-                    </div>
-                  ` : `
-                    <div class="tx-qty-stack">
-                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
-                    </div>
-                    <span class="tx-chevron" aria-hidden="true">›</span>
-                  `}
-                </div>
-              </div>`;
-          };
-
-          if (hatKey !== 'TUMU') {
-            const rota = HAT_ISTASYONLARI[hatKey] || [];
-            const inSort = isAdmin() && state.sortModeHat === hatKey;
-            const sortBtn = isAdmin()
-              ? `<button type="button" class="sort-mode-btn ${inSort ? 'active' : ''}" data-action="${inSort ? 'save-sort' : 'toggle-sort'}" data-hat="${escapeHtml(hatKey)}">${inSort ? '✓ Kaydet' : '↕ Sırala'}</button>`
-              : '';
-            const headerBar = `
-              <div class="section-header">
-                <span class="section-kicker">${HAT_ICONS[hatKey] || '⚙️'} ${escapeHtml(hatKey)} · ${inSort ? 'Sıralama Modu' : 'İstasyonlara Göre'}</span>
-                ${sortBtn}
-              </div>`;
-
-            if (rota.length && !inSort) {
-              const groupsHtml = rota.map(st => {
-                const items = list.filter(e => {
-                  const s = getIstasyonSummary(e);
-                  return s && s.current && s.current.key === st.key;
-                });
-                if (!items.length) return '';
-                return `
-                  <div class="section-header" style="margin-top:8px;">
-                    <span class="section-kicker">${escapeHtml(st.title)}</span>
-                    <span class="section-cnt num">${items.length} iş</span>
-                  </div>
-                  <div class="tx-list-card">${items.map((e, i) => renderEmirRow(e, i, hatKey, false, items.length)).join('')}</div>`;
-              }).join('');
-              return headerBar + (groupsHtml || `<div class="tx-list-card">${list.map((e, i) => renderEmirRow(e, i, hatKey, false, list.length)).join('')}</div>`);
-            }
-            return headerBar + `<div class="tx-list-card">${list.map((e, i) => renderEmirRow(e, i, hatKey, inSort, list.length)).join('')}</div>`;
           }
 
           const grouped = new Map();
@@ -1352,17 +1793,32 @@
 
           return sortedHats.map(hat => {
             const items = grouped.get(hat);
+            const icon = HAT_ICONS[hat] || '⚙️';
             return `
               <div class="section-header">
-                <span class="section-kicker">${HAT_ICONS[hat] || '⚙️'} ${escapeHtml(hat)}</span>
+                <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
                 <span class="section-cnt num">${items.length} iş</span>
               </div>
-              <div class="tx-list-card">${items.map((e, i) => renderEmirRow(e, i, hat, false, items.length)).join('')}</div>`;
+              <div class="tx-list-card">${items.map(e => `
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                  </div>
+                  <div class="tx-row-right">
+                    <div class="tx-qty-stack">
+                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                      <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                    </div>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
+                  </div>
+                </button>`).join('')}</div>
+            `;
           }).join('');
         };
 
         return `
-          <section class="hero-card" style="padding:12px 14px;">
+          <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
               <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
@@ -1374,107 +1830,378 @@
               </div>
             </div>
             <div class="hero-main-row" style="margin-bottom:10px;">
-              <div class="hero-amount num"><span id="imalat-qty-total">${heroOf(durumCounts, activeDurum).qty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span></div>
+              <div class="hero-amount num" style="font-size: 32px;">
+                <span id="imalat-qty-total">${heroOf(durumCounts, activeDurum).qty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
+              </div>
               <span class="section-cnt num" id="imalat-durum-total">${heroOf(durumCounts, activeDurum).count} iş</span>
             </div>
             <div class="seg-control">
-              <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU"><span>Tümü</span><span class="seg-cnt num" id="imalat-cnt-tumu">${durumCounts.total}</span></button>
-              <button type="button" class="seg-btn ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI"><span>Başladı</span><span class="seg-cnt num" id="imalat-cnt-basladi">${durumCounts.basladi}</span></button>
-              <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR"><span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span></button>
+              <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
+                <span>Tümü</span><span class="seg-cnt num" id="imalat-cnt-tumu">${durumCounts.total}</span>
+              </button>
+              <button type="button" class="seg-btn ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
+                <span>Başladı</span><span class="seg-cnt num" id="imalat-cnt-basladi">${durumCounts.basladi}</span>
+              </button>
+              <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
+                <span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span>
+              </button>
             </div>
           </section>
+
           <div class="hat-pills-scroll" id="imalat-hat-pills">
             ${hatOptions.map(h => {
-              const count = h === 'TUMU' ? allOpen.length : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
-              return `<button type="button" class="hat-tab-btn ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}"><span>${escapeHtml(h === 'TUMU' ? 'Tümü' : h)}</span><span class="ht-cnt num">${count}</span></button>`;
+              const count = h === 'TUMU'
+                ? allOpen.length
+                : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
+              const label = h === 'TUMU' ? 'Tümü' : h;
+              return `
+                <button type="button" class="hat-tab-btn ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
+                  <span>${escapeHtml(label)}</span>
+                  <span class="ht-cnt num">${count}</span>
+                </button>`;
             }).join('')}
           </div>
+
           <div class="pager-dots" aria-hidden="true">${hatOptions.map(h => `<i class="${activeHat === h ? 'active' : ''}"></i>`).join('')}</div>
+
           <div class="imalat-pager-viewport" id="imalat-swipe-zone">
             <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
-              ${hatOptions.map(h => `<div class="imalat-pager-slide">${buildHatContent(h)}</div>`).join('')}
+              ${hatOptions.map(h => `
+                <div class="imalat-pager-slide" data-hat-slide="${escapeHtml(h)}">
+                  ${buildHatContent(h)}
+                </div>
+              `).join('')}
             </div>
-          </div>`;
+          </div>
+        `;
       }
 
+      function syncImalatPagerUI(hatKey, animate = true) {
+        const hatOptions = ['TUMU'].concat(HATLAR);
+        const idx = Math.max(0, hatOptions.indexOf(hatKey));
+        state.selectedHat = hatOptions[idx];
+        saveUi();
+
+        const track = document.getElementById('imalat-pager-track');
+        if (track) {
+          track.classList.toggle('is-dragging', !animate);
+          track.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+        }
+
+        const pills = document.querySelectorAll('#imalat-hat-pills .hat-tab-btn');
+        pills.forEach(btn => {
+          const isAct = btn.dataset.hat === state.selectedHat;
+          btn.classList.toggle('active', isAct);
+          if (isAct && btn.scrollIntoView) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+
+        document.querySelectorAll('.pager-dots i').forEach((dot, i) => dot.classList.toggle('active', i === idx));
+
+        const counts = getImalatDurumCounts(state.selectedHat);
+
+        const dTitle = document.getElementById('imalat-durum-title');
+        if (dTitle) dTitle.textContent = state.selectedHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${state.selectedHat.toLocaleUpperCase('tr-TR')} DURUMU`;
+        const dTotal = document.getElementById('imalat-durum-total');
+        if (dTotal) dTotal.textContent = `${heroOf(counts, state.selectedImalatDurum).count} iş`;
+        const qTotal = document.getElementById('imalat-qty-total');
+        if (qTotal) qTotal.textContent = heroOf(counts, state.selectedImalatDurum).qty.toLocaleString('tr-TR');
+        const cTumu = document.getElementById('imalat-cnt-tumu');
+        if (cTumu) cTumu.textContent = `${counts.total}`;
+        const cBas = document.getElementById('imalat-cnt-basladi');
+        if (cBas) cBas.textContent = `${counts.basladi}`;
+        const cBek = document.getElementById('imalat-cnt-bekliyor');
+        if (cBek) cBek.textContent = `${counts.bekliyor}`;
+      }
+
+      /* TAB 2: MONTAJ */
       function renderMontaj() {
         const montajdaList = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montajda');
         const bekleyenList = state.emirler.filter(e => String(e.Durum || '').trim() === 'Montaj Bekliyor');
+
         const buildDonut = (label, val, total, color) => {
-          const r = 46, circ = 2 * Math.PI * r, pct = total > 0 ? Math.min(1, val / total) : 0;
-          return `<div class="donut-unit"><div class="donut-svg-box"><svg viewBox="0 0 120 120"><circle class="donut-track-ring" cx="60" cy="60" r="${r}" /><circle class="donut-progress-ring" cx="60" cy="60" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct)}" /></svg><div class="donut-center-copy"><div class="donut-center-val num">${val}</div><div class="donut-center-lbl">${escapeHtml(label)}</div></div></div></div>`;
+          const r = 46;
+          const circ = 2 * Math.PI * r;
+          const pct = total > 0 ? Math.min(1, val / total) : 0;
+          const offset = circ * (1 - pct);
+          return `
+            <div class="donut-unit">
+              <div class="donut-svg-box">
+                <svg viewBox="0 0 120 120">
+                  <circle class="donut-track-ring" cx="60" cy="60" r="${r}" />
+                  <circle class="donut-progress-ring" cx="60" cy="60" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                </svg>
+                <div class="donut-center-copy">
+                  <div class="donut-center-val num">${val}</div>
+                  <div class="donut-center-lbl">${escapeHtml(label)}</div>
+                </div>
+              </div>
+            </div>`;
         };
+
+        const totalMontaj = montajdaList.length + bekleyenList.length;
+
         if (state.selectedMontajHat) {
           const list = montajdaList.filter(e => String(e.Montaj_Hatti || 'Diğer').trim() === state.selectedMontajHat);
-          return `<div class="subview-bar"><button type="button" class="back-pill-btn" data-action="back-montaj-hats">← Geri</button><h2 class="subview-title">🔧 ${escapeHtml(state.selectedMontajHat)}</h2></div>
-            ${list.length ? `<div class="tx-list-card">${list.map(e => { const over = isMontajOverdue(e); return `<button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}"><div class="min-w-0"><div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div><div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div></div><div class="tx-row-right"><div class="tx-qty-stack"><div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div><span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span></div><span class="tx-chevron">›</span></div></button>`; }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div>Bu montaj hattında aktif kayıt yok.</div>`}`;
+          return `
+            <div class="subview-bar">
+              <button type="button" class="back-pill-btn" data-action="back-montaj-hats">← Geri</button>
+              <h2 class="subview-title">🔧 ${escapeHtml(state.selectedMontajHat)}</h2>
+            </div>
+            ${list.length ? `<div class="tx-list-card">${list.map(e => {
+              const over = isMontajOverdue(e);
+              return `
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                  <div class="min-w-0">
+                    <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                  </div>
+                  <div class="tx-row-right">
+                    <div class="tx-qty-stack">
+                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                      <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
+                    </div>
+                    <span class="tx-chevron" aria-hidden="true">›</span>
+                  </div>
+                </button>`;
+            }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Aktif iş yok</div>Bu montaj hattında aktif kayıt bulunmuyor.</div>`}
+          `;
         }
-        return `<section class="hero-card"><div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div><div class="hero-card-header-row"><span class="hero-kicker">MONTAJ TAKİP</span><div class="hero-top-actions"><button type="button" class="hero-pill-btn" data-action="switch-user">${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}</button><button type="button" class="hero-more-btn" data-action="open-menu">${moreSvg()}</button></div></div><div class="donut-duo-grid">${buildDonut('Montajda', montajdaList.length, montajdaList.length + bekleyenList.length, '#6D28D9')}${buildDonut('Bekliyor', bekleyenList.length, montajdaList.length + bekleyenList.length, '#D97706')}</div></section>
+
+        const activeHats = MONTAJ_HATLAR.map(h => {
+          const items = montajdaList.filter(e => String(e.Montaj_Hatti || '').trim() === h);
+          const overdue = items.filter(isMontajOverdue).length;
+          return { name: h, count: items.length, overdue };
+        });
+
+        return `
+          <section class="hero-card">
+            <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
+            <div class="hero-card-header-row">
+              <span class="hero-kicker">MONTAJ TAKİP</span>
+              <div class="hero-top-actions">
+                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
+                  ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
+                </button>
+                <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
+              </div>
+            </div>
+            <div class="donut-duo-grid">
+              ${buildDonut('Montajda', montajdaList.length, totalMontaj, '#6D28D9')}
+              ${buildDonut('Bekliyor', bekleyenList.length, totalMontaj, '#D97706')}
+            </div>
+          </section>
+
           <div class="section-header"><span class="section-kicker">Aktif Montaj Hatları</span></div>
-          <div class="card-stack">${MONTAJ_HATLAR.map(h => { const items = montajdaList.filter(e => String(e.Montaj_Hatti || '').trim() === h); const overdue = items.filter(isMontajOverdue).length; return `<div class="cat-card-shell ${overdue ? 'is-overdue' : ''}"><button type="button" class="cat-card-trigger" data-action="open-mhat" data-mhat="${escapeHtml(h)}"><div class="cat-mono-badge ${overdue ? 'is-over' : ''}">🔧</div><div class="cat-mid-col"><div class="cat-name">${escapeHtml(h)}</div><div class="cat-sub">${overdue ? `${overdue} geciken iş var` : 'Aktif montaj hattı'}</div></div><div class="cat-compact-right"><div class="cat-rem-big num ${overdue ? 'is-over' : ''}">${items.length}</div><div class="cat-ratio-sub">aktif iş</div></div></button></div>`; }).join('')}</div>`;
+          <div class="card-stack">
+            ${activeHats.map(h => `
+              <div class="cat-card-shell ${h.overdue ? 'is-overdue' : ''}">
+                <button type="button" class="cat-card-trigger" data-action="open-mhat" data-mhat="${escapeHtml(h.name)}">
+                  <div class="cat-mono-badge ${h.overdue ? 'is-over' : ''}">🔧</div>
+                  <div class="cat-mid-col">
+                    <div class="cat-name">${escapeHtml(h.name)}</div>
+                    <div class="cat-sub">${h.overdue ? `${h.overdue} geciken iş var` : 'Aktif montaj hattı'}</div>
+                  </div>
+                  <div class="cat-compact-right">
+                    <div class="cat-rem-big num ${h.overdue ? 'is-over' : ''}">${h.count}</div>
+                    <div class="cat-ratio-sub">aktif iş</div>
+                  </div>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler</span><span class="section-cnt num">${bekleyenList.length} iş</span></div>
+          ${bekleyenList.length ? `<div class="tx-list-card">${bekleyenList.map(e => `
+            <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+              <div class="min-w-0">
+                <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+              </div>
+              <div class="tx-row-right">
+                <div class="tx-qty-stack">
+                  <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                  <span class="badge badge-montaj">Başlat</span>
+                </div>
+                <span class="tx-chevron" aria-hidden="true">›</span>
+              </div>
+            </button>`).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Montaj bekleyen iş yok</div></div>`}
+        `;
       }
 
+      /* TAB 3: İŞ EMİRLERİ */
       function renderEmirler() {
-        const f = state.emirFilter || 'ACIK', q = toTrLower(state.search).trim();
+        const f = state.emirFilter || 'ACIK';
+        const q = toTrLower(state.search).trim();
+
         const filtered = state.emirler.filter(e => {
           const d = String(e.Durum || '').trim();
           if (f === 'ACIK' && !isImalatOpenDurum(d)) return false;
           if (f === 'MONTAJ' && !isMontajDurum(d)) return false;
           if (f === 'BITTI' && d !== 'Bitti') return false;
           if (!q) return true;
-          return toTrLower(e.Urun_Kodu).includes(q) || toTrLower(e.Urun_Adi).includes(q) || toTrLower(e.Is_Emri_No).includes(q) || toTrLower(e.Hat).includes(q);
+          return (
+            toTrLower(e.Urun_Kodu).includes(q) ||
+            toTrLower(e.Urun_Adi).includes(q) ||
+            toTrLower(e.Is_Emri_No).includes(q) ||
+            toTrLower(e.Hat).includes(q)
+          );
         });
-        return `<section class="hero-card"><div class="hero-card-header-row"><span class="hero-kicker">İŞ EMİRLERİ DEFTERİ</span><div class="hero-top-actions"><span class="hero-done-badge num">${filtered.length} Kayıt</span><button type="button" class="hero-more-btn" data-action="open-menu">${moreSvg()}</button></div></div>
-          <div class="defter-search-box"><svg class="defter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="emir-search-input" type="search" class="defter-search-input" placeholder="Stok kodu, ürün veya iş emri ara..." value="${escapeHtml(state.search)}" />${state.search ? '<button type="button" class="search-clear" id="emir-search-clear">×</button>' : ''}</div>
-          <div class="period-pills">
-            <button type="button" class="week-pill ${f === 'ACIK' ? 'active' : ''}" data-action="filter-emir" data-f="ACIK"><span class="wp-title">Açık</span><span class="wp-dates">İmalat</span></button>
-            <button type="button" class="week-pill ${f === 'MONTAJ' ? 'active' : ''}" data-action="filter-emir" data-f="MONTAJ"><span class="wp-title">Montaj</span><span class="wp-dates">Aktif</span></button>
-            <button type="button" class="week-pill ${f === 'BITTI' ? 'active' : ''}" data-action="filter-emir" data-f="BITTI"><span class="wp-title">Bitti</span><span class="wp-dates">Geçmiş</span></button>
-            <button type="button" class="week-pill ${f === 'TUMU' ? 'active' : ''}" data-action="filter-emir" data-f="TUMU"><span class="wp-title">Tümü</span><span class="wp-dates">Hepsi</span></button>
-          </div></section>
-          ${filtered.length ? `<div class="tx-list-card">${filtered.map(e => `<button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}"><div class="min-w-0"><div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div><div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div></div><div class="tx-row-right"><div class="tx-qty-stack"><div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div><span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span></div><span class="tx-chevron">›</span></div></button>`).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">🔍</div>Kayıt bulunamadı.</div>`}`;
+
+        const grouped = new Map();
+        filtered.forEach(e => {
+          const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
+          if (!grouped.has(hat)) grouped.set(hat, []);
+          grouped.get(hat).push(e);
+        });
+
+        const sortedHats = Array.from(grouped.keys()).sort((a, b) => {
+          const ia = HATLAR.indexOf(a);
+          const ib = HATLAR.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b, 'tr');
+        });
+
+        const listHtml = filtered.length
+          ? sortedHats.map(hat => {
+              const items = grouped.get(hat);
+              const icon = HAT_ICONS[hat] || '⚙️';
+              return `
+                <div class="section-header">
+                  <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
+                  <span class="section-cnt num">${items.length} iş</span>
+                </div>
+                <div class="tx-list-card">${items.map(e => `
+                  <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                    <div class="min-w-0">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                    </div>
+                    <div class="tx-row-right">
+                      <div class="tx-qty-stack">
+                        <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                        <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                      </div>
+                      <span class="tx-chevron" aria-hidden="true">›</span>
+                    </div>
+                  </button>`).join('')}</div>
+              `;
+            }).join('')
+          : `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Kayıt bulunamadı</div>Arama veya filtre kriterinizi değiştirin.</div>`;
+
+        return `
+          <section class="hero-card">
+            <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
+            <div class="hero-card-header-row">
+              <span class="hero-kicker">İŞ EMİRLERİ DEFTERİ</span>
+              <div class="hero-top-actions">
+                <button type="button" class="hero-pill-btn ${isAdmin() ? '' : 'is-operator'}" data-action="switch-user" title="Kullanıcı Değiştir">
+                  ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
+                </button>
+                <span class="hero-done-badge num">${filtered.length} Kayıt</span>
+                <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
+              </div>
+            </div>
+            <div class="defter-search-box">
+              <svg class="defter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="emir-search-input" type="search" class="defter-search-input" placeholder="Stok kodu, ürün veya iş emri ara..." value="${escapeHtml(state.search)}" />
+              ${state.search ? '<button type="button" class="search-clear" id="emir-search-clear" aria-label="Aramayı temizle">×</button>' : ''}
+            </div>
+            <div class="period-pills">
+              <button type="button" class="week-pill ${f === 'ACIK' ? 'active' : ''}" data-action="filter-emir" data-f="ACIK"><span class="wp-title">Açık</span><span class="wp-dates">İmalat</span></button>
+              <button type="button" class="week-pill ${f === 'MONTAJ' ? 'active' : ''}" data-action="filter-emir" data-f="MONTAJ"><span class="wp-title">Montaj</span><span class="wp-dates">Aktif</span></button>
+              <button type="button" class="week-pill ${f === 'BITTI' ? 'active' : ''}" data-action="filter-emir" data-f="BITTI"><span class="wp-title">Bitti</span><span class="wp-dates">Geçmiş</span></button>
+              <button type="button" class="week-pill ${f === 'TUMU' ? 'active' : ''}" data-action="filter-emir" data-f="TUMU"><span class="wp-title">Tümü</span><span class="wp-dates">Hepsi</span></button>
+            </div>
+          </section>
+          ${listHtml}
+        `;
       }
 
+      /* ANA RENDER */
       function render() {
         const main = document.getElementById('main-content');
         if (!main) return;
-        const navMap = { imalat: document.getElementById('nav-imalat'), montaj: document.getElementById('nav-montaj'), emirler: document.getElementById('nav-emirler'), yeni_emir: document.getElementById('nav-smart-action') };
+
+        const navMap = {
+          imalat: document.getElementById('nav-imalat'),
+          montaj: document.getElementById('nav-montaj'),
+          emirler: document.getElementById('nav-emirler'),
+          yeni_emir: document.getElementById('nav-smart-action')
+        };
         Object.keys(navMap).forEach(k => {
-          const btn = navMap[k]; if (!btn) return;
-          btn.classList.toggle('is-disabled', isLoggedIn() && !hasPermission(k));
-          if (k !== 'yeni_emir') btn.classList.toggle('active', state.tab === k);
+          const btn = navMap[k];
+          if (!btn) return;
+          const allowed = !isLoggedIn() || hasPermission(k);
+          btn.classList.toggle('is-disabled', !allowed);
+          if (k !== 'yeni_emir') {
+            btn.classList.toggle('active', state.tab === k);
+          }
         });
-        main.innerHTML = state.tab === 'montaj' ? renderMontaj() : (state.tab === 'emirler' ? renderEmirler() : renderImalat());
+
+        if (isLoggedIn() && !hasPermission(state.tab)) {
+          state.tab = ['imalat', 'montaj', 'emirler'].find(k => hasPermission(k)) || 'imalat';
+        }
+
+        let html = '';
+        if (state.tab === 'montaj') html = renderMontaj();
+        else if (state.tab === 'emirler') html = renderEmirler();
+        else html = renderImalat();
+
+        main.innerHTML = html;
         saveUi();
+        const pill = main.querySelector('#imalat-hat-pills .hat-tab-btn.active');
+        if (pill) pill.parentElement.scrollLeft = pill.offsetLeft - (pill.parentElement.clientWidth - pill.clientWidth) / 2;
+
         const searchEl = document.getElementById('emir-search-input');
         const clearEl = document.getElementById('emir-search-clear');
-        if (clearEl) clearEl.onclick = () => { state.search = ''; render(); };
-        if (searchEl) searchEl.oninput = (ev) => { state.search = ev.target.value; render(); };
+        if (clearEl) clearEl.onclick = () => {
+          state.search = ''; render();
+          document.getElementById('emir-search-input').focus();
+        };
+        if (searchEl) {
+          searchEl.oninput = (ev) => {
+            state.search = ev.target.value;
+            render();
+            const restored = document.getElementById('emir-search-input');
+            if (restored) {
+              restored.focus();
+              const len = restored.value.length;
+              try { restored.setSelectionRange(len, len); } catch (_) {}
+            }
+          };
+        }
       }
 
+      /* SLIDE PAGE: DETAY & AKSİYONLAR */
       function openDetailModal(id) {
         const e = state.emirler.find(x => String(x.ID) === String(id));
         if (!e) return;
         const d = String(e.Durum || '').trim();
         document.getElementById('detail-modal-title').textContent = e.Urun_Kodu || e.Is_Emri_No || 'İş Emri';
-        const savedAdimlar = parseAdimlarObj(e.Adimlar);
-        const imalatSum = isImalatOpenDurum(d) ? getIstasyonSummary(e) : null;
 
-        const imalatIstasyonSection = imalatSum ? `
+        const montajSection = d === 'Montaj Bekliyor' ? `
           <div class="receipt-form-card">
-            <div class="form-label" style="margin-bottom:8px;">İmalat İş İstasyonları (${escapeHtml(e.Hat)})</div>
-            <div class="info-row"><span id="det-imalat-step-count">${imalatSum.doneCount} / ${imalatSum.total} istasyon tamamlandı</span><span id="det-step-status" role="status"></span></div>
-            ${imalatSum.rota.map(st => {
-              const stepData = (savedAdimlar.imalat && savedAdimlar.imalat[st.key]) || {};
-              const opVal = stepData.operator || imalatSum.defs[st.key] || '';
-              return `<div class="istasyon-row ${stepData.done ? 'checked' : ''}"><label class="istasyon-row-top"><input type="checkbox" class="det-imalat-cb" data-k="${escapeHtml(st.key)}" ${stepData.done ? 'checked' : ''} /><span class="checklist-item-title">${escapeHtml(st.title)}</span></label><input type="text" class="istasyon-op-input det-imalat-op" data-k="${escapeHtml(st.key)}" value="${escapeHtml(opVal)}" placeholder="Operatör adı" /></div>`;
-            }).join('')}
+            <div class="form-label">Montaj Hattı Seç ve Başlat</div>
+            <div style="display:grid;gap:8px;margin-top:6px;" id="detail-mhat-list">
+              ${MONTAJ_HATLAR.map(h => `<button type="button" class="btn-receipt-primary" data-mhat-start="${escapeHtml(h)}">🔧 ${escapeHtml(h)} — Başlat</button>`).join('')}
+            </div>
           </div>` : '';
 
         const finishSection = isImalatOpenDurum(d) ? `
           <div class="receipt-form-card">
-            <div class="receipt-field-group"><label class="form-label">Üretilen Miktar</label><input id="det-miktar" type="number" class="receipt-input num" min="0" value="${Number(e.Uretilecek_Miktar || 0)}" /></div>
-            <div class="receipt-field-group"><label class="form-label">Notlar</label><textarea id="det-not" class="receipt-textarea" rows="2">${escapeHtml(e.Notlar || '')}</textarea></div>
+            <div class="receipt-field-group">
+              <label class="form-label">Üretilen Miktar</label>
+              <input id="det-miktar" type="number" class="receipt-input num" min="0" value="${Number(e.Uretilecek_Miktar || 0)}" />
+              <div id="det-miktar-warn" class="qty-warn-strip hidden"></div>
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label">Notlar</label>
+              <textarea id="det-not" class="receipt-textarea" rows="2">${escapeHtml(e.Notlar || '')}</textarea>
+            </div>
             <div style="display:grid;gap:8px;">
               ${d === 'Bekliyor' ? `<button type="button" class="btn-receipt-primary" id="det-btn-baslat">▶ İmalatı Başlat</button>` : ''}
               <button type="button" class="${d === 'Bekliyor' ? 'btn-secondary' : 'btn-receipt-save'}" id="det-btn-montaj">🔧 Bitir ve Montaja Gönder</button>
@@ -1482,147 +2209,600 @@
             </div>
           </div>` : '';
 
+        let savedAdimlar = {};
+        try {
+          if (e.Adimlar && typeof e.Adimlar === 'string') savedAdimlar = JSON.parse(e.Adimlar);
+          else if (e.Adimlar && typeof e.Adimlar === 'object') savedAdimlar = e.Adimlar;
+        } catch (_) { savedAdimlar = {}; }
+
+        const montajFinishSection = d === 'Montajda' ? `
+          <div class="receipt-form-card">
+            <div class="form-label" style="margin-bottom:8px;">Montaj Kontrol Listesi</div>
+            <div class="info-row"><span id="det-step-count">${MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length} / ${MONTAJ_ADIMLARI.length} adım tamamlandı</span><span id="det-step-status" role="status"></span></div>
+            ${MONTAJ_ADIMLARI.map(m => {
+              const isChecked = Boolean(savedAdimlar[m.key]);
+              return `
+              <label class="checklist-item ${isChecked ? 'checked' : ''}">
+                <input type="checkbox" class="det-montaj-cb" data-step="${m.key}" ${isChecked ? 'checked' : ''} />
+                <div><div class="checklist-item-title">${m.title}</div><div class="checklist-item-sub">${m.desc}</div></div>
+              </label>`;
+            }).join('')}
+            <button type="button" class="btn-receipt-save" id="det-btn-mfinish" style="margin-top:6px;">✓ Montajı Tamamla / Kapat</button>
+          </div>` : '';
+
         document.getElementById('detail-modal-body').innerHTML = `
           <div class="receipt-form-card">
-            <div class="detail-hero-head"><div class="min-w-0"><div class="detail-hero-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div><div class="detail-hero-name">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-')}</div></div><span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span></div>
+            <div class="detail-hero-head">
+              <div class="min-w-0">
+                <div class="detail-hero-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div>
+                <div class="detail-hero-name">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-')}</div>
+              </div>
+              <span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span>
+            </div>
             <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || '-')}</span></div>
             <div class="info-row"><span>İmalat Hattı</span><span>${escapeHtml(e.Hat || '-')}</span></div>
             <div class="info-row"><span>Planlanan Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
+            ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
           </div>
-          ${imalatIstasyonSection}
           ${finishSection}
+          ${montajSection}
+          ${montajFinishSection}
           <button type="button" class="btn-whatsapp" id="det-btn-wa">💬 WhatsApp ile Paylaş</button>
-          ${hasPermission('silme') ? `<button type="button" class="btn-receipt-delete" id="det-btn-del">🗑️ İş Emrini Sil</button>` : ''}`;
+          ${hasPermission('silme') ? `<button type="button" class="btn-receipt-delete" id="det-btn-del">🗑️ İş Emrini Sil</button>` : ''}
+        `;
 
         openModal('detail-modal');
 
-        if (imalatSum) {
-          const saveImalatSteps = () => {
-            if (!savedAdimlar.imalat || typeof savedAdimlar.imalat !== 'object') savedAdimlar.imalat = {};
-            let cnt = 0, firstUndone = '';
-            imalatSum.rota.forEach(st => {
-              const cb = document.querySelector(`.det-imalat-cb[data-k="${st.key}"]`);
-              const op = document.querySelector(`.det-imalat-op[data-k="${st.key}"]`);
-              if (!cb || !op) return;
-              savedAdimlar.imalat[st.key] = { done: cb.checked, operator: op.value.trim() };
-              cb.closest('.istasyon-row').classList.toggle('checked', cb.checked);
-              if (cb.checked) cnt++; else if (!firstUndone) firstUndone = st.key;
-            });
-            e.Adimlar = JSON.stringify(savedAdimlar);
-            e.Mevcut_Istasyon = firstUndone;
-            saveCache();
-            document.getElementById('det-imalat-step-count').textContent = `${cnt} / ${imalatSum.total} istasyon tamamlandı`;
-            queueSteps(e.ID, savedAdimlar);
-            render();
+        const qtyInp = document.getElementById('det-miktar');
+        const qtyWarn = document.getElementById('det-miktar-warn');
+        if (qtyInp && qtyWarn) {
+          const planned = Number(e.Uretilecek_Miktar || 0);
+          const syncQtyWarn = () => {
+            const val = Number(qtyInp.value || 0);
+            if (planned > 0 && val !== planned) {
+              qtyWarn.textContent = `⚠️ Planlanan miktar ${planned} ad, girilen ${val} ad.`;
+              qtyWarn.classList.remove('hidden');
+            } else {
+              qtyWarn.classList.add('hidden');
+            }
           };
-          document.querySelectorAll('.det-imalat-cb, .det-imalat-op').forEach(el => el.onchange = saveImalatSteps);
+          qtyInp.oninput = syncQtyWarn;
         }
 
+        document.querySelectorAll('.det-montaj-cb').forEach(cb => {
+          cb.onchange = () => {
+            const lbl = cb.closest('.checklist-item');
+            if (lbl) lbl.classList.toggle('checked', cb.checked);
+            savedAdimlar[cb.dataset.step] = cb.checked;
+            e.Adimlar = JSON.stringify(savedAdimlar);
+            saveCache();
+            document.getElementById('det-step-count').textContent = `${MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length} / ${MONTAJ_ADIMLARI.length} adım tamamlandı`;
+            queueSteps(e.ID, savedAdimlar);
+          };
+        });
+
         document.getElementById('det-btn-wa').onclick = () => shareToWhatsApp(e);
-        if (document.getElementById('det-btn-baslat')) document.getElementById('det-btn-baslat').onclick = async (ev) => { if (await postAction({ action: 'baslat', ID: e.ID }, ev.target)) closeModal('detail-modal'); };
-        if (document.getElementById('det-btn-montaj')) document.getElementById('det-btn-montaj').onclick = async (ev) => { if (await finishEmir(e, 'Montaj Bekliyor', ev.currentTarget)) closeModal('detail-modal'); };
-        if (document.getElementById('det-btn-kapat')) document.getElementById('det-btn-kapat').onclick = async (ev) => { if (await finishEmir(e, 'Bitti', ev.currentTarget)) closeModal('detail-modal'); };
+        if (document.getElementById('det-btn-baslat')) {
+          document.getElementById('det-btn-baslat').onclick = async (ev) => {
+            const res = await postAction({ action: 'baslat', ID: e.ID }, ev.target);
+            if (res) closeModal('detail-modal');
+          };
+        }
+        if (document.getElementById('det-btn-montaj')) {
+          document.getElementById('det-btn-montaj').onclick = async (ev) => {
+            const res = await finishEmir(e, 'Montaj Bekliyor', ev.currentTarget);
+            if (res) closeModal('detail-modal');
+          };
+        }
+        if (document.getElementById('det-btn-kapat')) {
+          document.getElementById('det-btn-kapat').onclick = async (ev) => {
+            const res = await finishEmir(e, 'Bitti', ev.currentTarget);
+            if (res) closeModal('detail-modal');
+          };
+        }
+        if (document.getElementById('det-btn-mfinish')) {
+          document.getElementById('det-btn-mfinish').onclick = async (ev) => {
+            const btn = ev.currentTarget;
+            const done = MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length;
+            if (done < MONTAJ_ADIMLARI.length && !armConfirm(btn, `${done} / ${MONTAJ_ADIMLARI.length} adım işaretli. Kapatmak için tekrar dokunun`)) return;
+            const res = await postAction({ action: 'setDurum', ID: e.ID, Durum: 'Bitti' }, btn);
+            if (res) closeModal('detail-modal');
+          };
+        }
+        document.querySelectorAll('[data-mhat-start]').forEach(btn => {
+          btn.onclick = async () => {
+            const res = await postAction({
+              action: 'setDurum', ID: e.ID, Durum: 'Montajda',
+              Montaj_Hatti: btn.dataset.mhatStart, Montaj_Operator: getOperatorName()
+            }, btn);
+            if (res) closeModal('detail-modal');
+          };
+        });
         if (document.getElementById('det-btn-del')) {
+          let confirmDel = false;
+          let delTimer;
           document.getElementById('det-btn-del').onclick = async (ev) => {
-            if (!armConfirm(ev.currentTarget, '⚠️ Silmek için tekrar dokunun')) return;
-            if (await postAction({ action: 'deleteEmir', ID: e.ID, Is_Emri_No: e.Is_Emri_No || '' }, ev.currentTarget)) closeModal('detail-modal');
+            if (!confirmDel) {
+              confirmDel = true;
+              const btn = ev.currentTarget;
+              delTimer = setTimeout(() => {
+                confirmDel = false;
+                btn.className = 'btn-receipt-delete';
+                btn.textContent = '🗑️ İş Emrini Sil';
+              }, 4000);
+              ev.target.className = 'btn-danger-solid';
+              ev.target.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
+              return;
+            }
+            clearTimeout(delTimer);
+            const res = await postAction({ action: 'deleteEmir', ID: e.ID, Is_Emri_No: e.Is_Emri_No || '' }, ev.target);
+            if (res) { queue = queue.filter(q => q.payload.ID !== e.ID); saveQueue(); }
+            if (res) closeModal('detail-modal');
           };
         }
       }
 
+      /* SLIDE PAGE: YENİ İŞ EMRİ (TOPLU) */
       function openNewEmirModal() {
         if (!hasPermission('yeni_emir')) { showToast('Yeni iş emri açma yetkiniz bulunmuyor'); return; }
         state.bulkQueue = [];
+        const renderQueue = () => {
+          const listEl = document.getElementById('add-queue-list');
+          const submitBtn = document.getElementById('add-bulk-submit');
+          if (!listEl || !submitBtn) return;
+          submitBtn.textContent = `Tüm İş Emirlerini Aç (${state.bulkQueue.length} Ürün)`;
+          submitBtn.disabled = state.bulkQueue.length === 0;
+          if (!state.bulkQueue.length) {
+            listEl.innerHTML = `<div class="empty-state">Henüz ürün eklenmedi. Yukarıdan arayıp seçin.</div>`;
+            return;
+          }
+          listEl.innerHTML = state.bulkQueue.map((item, idx) => `
+            <div class="receipt-form-card" style="padding:12px;">
+              <div class="slide-page-row-between" style="margin-bottom:8px;">
+                <div><div class="tx-merchant">${escapeHtml(item.Urun_Kodu)}</div><div class="tx-meta">${escapeHtml(item.Urun_Adi || '-')}</div></div>
+                <button type="button" class="theme-toggle-btn" style="color:var(--danger);" data-rm="${idx}">✕ Sil</button>
+              </div>
+              <div style="display:grid;grid-template-columns:95px 1fr;gap:8px;">
+                <input type="number" min="1" class="receipt-input num" data-qty="${idx}" value="${item.Uretilecek_Miktar}" />
+                <select class="receipt-select" data-hat="${idx}">${HATLAR.map(h => `<option value="${escapeHtml(h)}" ${h === item.Hat ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}</select>
+              </div>
+            </div>`).join('');
+          listEl.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { state.bulkQueue.splice(Number(b.dataset.rm), 1); renderQueue(); });
+          listEl.querySelectorAll('[data-qty]').forEach(i => i.oninput = () => { state.bulkQueue[Number(i.dataset.qty)].Uretilecek_Miktar = Math.max(1, Number(i.value || 1)); });
+          listEl.querySelectorAll('[data-hat]').forEach(s => s.onchange = () => { state.bulkQueue[Number(s.dataset.hat)].Hat = s.value; });
+        };
+
         document.getElementById('add-modal-body').innerHTML = `
           <div class="receipt-form-card">
-            <div class="receipt-field-group"><label class="form-label">Hat</label><select id="add-hat" class="receipt-select">${HATLAR.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('')}</select></div>
-            <div class="receipt-field-group"><label class="form-label">Stok Kodu</label><input id="add-kod" type="text" class="receipt-input" placeholder="Örn: ÇP 405020 E" /></div>
-            <div class="receipt-field-group"><label class="form-label">Ürün Adı</label><input id="add-adi" type="text" class="receipt-input" placeholder="Ürün adı" /></div>
-            <div class="receipt-field-group"><label class="form-label">Miktar</label><input id="add-miktar" type="number" min="1" value="1" class="receipt-input num" /></div>
-            <div class="receipt-field-group"><label class="form-label">Not</label><textarea id="add-not" class="receipt-textarea" rows="2"></textarea></div>
-            <button type="button" class="btn-receipt-save" id="add-submit">İş Emrini Aç</button>
-          </div>`;
+            <div class="receipt-field-group ac-wrapper" style="margin-bottom:0;">
+              <label class="form-label">Katalogdan Ürün Ara & Listeye Ekle</label>
+              <input id="add-ac-input" type="text" class="receipt-input" autocomplete="off" placeholder="Örn: ÇP 405020 E veya ürün adı..." />
+              <div class="ac-list" id="add-ac-drop"></div>
+            </div>
+          </div>
+          <div class="section-header"><span class="section-kicker">Seçilen Ürünler</span></div>
+          <div id="add-queue-list" class="card-stack"></div>
+          <div class="receipt-form-card">
+            <div class="receipt-field-group" style="margin-bottom:0;">
+              <label class="form-label">Ortak Not (Opsiyonel)</label>
+              <textarea id="add-common-not" class="receipt-textarea" rows="2" placeholder="Opsiyonel not..."></textarea>
+            </div>
+          </div>
+          <button type="button" class="btn-receipt-save" id="add-bulk-submit" disabled>Tüm İş Emirlerini Aç (0 Ürün)</button>
+        `;
+        renderQueue();
         openModal('add-modal');
-        document.getElementById('add-submit').onclick = async (ev) => {
-          const Urun_Kodu = document.getElementById('add-kod').value.trim();
-          const Uretilecek_Miktar = Number(document.getElementById('add-miktar').value || 0);
-          if (!Urun_Kodu || Uretilecek_Miktar < 1) { showToast('Stok kodu ve miktar girin'); return; }
+
+        const inp = document.getElementById('add-ac-input');
+        const drop = document.getElementById('add-ac-drop');
+        inp.oninput = () => {
+          const q = toTrLower(inp.value).trim();
+          if (!q) { drop.classList.remove('open'); return; }
+          const m = state.katalog.filter(k => toTrLower(k.Stok_Kodu).includes(q) || toTrLower(k.Stok_Adi).includes(q)).slice(0, 12);
+          if (!m.length) { drop.classList.remove('open'); return; }
+          drop.innerHTML = m.map((k, i) => `<div class="ac-item" data-i="${i}"><div><div class="ac-item-code">${escapeHtml(k.Stok_Kodu)}</div><div class="ac-item-name">${escapeHtml(k.Stok_Adi || '-')}</div></div><span class="badge badge-basladi">${escapeHtml(k.Varsayilan_Hat || 'Seri İmalat')}</span></div>`).join('');
+          drop.classList.add('open');
+          drop.querySelectorAll('.ac-item').forEach(el => el.onclick = () => {
+            const c = m[Number(el.dataset.i)];
+            const kod = c.Stok_Kodu || '';
+            const hat = HATLAR.includes(c.Varsayilan_Hat) ? c.Varsayilan_Hat : HATLAR[0];
+            const existing = state.bulkQueue.find(q => q.Urun_Kodu === kod && q.Hat === hat);
+            if (existing) {
+              existing.Uretilecek_Miktar = Number(existing.Uretilecek_Miktar || 1) + 1;
+              showToast(`${kod} miktarı +1 artırıldı (${existing.Uretilecek_Miktar} ad)`);
+            } else {
+              state.bulkQueue.push({
+                Urun_Kodu: kod, Urun_Adi: c.Stok_Adi || '',
+                Hat: hat,
+                Uretilecek_Miktar: 1
+              });
+            }
+            inp.value = ''; drop.classList.remove('open'); renderQueue();
+          });
+        };
+
+        document.getElementById('add-bulk-submit').onclick = async (ev) => {
           const res = await postAction({
-            action: 'addEmir', Hat: document.getElementById('add-hat').value, Urun_Kodu,
-            Urun_Adi: document.getElementById('add-adi').value.trim(), Uretilecek_Miktar,
-            Notlar: document.getElementById('add-not').value.trim()
+            action: 'bulkCreateEmir',
+            Notlar: document.getElementById('add-common-not').value.trim(),
+            emirler: state.bulkQueue
           }, ev.target);
           if (res) closeModal('add-modal');
         };
       }
 
+      /* SLIDE PAGE: AYARLAR & MENÜ */
       function openMenuModal() {
         const isDark = state.theme === 'dark';
         const admin = isAdmin();
+        const activeUser = getActiveUser();
+
+        const userOptions = ['<option value="__NEW__">+ Yeni Kullanıcı Ekle</option>']
+          .concat(state.kullanicilar.map(u => `<option value="${escapeHtml(u.Kullanici_Adi)}">👤 ${escapeHtml(u.Kullanici_Adi)}</option>`));
+
         document.getElementById('menu-modal-body').innerHTML = `
           <div class="receipt-form-card">
             <div class="slide-page-row-between">
-              <div><div class="tx-merchant">${admin ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}</div><div class="tx-meta">${admin ? 'Tam yetkili yönetici oturumu' : 'Kullanıcı oturumu'}</div></div>
+              <div>
+                <div class="tx-merchant">${admin ? '🔓 Admin' : `👤 ${escapeHtml(activeUser ? activeUser.Kullanici_Adi : getOperatorName() || 'Operatör')}`}</div>
+                <div class="tx-meta">${admin ? 'Tam yetkili yönetici oturumu' : 'Kullanıcı oturumu'}</div>
+              </div>
               <button type="button" class="theme-toggle-btn" style="color:var(--danger);" id="cfg-logout-all">Çıkış Yap</button>
             </div>
           </div>
+
           <div class="receipt-form-card">
             <div class="slide-page-row-between">
               <div><div class="tx-merchant">Görünüm Teması</div><div class="tx-meta">${isDark ? 'Karanlık tema aktif' : 'Aydınlık tema aktif'}</div></div>
               <button type="button" class="theme-toggle-btn" id="menu-btn-theme">${isDark ? '☀️ Aydınlık' : '🌙 Karanlık'}</button>
             </div>
           </div>
-          ${admin ? `<div class="receipt-form-card"><div class="receipt-field-group"><label class="form-label">Sunucu Bağlantı Adresi</label><input id="cfg-url" type="url" class="receipt-input" value="${escapeHtml(state.apiUrl)}" /></div><button type="button" class="btn-receipt-save" id="cfg-save-btn">Bağlantıyı Kaydet</button></div>` : ''}
-          <button type="button" class="btn-secondary" id="cfg-refresh-btn">↻ Verileri Şimdi Yenile</button>`;
+
+          ${admin ? `
+          <div class="receipt-form-card">
+            <div class="section-header" style="margin-top:0;">
+              <span class="section-kicker">Kullanıcı & Modül Yetkileri</span>
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="perm-user-select">Düzenlenecek Kullanıcı</label>
+              <select id="perm-user-select" class="receipt-select">${userOptions.join('')}</select>
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="perm-user-name">Kullanıcı Adı</label>
+              <input id="perm-user-name" type="text" class="receipt-input" placeholder="Örn: Ahmet Yılmaz" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="perm-user-pin">PIN / Şifre</label>
+              <input id="perm-user-pin" type="text" inputmode="numeric" class="receipt-input" placeholder="Örn: 1234" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" style="margin-bottom:8px;">Kullanabileceği Modüller</label>
+              <div id="perm-modules-list">
+                ${MODULLER.map(m => `
+                  <label class="checklist-item" data-mod-label="${m.key}">
+                    <input type="checkbox" class="perm-mod-cb" value="${m.key}" />
+                    <div>
+                      <div class="checklist-item-title">${m.title}</div>
+                      <div class="checklist-item-sub">${m.desc}</div>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div style="display:grid;gap:8px;">
+              <button type="button" class="btn-receipt-save" id="perm-save-btn">Yetkileri Kaydet</button>
+              <button type="button" class="btn-receipt-delete hidden" id="perm-delete-btn">🗑️ Kullanıcıyı Sil</button>
+            </div>
+          </div>
+
+          <div class="receipt-form-card">
+            <div class="receipt-field-group">
+              <label class="form-label">Sunucu Bağlantı Adresi (Sadece Admin)</label>
+              <input id="cfg-url" type="url" class="receipt-input" value="${escapeHtml(state.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <button type="button" class="btn-receipt-save" id="cfg-save-btn">Bağlantıyı Kaydet ve Yenile</button>
+          </div>` : ''}
+
+          <button type="button" class="btn-secondary" id="cfg-refresh-btn">↻ Verileri Şimdi Yenile</button>
+        `;
         openModal('menu-modal');
+
         document.getElementById('cfg-logout-all').onclick = logoutAll;
-        document.getElementById('menu-btn-theme').onclick = () => { state.theme = isDark ? 'light' : 'dark'; localStorage.setItem(STORAGE_KEYS.THEME, state.theme); applyTheme(); openMenuModal(); render(); };
-        if (admin) document.getElementById('cfg-save-btn').onclick = async () => { state.apiUrl = document.getElementById('cfg-url').value.trim(); localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl); closeModal('menu-modal'); await fetchData(); };
+        document.getElementById('menu-btn-theme').onclick = () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+          applyTheme(); openMenuModal(); render();
+        };
+
+        if (admin) {
+          const selUser = document.getElementById('perm-user-select');
+          const inpName = document.getElementById('perm-user-name');
+          const inpPin = document.getElementById('perm-user-pin');
+          const delBtn = document.getElementById('perm-delete-btn');
+          const cbs = Array.from(document.querySelectorAll('.perm-mod-cb'));
+
+          const syncCheckStyles = () => {
+            cbs.forEach(cb => {
+              const lbl = cb.closest('.checklist-item');
+              if (lbl) lbl.classList.toggle('checked', cb.checked);
+            });
+          };
+          cbs.forEach(cb => cb.onchange = syncCheckStyles);
+
+          const loadSelectedUser = () => {
+            const val = selUser.value;
+            if (val === '__NEW__') {
+              inpName.value = '';
+              inpName.readOnly = false;
+              inpPin.value = '';
+              delBtn.classList.add('hidden');
+              cbs.forEach(cb => { cb.checked = ['imalat', 'montaj', 'emirler'].includes(cb.value); });
+              syncCheckStyles();
+              return;
+            }
+            const u = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(val));
+            if (!u) return;
+            inpName.value = u.Kullanici_Adi || '';
+            inpName.readOnly = true;
+            inpPin.value = '';
+            inpPin.placeholder = 'Değiştirmek için yeni PIN';
+            delBtn.classList.remove('hidden');
+            const raw = String(u.Yetkiler || '').trim();
+            const allowed = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : MODULLER.map(m => m.key);
+            cbs.forEach(cb => { cb.checked = allowed.includes(cb.value); });
+            syncCheckStyles();
+          };
+
+          selUser.onchange = loadSelectedUser;
+          loadSelectedUser();
+
+          document.getElementById('perm-save-btn').onclick = async (ev) => {
+            const ad = inpName.value.trim();
+            const pin = inpPin.value.trim();
+            if (!ad) { showToast('Kullanıcı adı girin'); return; }
+            if (!pin && selUser.value === '__NEW__') { showToast('PIN / Şifre girin'); return; }
+            const yetkiler = cbs.filter(cb => cb.checked).map(cb => cb.value);
+            const res = await postAction({
+              action: 'saveKullanici',
+              Kullanici_Adi: ad,
+              PIN: pin,
+              Yetkiler: yetkiler,
+              Durum: 'Aktif'
+            }, ev.target);
+            if (res) openMenuModal();
+          };
+
+          let confirmUserDel = false;
+          delBtn.onclick = async (ev) => {
+            const ad = inpName.value.trim();
+            if (!ad) return;
+            if (!confirmUserDel) {
+              confirmUserDel = true;
+              ev.target.className = 'btn-danger-solid';
+              ev.target.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
+              return;
+            }
+            const res = await postAction({ action: 'deleteKullanici', Kullanici_Adi: ad }, ev.target);
+            if (res) openMenuModal();
+          };
+
+          document.getElementById('cfg-save-btn').onclick = async () => {
+            state.apiUrl = document.getElementById('cfg-url').value.trim();
+            localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
+            closeModal('menu-modal');
+            await fetchData();
+          };
+        }
+
         document.getElementById('cfg-refresh-btn').onclick = async () => { closeModal('menu-modal'); await fetchData(); };
       }
 
-      document.addEventListener('click', async (e) => {
+      /* Global Click Delegation */
+      document.addEventListener('click', (e) => {
         const el = e.target.closest('[data-action]');
         if (!el) return;
         const act = el.dataset.action;
-        if (act === 'switch-tab') { state.tab = el.dataset.tab; render(); }
-        else if (act === 'select-imalat-hat') { state.selectedHat = el.dataset.hat; state.sortModeHat = null; render(); }
-        else if (act === 'filter-imalat-durum') { state.selectedImalatDurum = el.dataset.durum; render(); }
-        else if (act === 'open-mhat') { state.selectedMontajHat = el.dataset.mhat; render(); }
-        else if (act === 'back-montaj-hats') { state.selectedMontajHat = null; render(); }
-        else if (act === 'filter-emir') { state.emirFilter = el.dataset.f; render(); }
-        else if (act === 'open-detail') { openDetailModal(el.dataset.id); }
-        else if (act === 'open-new-emir') { openNewEmirModal(); }
-        else if (act === 'open-menu') { openMenuModal(); }
-        else if (act === 'switch-user') { showLoginScreen(); }
-        else if (act === 'toggle-sort') { state.sortModeHat = el.dataset.hat; render(); }
-        else if (act === 'save-sort') {
-          const hat = el.dataset.hat;
-          const items = sortBySiraNo(state.emirler.filter(x => String(x.Hat || '').trim() === hat && isImalatOpenDurum(x.Durum))).map((item, i) => ({ ID: item.ID, Sira_No: i + 1 }));
-          state.sortModeHat = null;
-          await postAction({ action: 'reorderEmirler', items });
-          render();
-        } else if (act === 'move-emir') {
-          e.stopPropagation();
-          const hat = el.dataset.hat, id = el.dataset.id, dir = Number(el.dataset.dir);
-          const list = sortBySiraNo(state.emirler.filter(x => String(x.Hat || '').trim() === hat && isImalatOpenDurum(x.Durum)));
-          const idx = list.findIndex(x => String(x.ID) === String(id)), targetIdx = idx + dir;
-          if (idx >= 0 && targetIdx >= 0 && targetIdx < list.length) {
-            const tmp = list[idx]; list[idx] = list[targetIdx]; list[targetIdx] = tmp;
-            list.forEach((item, i) => { item.Sira_No = i + 1; });
-            saveCache(); render();
+        if (act === 'switch-tab') {
+          if (!hasPermission(el.dataset.tab)) {
+            showToast('Bu modüle erişim yetkiniz yok');
+            return;
           }
-        } else if (act === 'close-modal') { closeModal(el.dataset.modal); }
+          if (state.tab === el.dataset.tab) { state.selectedHat = 'TUMU'; state.selectedMontajHat = null; }
+          state.tab = el.dataset.tab;
+          render();
+        } else if (act === 'select-imalat-hat' || act === 'open-hat') {
+          if (state.tab === 'imalat' && document.getElementById('imalat-pager-track')) {
+            syncImalatPagerUI(el.dataset.hat, true);
+          } else {
+            state.selectedHat = el.dataset.hat;
+            render();
+          }
+        } else if (act === 'back-imalat-hats') {
+          state.selectedHat = 'TUMU'; render();
+        } else if (act === 'filter-imalat-durum') {
+          state.selectedImalatDurum = el.dataset.durum; render();
+        } else if (act === 'open-mhat') {
+          state.selectedMontajHat = el.dataset.mhat; render();
+        } else if (act === 'back-montaj-hats') {
+          state.selectedMontajHat = null; render();
+        } else if (act === 'filter-emir') {
+          state.emirFilter = el.dataset.f; render();
+        } else if (act === 'open-detail') {
+          openDetailModal(el.dataset.id);
+        } else if (act === 'open-new-emir') {
+          openNewEmirModal();
+        } else if (act === 'open-menu') {
+          openMenuModal();
+        } else if (act === 'switch-user') {
+          showLoginScreen();
+        } else if (act === 'close-modal') {
+          closeModal(el.dataset.modal);
+        }
       });
 
+      /* Pull-to-refresh */
+      (function initPTR() {
+        const app = document.getElementById('app');
+        const ind = document.getElementById('ptr-indicator');
+        const txt = document.getElementById('ptr-text');
+        const spinner = ind ? ind.querySelector('.ptr-spinner') : null;
+        if (!app || !ind || !txt) return;
+
+        const START_THRESHOLD = 16;
+        const TRIGGER_THRESHOLD = 110;
+        let startY = 0;
+        let currentDy = 0;
+        let pulling = false;
+        let refreshing = false;
+
+        function resetPTR() {
+          pulling = false;
+          currentDy = 0;
+          ind.style.height = '0px';
+          ind.classList.remove('is-visible', 'is-spinning');
+          if (spinner) spinner.style.transform = 'rotate(0deg)';
+          txt.textContent = 'Yenilemek için aşağı çekin';
+        }
+
+        app.addEventListener('touchstart', (e) => {
+          if (refreshing || e.touches.length !== 1) return;
+          if (window.scrollY > 2) return;
+          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
+          startY = e.touches[0].clientY;
+          currentDy = 0;
+          pulling = true;
+        }, { passive: true });
+
+        app.addEventListener('touchmove', (e) => {
+          if (!pulling || refreshing) return;
+          if (window.scrollY > 2) { resetPTR(); return; }
+          const dy = e.touches[0].clientY - startY;
+          if (dy <= START_THRESHOLD) {
+            currentDy = 0;
+            ind.style.height = '0px';
+            ind.classList.remove('is-visible');
+            return;
+          }
+          currentDy = dy;
+          const clamped = Math.min(72, (dy - START_THRESHOLD) * 0.65);
+          ind.style.height = `${Math.round(clamped)}px`;
+          ind.classList.add('is-visible');
+          if (spinner) spinner.style.transform = `rotate(${Math.min(360, (dy - START_THRESHOLD) * 3)}deg)`;
+          txt.textContent = dy >= TRIGGER_THRESHOLD ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
+        }, { passive: true });
+
+        const finishPTR = async () => {
+          if (!pulling || refreshing) return;
+          const shouldRefresh = currentDy >= TRIGGER_THRESHOLD;
+          pulling = false;
+          if (!shouldRefresh) {
+            resetPTR();
+            return;
+          }
+          refreshing = true;
+          ind.style.height = '44px';
+          ind.classList.add('is-visible', 'is-spinning');
+          txt.textContent = 'Yenileniyor...';
+          try {
+            await fetchData(false);
+          } finally {
+            refreshing = false;
+            resetPTR();
+          }
+        };
+
+        app.addEventListener('touchend', finishPTR, { passive: true });
+        app.addEventListener('touchcancel', resetPTR, { passive: true });
+      })();
+
+      /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma (FotMob Tarzı Pager) */
+      (function initImalatSwipe() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        let sx = 0, sy = 0, dx = 0, tracking = false, isHoriz = null;
+        let startPct = 0, viewportW = 1, curIdx = 0;
+
+        app.addEventListener('touchstart', (e) => {
+          if (state.tab !== 'imalat' || e.touches.length !== 1) return;
+          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
+          if (e.target.closest('#imalat-hat-pills')) return;
+
+          const track = document.getElementById('imalat-pager-track');
+          const zone = document.getElementById('imalat-swipe-zone');
+          if (!track || !zone) return;
+
+          const hatOptions = ['TUMU'].concat(HATLAR);
+          curIdx = Math.max(0, hatOptions.indexOf(state.selectedHat || 'TUMU'));
+          startPct = -curIdx * 100;
+          viewportW = Math.max(1, zone.clientWidth);
+
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          dx = 0;
+          isHoriz = null;
+          tracking = true;
+        }, { passive: true });
+
+        app.addEventListener('touchmove', (e) => {
+          if (!tracking || state.tab !== 'imalat') return;
+          const track = document.getElementById('imalat-pager-track');
+          if (!track) return;
+
+          const curX = e.touches[0].clientX;
+          const curY = e.touches[0].clientY;
+          dx = curX - sx;
+          const dy = curY - sy;
+
+          if (isHoriz === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            isHoriz = Math.abs(dx) > Math.abs(dy);
+            if (!isHoriz) { tracking = false; return; }
+          }
+
+          if (isHoriz) {
+            const hatOptions = ['TUMU'].concat(HATLAR);
+            let dragPct = (dx / viewportW) * 100;
+            if ((curIdx === 0 && dragPct > 0) || (curIdx === hatOptions.length - 1 && dragPct < 0)) {
+              dragPct *= 0.25;
+            }
+            track.classList.add('is-dragging');
+            track.style.transform = `translate3d(${startPct + dragPct}%, 0, 0)`;
+          }
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!tracking || state.tab !== 'imalat') return;
+          tracking = false;
+          const track = document.getElementById('imalat-pager-track');
+          if (!track || !isHoriz) return;
+
+          const hatOptions = ['TUMU'].concat(HATLAR);
+          const threshold = Math.min(75, viewportW * 0.18);
+          let nextIdx = curIdx;
+          if (dx < -threshold && curIdx < hatOptions.length - 1) nextIdx = curIdx + 1;
+          else if (dx > threshold && curIdx > 0) nextIdx = curIdx - 1;
+
+          syncImalatPagerUI(hatOptions[nextIdx], true);
+        };
+
+        app.addEventListener('touchend', finishSwipe, { passive: true });
+        app.addEventListener('touchcancel', finishSwipe, { passive: true });
+      })();
+
+      /* Login Events */
       document.getElementById('login-submit-btn').onclick = handleLoginSubmit;
       document.getElementById('login-cancel-btn').onclick = hideLoginScreen;
-      document.getElementById('login-pin-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') handleLoginSubmit(); });
+      document.getElementById('login-pin-input').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') handleLoginSubmit();
+      });
 
+      /* Init */
       applyTheme();
       loadCache();
       render();
-      if (!isLoggedIn()) showLoginScreen();
+      if (!isLoggedIn()) {
+        showLoginScreen();
+      }
       if (state.apiUrl) fetchData(true);
     })();
   </script>
