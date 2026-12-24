@@ -265,26 +265,6 @@
     .ptr-indicator.is-spinning .ptr-spinner { animation: ptrSpin 0.7s linear infinite; }
     @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* Banner */
-    .data-banner {
-      display: flex;
-      width: 100%;
-      min-height: 44px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding: 8px 14px;
-      border: 1px solid var(--brand-blue-border);
-      border-radius: 12px;
-      background: var(--brand-blue-soft);
-      color: var(--brand-blue-text);
-      font: 700 12.5px/1.35 "Inter", sans-serif;
-      text-align: left;
-      cursor: pointer;
-    }
-    .data-banner b { white-space: nowrap; text-decoration: underline; }
-
     /* Hero Card */
     .hero-card {
       position: relative;
@@ -351,11 +331,6 @@
       white-space: nowrap;
     }
     .hero-pill-btn:hover { background: var(--hero-pill-bg); }
-    .hero-pill-btn.is-operator {
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-muted);
-    }
     .hero-more-btn {
       width: 34px;
       height: 34px;
@@ -376,13 +351,6 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
-    }
-    .hero-rem-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--hero-label-blue);
-      margin-bottom: 3px;
     }
     .hero-amount {
       font-size: 32px;
@@ -482,7 +450,6 @@
       color: var(--text-primary);
       box-shadow: 0 1px 4px rgba(7, 33, 70, 0.10);
     }
-    /* FotMob tarzı canlı yatay kaydırma şeridi */
     .imalat-pager-viewport {
       width: 100%;
       overflow: hidden;
@@ -724,7 +691,6 @@
     .tx-chevron { color: var(--text-subtle); font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.7; }
     .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
     .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-amount { font-size: 14px; font-weight: 800; color: var(--brand-blue); }
     .section-cnt { font-size: 12px; font-weight: 700; color: var(--text-subtle); }
     .hero-admin-link {
       appearance: none;
@@ -1085,10 +1051,8 @@
     }
     body.modal-scroll-locked { overflow: hidden !important; }
     .slide-page-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
+    .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
     .defter-search-input::-webkit-search-cancel-button { display: none; }
-  
-    /* Faz 2: hizalama, dokunma alanı, derinlik */
     .tx-row, .tx-row-right { align-items: baseline; }
     .tx-chevron { align-self: center; }
     .tx-merchant, .detail-hero-code, .hero-amount { line-height: 1.25; }
@@ -1100,7 +1064,7 @@
     .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
     .pager-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--border-input); transition: width .2s; }
     .pager-dots i.active { width: 16px; background: var(--brand-blue); }
-      #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
+    #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
     #queue-badge[hidden] { display: none; }
   </style>
 </head>
@@ -1294,7 +1258,10 @@
         const fresh = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(active.Kullanici_Adi));
         const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || '');
         if (!raw) return true;
-        return String(raw).split(',').map(s => s.trim()).filter(Boolean).includes(key);
+        const perms = String(raw).split(',').map(s => s.trim()).filter(Boolean);
+        // Eski e-tablo yetki anahtarları ile uyumluluk
+        if (key === 'emirler' && (perms.includes('tum_emirler') || perms.includes('kapanmis_emirler'))) return true;
+        return perms.includes(key);
       }
 
       function isMontajDurum(d) {
@@ -1686,7 +1653,7 @@
         const no = e.Is_Emri_No || e.ID || '-';
         const miktar = String(e.Durum || '').trim() === 'Bitti' && Number(e.Uretilen_Miktar || 0) > 0
           ? Number(e.Uretilen_Miktar || 0) : Number(e.Uretilecek_Miktar || 0);
-        const text = `*ÇETİNKAYA PANO - İŞ EMRİ*\n• İş Emri No: ${no}\n• Stok Kodu: ${e.Urun_Kodu || '-'}\n• Ürün: ${cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-'}\n• Miktar: ${miktar} Adet\n• Hat: ${e.Hat || '-'}\n• Durum: ${e.Durum || 'Bekliyor'}\n• Operatör: ${e.Montaj_Operator || getOperatorName() || '-'}`;
+        const text = `*ÇETİNKAYA PANO - İŞ EMRİ*\n• İş Emri No: ${no}\n• Stok Kodu: ${e.Urun_Kodu || '-'}\n• Ürün: ${cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-'}\n• Miktar: ${miktar} Adet\n• Hat: ${e.Hat || '-'}\n• Durum: ${e.Durum || 'Bekliyor'}${e.Termin_Tarihi ? `\n• Termin: ${e.Termin_Tarihi}` : ''}\n• Operatör: ${e.Montaj_Operator || getOperatorName() || '-'}`;
         if (navigator.share) { navigator.share({ title: 'Çetinkaya Pano İş Emri', text }).catch(() => {}); return; }
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       }
@@ -1803,7 +1770,7 @@
                 <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
                   <div class="min-w-0">
                     <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
                   </div>
                   <div class="tx-row-right">
                     <div class="tx-qty-stack">
@@ -2078,7 +2045,7 @@
                   <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
                     <div class="min-w-0">
                       <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
                     </div>
                     <div class="tx-row-right">
                       <div class="tx-qty-stack">
@@ -2242,6 +2209,8 @@
             <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || '-')}</span></div>
             <div class="info-row"><span>İmalat Hattı</span><span>${escapeHtml(e.Hat || '-')}</span></div>
             <div class="info-row"><span>Planlanan Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
+            ${e.Termin_Tarihi ? `<div class="info-row"><span>Termin Tarihi</span><span>${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</span></div>` : ''}
+            ${e.Mevcut_Istasyon ? `<div class="info-row"><span>Mevcut İstasyon</span><span>${escapeHtml(e.Mevcut_Istasyon)}</span></div>` : ''}
             ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
           </div>
           ${finishSection}
@@ -2383,6 +2352,10 @@
           <div class="section-header"><span class="section-kicker">Seçilen Ürünler</span></div>
           <div id="add-queue-list" class="card-stack"></div>
           <div class="receipt-form-card">
+            <div class="receipt-field-group">
+              <label class="form-label" for="add-common-termin">Termin Tarihi (Opsiyonel)</label>
+              <input id="add-common-termin" type="date" class="receipt-input" />
+            </div>
             <div class="receipt-field-group" style="margin-bottom:0;">
               <label class="form-label">Ortak Not (Opsiyonel)</label>
               <textarea id="add-common-not" class="receipt-textarea" rows="2" placeholder="Opsiyonel not..."></textarea>
@@ -2424,6 +2397,7 @@
         document.getElementById('add-bulk-submit').onclick = async (ev) => {
           const res = await postAction({
             action: 'bulkCreateEmir',
+            Termin: document.getElementById('add-common-termin').value.trim(),
             Notlar: document.getElementById('add-common-not').value.trim(),
             emirler: state.bulkQueue
           }, ev.target);
@@ -2715,7 +2689,7 @@
         app.addEventListener('touchcancel', resetPTR, { passive: true });
       })();
 
-      /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma (FotMob Tarzı Pager) */
+      /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma */
       (function initImalatSwipe() {
         const app = document.getElementById('app');
         if (!app) return;
