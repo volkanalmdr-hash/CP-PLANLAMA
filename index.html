@@ -299,6 +299,14 @@
       font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit; flex: 0 0 auto;
     }
     .ist-chip.active { background: var(--brand-blue); border-color: var(--brand-blue); color: #FFFFFF; }
+    .dot-progress {
+      display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-right: 6px;
+    }
+    .dot-progress i {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--border-input); display: inline-block;
+    }
+    .dot-progress i.done { background: var(--accent); }
+    .dot-progress i.curr { background: var(--brand-blue); }
     .sort-mode-btn {
       appearance: none; border: 1px solid var(--border-card); background: var(--bg-card);
       color: var(--text-primary); border-radius: 999px; padding: 4px 10px; min-height: 32px;
@@ -803,9 +811,10 @@
         emirler: [],
         katalog: [],
         kullanicilar: [],
-        selectedHat: 'TUMU',
+        imalatView: 'AUTO',
+        selectedHat: null,
         selectedImalatDurum: 'TUMU',
-        selectedIstasyon: 'TUMU',
+        selectedIstasyon: null,
         onlyMine: false,
         sortModeHat: null,
         selectedMontajHat: null,
@@ -1328,127 +1337,154 @@
 
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
 
-      /* TAB 1: İMALAT */
-      function getImalatDurumCounts(hatKey) {
-        const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const scoped = hatKey === 'TUMU'
-          ? allOpen
-          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
-        const basladiList = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı');
-        const bekliyorList = scoped.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-        const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
-        return {
-          total: scoped.length,
-          basladi: basladiList.length,
-          bekliyor: bekliyorList.length,
-          totalQty: sumQty(scoped),
-          basladiQty: sumQty(basladiList),
-          bekliyorQty: sumQty(bekliyorList)
-        };
+      /* TAB 1: İMALAT (Öneri 2 + 3: Operatör -> Bugünkü İşlerim | Admin -> Hat -> İstasyon -> İş) */
+      function renderDotProgress(doneCount, total, hasCurrent) {
+        let html = '<span class="dot-progress" aria-hidden="true">';
+        for (let i = 0; i < total; i++) {
+          const cls = i < doneCount ? 'done' : (hasCurrent && i === doneCount ? 'curr' : '');
+          html += `<i class="${cls}"></i>`;
+        }
+        return html + '</span>';
       }
-      function heroOf(c, durum) {
-        if (durum === 'BASLADI') return { qty: c.basladiQty, count: c.basladi };
-        if (durum === 'BEKLIYOR') return { qty: c.bekliyorQty, count: c.bekliyor };
-        return { qty: c.totalQty, count: c.total };
+
+      function renderOrderRow(e, idx, hat, inSort, itemsLen) {
+        const sum = getEmirIstasyonSummary(e);
+        return `
+          <div class="tx-row ${rowStatusClass(e.Durum)}" ${inSort ? '' : `data-action="open-detail" data-id="${escapeHtml(e.ID)}"`}>
+            <div class="min-w-0" style="flex:1;">
+              <div class="tx-merchant"><span class="sira-badge num">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+              <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+              ${sum ? `<div class="tx-ist-sub">${renderDotProgress(sum.doneCount, sum.total, !sum.current.allDone)}${escapeHtml(sum.current.title)}${sum.current.operator ? ` · 👤 ${escapeHtml(sum.current.operator)}` : ''}</div>` : ''}
+            </div>
+            <div class="tx-row-right">
+              ${inSort ? `
+                <div class="reorder-controls">
+                  <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hat)}" data-id="${escapeHtml(e.ID)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                  <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hat)}" data-id="${escapeHtml(e.ID)}" data-dir="1" ${idx === itemsLen - 1 ? 'disabled' : ''}>▼</button>
+                </div>
+              ` : `
+                <div class="tx-qty-stack">
+                  <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                  <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                </div>
+                <span class="tx-chevron" aria-hidden="true">›</span>
+              `}
+            </div>
+          </div>`;
       }
 
       function renderImalat() {
-        const hatOptions = ['TUMU'].concat(HATLAR);
-        const activeHat = hatOptions.includes(state.selectedHat) ? state.selectedHat : 'TUMU';
-        const activeIdx = Math.max(0, hatOptions.indexOf(activeHat));
-        const activeDurum = ['TUMU', 'BASLADI', 'BEKLIYOR'].includes(state.selectedImalatDurum) ? state.selectedImalatDurum : 'TUMU';
-
         const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const durumCounts = getImalatDurumCounts(activeHat);
-        const durumTitle = activeHat === 'TUMU' ? 'TÜM HATLAR DURUMU' : `${activeHat.toLocaleUpperCase('tr-TR')} DURUMU`;
-        const activeRota = HAT_ISTASYONLARI[activeHat] || null;
+        const view = state.imalatView === 'AUTO' ? (isAdmin() ? 'HATS' : 'MY_JOBS') : state.imalatView;
 
-        const buildHatContent = (hatKey) => {
-          let list = hatKey === 'TUMU'
-            ? allOpen
-            : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
-
-          if (activeDurum === 'BASLADI') {
-            list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
-          } else if (activeDurum === 'BEKLIYOR') {
-            list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-          }
-          if (state.onlyMine) {
-            list = list.filter(isAssignedToMe);
-          }
-          if (hatKey !== 'TUMU' && state.selectedIstasyon !== 'TUMU' && HAT_ISTASYONLARI[hatKey]) {
-            list = list.filter(e => {
-              const s = getEmirIstasyonSummary(e);
-              return s && s.current && s.current.key === state.selectedIstasyon;
-            });
-          }
-
-          if (!list.length) {
-            return `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu filtrede açık imalat iş emri bulunmuyor.</div>`;
-          }
-
-          const grouped = new Map();
-          list.forEach(e => {
-            const hat = String(e.Hat || 'Diğer').trim() || 'Diğer';
-            if (!grouped.has(hat)) grouped.set(hat, []);
-            grouped.get(hat).push(e);
-          });
-
-          const sortedHats = Array.from(grouped.keys()).sort((a, b) => {
-            const ia = HATLAR.indexOf(a);
-            const ib = HATLAR.indexOf(b);
-            if (ia !== -1 && ib !== -1) return ia - ib;
-            if (ia !== -1) return -1;
-            if (ib !== -1) return 1;
-            return a.localeCompare(b, 'tr');
-          });
-
-          return sortedHats.map(hat => {
-            const items = sortEmirlerByPriority(grouped.get(hat));
-            const icon = HAT_ICONS[hat] || '⚙️';
-            const inSort = isAdmin() && state.sortModeHat === hat;
-            return `
-              <div class="section-header">
-                <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="section-cnt num">${items.length} iş</span>
-                  ${isAdmin() ? `<button type="button" class="sort-mode-btn ${inSort ? 'active' : ''}" data-action="${inSort ? 'save-sort' : 'toggle-sort'}" data-hat="${escapeHtml(hat)}">${inSort ? '✓ Kaydet' : '↕ Sırala'}</button>` : ''}
+        // 1) OPERATÖR VARSAYILANI: BUGÜNKÜ İŞLERİM
+        if (view === 'MY_JOBS') {
+          const myJobs = sortEmirlerByPriority(allOpen.filter(isAssignedToMe));
+          const myQty = myJobs.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
+          return `
+            <section class="hero-card" style="padding:14px;">
+              <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
+              <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
+                <span class="hero-kicker">BUGÜNKÜ İŞLERİM</span>
+                <div class="hero-top-actions">
+                  <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
+                    ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
+                  </button>
+                  <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
                 </div>
               </div>
-              <div class="tx-list-card">${items.map((e, idx) => {
-                const sum = getEmirIstasyonSummary(e);
-                return `
-                <div class="tx-row ${rowStatusClass(e.Durum)}" ${inSort ? '' : `data-action="open-detail" data-id="${escapeHtml(e.ID)}"`}>
-                  <div class="min-w-0" style="flex:1;">
-                    <div class="tx-merchant"><span class="sira-badge num">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
-                    ${sum ? `<div class="tx-ist-sub">📍 ${escapeHtml(sum.current.title)} (${sum.doneCount}/${sum.total})${sum.current.operator ? ` · 👤 ${escapeHtml(sum.current.operator)}` : ''}</div>` : ''}
-                  </div>
-                  <div class="tx-row-right">
-                    ${inSort ? `
-                      <div class="reorder-controls">
-                        <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hat)}" data-id="${escapeHtml(e.ID)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                        <button type="button" class="reorder-btn" data-action="move-emir" data-hat="${escapeHtml(hat)}" data-id="${escapeHtml(e.ID)}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''}>▼</button>
-                      </div>
-                    ` : `
-                      <div class="tx-qty-stack">
-                        <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                        <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
-                      </div>
-                      <span class="tx-chevron" aria-hidden="true">›</span>
-                    `}
-                  </div>
-                </div>`;
-              }).join('')}</div>
-            `;
-          }).join('');
-        };
+              <div class="hero-main-row" style="margin-bottom:10px;">
+                <div class="hero-amount num" style="font-size:32px;">${myQty.toLocaleString('tr-TR')}<span class="hero-amount-unit">adet</span></div>
+                <span class="section-cnt num">${myJobs.length} iş</span>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:10px;border-radius:12px;" data-action="go-hats">Tüm Hatları Gör ›</button>
+            </section>
+            ${myJobs.length ? `
+              <div class="section-header"><span class="section-kicker">Bana Atanan İş Emirleri</span></div>
+              <div class="tx-list-card">${myJobs.map((e, i) => renderOrderRow(e, i, e.Hat, false, myJobs.length)).join('')}</div>
+            ` : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Üzerinizde açık iş yok</div>Tüm hatlara bakmak için yukarıdaki butonu kullanabilirsiniz.</div>`}
+          `;
+        }
 
+        // 2) SEVİYE 3: SEÇİLEN İSTASYON / HAT İŞ EMİRLERİ LİSTESİ
+        if (state.selectedHat && (state.selectedIstasyon || !HAT_ISTASYONLARI[state.selectedHat])) {
+          const hat = state.selectedHat;
+          const rota = HAT_ISTASYONLARI[hat] || null;
+          const istKey = state.selectedIstasyon || 'ALL';
+          const istObj = rota && istKey !== 'ALL' ? rota.find(s => s.key === istKey) : null;
+
+          let list = sortEmirlerByPriority(allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hat));
+          if (istObj) {
+            list = list.filter(e => {
+              const s = getEmirIstasyonSummary(e);
+              return s && s.current && s.current.key === istObj.key;
+            });
+          }
+          const inSort = isAdmin() && state.sortModeHat === hat;
+          const backAction = rota ? 'back-to-stations' : 'back-to-hats';
+          const backLabel = rota ? `← ${hat}` : '← Hatlar';
+          const title = istObj ? istObj.title : `${HAT_ICONS[hat] || '⚙️'} ${hat}`;
+
+          return `
+            <div class="subview-bar" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <button type="button" class="back-pill-btn" data-action="${backAction}">${escapeHtml(backLabel)}</button>
+                <h2 class="subview-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</h2>
+              </div>
+              ${isAdmin() && !istObj ? `<button type="button" class="sort-mode-btn ${inSort ? 'active' : ''}" data-action="${inSort ? 'save-sort' : 'toggle-sort'}" data-hat="${escapeHtml(hat)}">${inSort ? '✓ Kaydet' : '↕ Sırala'}</button>` : ''}
+            </div>
+            ${list.length ? `<div class="tx-list-card">${list.map((e, i) => renderOrderRow(e, i, hat, inSort, list.length)).join('')}</div>`
+              : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Kayıt bulunamadı</div>Bu bölümde bekleyen iş emri yok.</div>`}
+          `;
+        }
+
+        // 3) SEVİYE 2: İSTASYON KARTLARI (Örn: Seri İmalat)
+        if (state.selectedHat && HAT_ISTASYONLARI[state.selectedHat]) {
+          const hat = state.selectedHat;
+          const rota = HAT_ISTASYONLARI[hat];
+          const hatJobs = allOpen.filter(e => String(e.Hat || '').trim() === hat);
+          return `
+            <div class="subview-bar" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button type="button" class="back-pill-btn" data-action="back-to-hats">← Hatlar</button>
+                <h2 class="subview-title">${HAT_ICONS[hat] || '⚙️'} ${escapeHtml(hat)}</h2>
+              </div>
+              ${isAdmin() ? `<button type="button" class="sort-mode-btn" data-action="open-hat-all-sort" data-hat="${escapeHtml(hat)}">↕ Sırala</button>` : ''}
+            </div>
+            <div class="section-header"><span class="section-kicker">İş İstasyonları</span><span class="section-cnt num">${hatJobs.length} aktif iş</span></div>
+            <div class="card-stack">
+              ${rota.map((st, idx) => {
+                const cnt = hatJobs.filter(e => {
+                  const s = getEmirIstasyonSummary(e);
+                  return s && s.current && s.current.key === st.key;
+                }).length;
+                return `
+                  <div class="cat-card-shell">
+                    <button type="button" class="cat-card-trigger" data-action="open-station" data-ist="${escapeHtml(st.key)}">
+                      <div class="cat-mono-badge" style="font-size:14px;font-weight:800;">${idx + 1}</div>
+                      <div class="cat-mid-col">
+                        <div class="cat-name">${escapeHtml(st.title.replace(/^\d+-\s*/, ''))}</div>
+                        <div class="cat-sub">${renderDotProgress(idx + 1, rota.length, false)}İstasyon ${idx + 1}/${rota.length}</div>
+                      </div>
+                      <div class="cat-compact-right">
+                        <div class="cat-rem-big num">${cnt}</div>
+                        <div class="cat-ratio-sub">iş</div>
+                      </div>
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+            <button type="button" class="btn-secondary" style="margin-top:12px;" data-action="open-station" data-ist="ALL">Tüm ${escapeHtml(hat)} İşlerini Gör (${hatJobs.length})</button>
+          `;
+        }
+
+        // 4) SEVİYE 1: HAT KARTLARI (Admin varsayılanı)
+        const totalQty = allOpen.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
         return `
-          <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
+          <section class="hero-card" style="padding:14px;">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
-              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(durumTitle)}</span>
+              <span class="hero-kicker">İMALAT HATLARI</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
@@ -1456,66 +1492,39 @@
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
-            <div class="hero-main-row" style="margin-bottom:10px;">
-              <div class="hero-amount num" style="font-size: 32px;">
-                <span id="imalat-qty-total">${heroOf(durumCounts, activeDurum).qty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
-              </div>
-              <span class="section-cnt num" id="imalat-durum-total">${heroOf(durumCounts, activeDurum).count} iş</span>
+            <div class="hero-main-row" style="margin-bottom:${isAdmin() ? '0' : '10px'};">
+              <div class="hero-amount num" style="font-size:32px;">${totalQty.toLocaleString('tr-TR')}<span class="hero-amount-unit">adet</span></div>
+              <span class="section-cnt num">${allOpen.length} aktif iş</span>
             </div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
-                <span>Tümü</span><span class="seg-cnt num" id="imalat-cnt-tumu">${durumCounts.total}</span>
-              </button>
-              <button type="button" class="seg-btn ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
-                <span>Başladı</span><span class="seg-cnt num" id="imalat-cnt-basladi">${durumCounts.basladi}</span>
-              </button>
-              <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
-                <span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span>
-              </button>
-            </div>
+            ${!isAdmin() ? `<button type="button" class="btn-secondary" style="padding:10px;border-radius:12px;" data-action="go-my-jobs">← Bugünkü İşlerim</button>` : ''}
           </section>
-
-          <div class="hat-pills-scroll" id="imalat-hat-pills">
-            ${hatOptions.map(h => {
-              const count = h === 'TUMU'
-                ? allOpen.length
-                : allOpen.filter(e => String(e.Hat || '').trim() === h).length;
-              const label = h === 'TUMU' ? 'Tümü' : h;
+          <div class="card-stack">
+            ${HATLAR.map(hat => {
+              const items = allOpen.filter(e => String(e.Hat || '').trim() === hat);
+              const qty = items.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
+              const hasIst = Boolean(HAT_ISTASYONLARI[hat]);
               return `
-                <button type="button" class="hat-tab-btn ${activeHat === h ? 'active' : ''}" data-action="select-imalat-hat" data-hat="${escapeHtml(h)}">
-                  <span>${escapeHtml(label)}</span>
-                  <span class="ht-cnt num">${count}</span>
-                </button>`;
+                <div class="cat-card-shell">
+                  <button type="button" class="cat-card-trigger" data-action="open-hat-card" data-hat="${escapeHtml(hat)}">
+                    <div class="cat-mono-badge">${HAT_ICONS[hat] || '⚙️'}</div>
+                    <div class="cat-mid-col">
+                      <div class="cat-name">${escapeHtml(hat)}</div>
+                      <div class="cat-sub">${qty.toLocaleString('tr-TR')} adet${hasIst ? ` · ${HAT_ISTASYONLARI[hat].length} istasyon` : ''}</div>
+                    </div>
+                    <div class="cat-compact-right">
+                      <div class="cat-rem-big num">${items.length}</div>
+                      <div class="cat-ratio-sub">iş</div>
+                    </div>
+                  </button>
+                </div>`;
             }).join('')}
-          </div>
-
-          <div class="istasyon-filter-strip">
-            <button type="button" class="ist-chip ${state.onlyMine ? 'active' : ''}" data-action="toggle-only-mine">👤 Bana Atananlar</button>
-            ${activeRota ? `
-              <button type="button" class="ist-chip ${state.selectedIstasyon === 'TUMU' ? 'active' : ''}" data-action="filter-istasyon" data-ist="TUMU">Tüm İstasyonlar</button>
-              ${activeRota.map(st => `<button type="button" class="ist-chip ${state.selectedIstasyon === st.key ? 'active' : ''}" data-action="filter-istasyon" data-ist="${escapeHtml(st.key)}">${escapeHtml(st.title)}</button>`).join('')}
-            ` : ''}
-          </div>
-
-          <div class="pager-dots" aria-hidden="true">${hatOptions.map(h => `<i class="${activeHat === h ? 'active' : ''}"></i>`).join('')}</div>
-
-          <div class="imalat-pager-viewport" id="imalat-swipe-zone">
-            <div class="imalat-pager-track" id="imalat-pager-track" style="transform: translate3d(-${activeIdx * 100}%, 0, 0);">
-              ${hatOptions.map(h => `
-                <div class="imalat-pager-slide" data-hat-slide="${escapeHtml(h)}">
-                  ${buildHatContent(h)}
-                </div>
-              `).join('')}
-            </div>
           </div>
         `;
       }
 
-      function syncImalatPagerUI(hatKey, animate = true) {
-        const hatOptions = ['TUMU'].concat(HATLAR);
-        const idx = Math.max(0, hatOptions.indexOf(hatKey));
-        state.selectedHat = hatOptions[idx];
-        state.selectedIstasyon = 'TUMU';
+      function syncImalatPagerUI(hatKey) {
+        state.selectedHat = hatKey === 'TUMU' ? null : hatKey;
+        state.selectedIstasyon = null;
         state.sortModeHat = null;
         saveUi();
         render();
@@ -2257,37 +2266,54 @@
             showToast('Bu modüle erişim yetkiniz yok');
             return;
           }
-          if (state.tab === el.dataset.tab) { state.selectedHat = 'TUMU'; state.selectedMontajHat = null; }
+          if (state.tab === el.dataset.tab) {
+            state.selectedHat = null;
+            state.selectedIstasyon = null;
+            state.selectedMontajHat = null;
+          }
           state.tab = el.dataset.tab;
           state.sortModeHat = null;
           render();
+        } else if (act === 'go-hats') {
+          state.imalatView = 'HATS'; state.selectedHat = null; state.selectedIstasyon = null; render();
+        } else if (act === 'go-my-jobs') {
+          state.imalatView = 'MY_JOBS'; state.selectedHat = null; state.selectedIstasyon = null; render();
+        } else if (act === 'open-hat-card') {
+          state.selectedHat = el.dataset.hat;
+          state.selectedIstasyon = null;
+          state.sortModeHat = null;
+          render();
+        } else if (act === 'back-to-hats') {
+          state.selectedHat = null; state.selectedIstasyon = null; state.sortModeHat = null; render();
+        } else if (act === 'back-to-stations') {
+          state.selectedIstasyon = null; state.sortModeHat = null; render();
+        } else if (act === 'open-station') {
+          state.selectedIstasyon = el.dataset.ist; state.sortModeHat = null; render();
+        } else if (act === 'open-hat-all-sort') {
+          if (!isAdmin()) return;
+          state.selectedHat = el.dataset.hat;
+          state.selectedIstasyon = 'ALL';
+          state.sortModeHat = el.dataset.hat;
+          render();
         } else if (act === 'select-imalat-hat' || act === 'open-hat') {
-          syncImalatPagerUI(el.dataset.hat, true);
+          syncImalatPagerUI(el.dataset.hat);
         } else if (act === 'back-imalat-hats') {
-          state.selectedHat = 'TUMU'; state.selectedIstasyon = 'TUMU'; state.sortModeHat = null; render();
-        } else if (act === 'filter-imalat-durum') {
-          state.selectedImalatDurum = el.dataset.durum; render();
-        } else if (act === 'filter-istasyon') {
-          state.selectedIstasyon = el.dataset.ist; render();
-        } else if (act === 'toggle-only-mine') {
-          state.onlyMine = !state.onlyMine; render();
+          state.selectedHat = null; state.selectedIstasyon = null; state.sortModeHat = null; render();
         } else if (act === 'toggle-sort') {
-          if (!isAdmin()) { showToast('Sıralama sadece Admin yetkisindedir'); return; }
-          state.sortModeHat = el.dataset.hat; render();
+          if (!isAdmin()) return;
+          state.sortModeHat = el.dataset.hat;
+          render();
         } else if (act === 'save-sort') {
           if (!isAdmin()) return;
           const hat = el.dataset.hat;
           const list = sortEmirlerByPriority(state.emirler.filter(x => isImalatOpenDurum(x.Durum) && String(x.Hat || 'Diğer').trim() === hat));
-          const items = list.map((item, i) => {
-            item.Sira_No = i + 1;
-            return { ID: item.ID, Sira_No: i + 1 };
-          });
+          const items = list.map((item, i) => ({ ID: item.ID, Sira_No: i + 1 }));
           state.sortModeHat = null;
-          saveCache(); render();
+          render();
           postAction({ action: 'reorderEmirler', items }, el);
         } else if (act === 'move-emir') {
-          if (!isAdmin()) return;
           e.stopPropagation();
+          if (!isAdmin()) return;
           const hat = el.dataset.hat;
           const id = el.dataset.id;
           const dir = Number(el.dataset.dir);
