@@ -660,6 +660,69 @@
     .tx-qty-val { font-size: 16px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
     .tx-qty-unit { font-size: 11px; font-weight: 600; color: var(--text-subtle); margin-left: 3px; }
     .tx-chevron { color: var(--text-subtle); font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.7; }
+    .route-card-wrap {
+      padding: 0 12px 12px 12px;
+      border-bottom: 1px solid var(--border-card);
+      border-left: 3px solid transparent;
+    }
+    .route-card-wrap.st-basladi { border-left-color: var(--brand-blue); }
+    .route-card-wrap.st-bekliyor { border-left-color: var(--warn); }
+    .route-card-wrap.st-montaj { border-left-color: var(--montaj-fg); }
+    .route-card-wrap.st-bitti { border-left-color: var(--accent); }
+    .route-card-wrap.is-overdue { border-left-color: var(--danger); }
+    .route-card-wrap:last-child { border-bottom: none; }
+    .route-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .route-progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-track);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .route-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-blue), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .route-steps-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .route-step-chip {
+      appearance: none;
+      border: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 9px;
+      min-height: 28px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .route-step-chip:active { transform: scale(0.96); }
+    .route-step-chip.is-done {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
     .sort-mode-btn {
       appearance: none;
       background: var(--brand-blue-soft);
@@ -1315,6 +1378,35 @@
         const uretilen = Number(e.Uretilen_Miktar || 0);
         const planlanan = Number(e.Uretilecek_Miktar || 0);
         return uretilen > 0 ? uretilen : planlanan;
+      }
+      function getOrderRoutes(e) {
+        if (!e) return [];
+        const keys = ['Rota_1', 'Rota_2', 'Rota_3', 'Rota_4', 'Rota_5'];
+        let list = keys.map(k => String(e[k] || '').trim()).filter(Boolean);
+        if (!list.length && e.Urun_Kodu) {
+          const kat = state.katalog.find(k => toTrLower(k.Stok_Kodu) === toTrLower(e.Urun_Kodu));
+          if (kat) list = keys.map(k => String(kat[k] || '').trim()).filter(Boolean);
+        }
+        if (!list.length) {
+          const h = String(e.Hat || '').trim();
+          if (h === 'Seri İmalat' || h === 'Kollektör') list = ['1- Pres Kesme', '2- Punta Kaynak', '3- Boya'];
+          else if (h === 'Punch-Lazer') list = ['1- Punch Lazer', '2- Büküm', '3- Kaynak', '4- Boya'];
+          else if (h === 'Etanj-KE') list = ['1- Pres Kesme', '2- Büküm', '3- Kaynak', '4- Zımpara', '5- Boya'];
+          else if (h === '-5 Pres') list = ['1- Pres Kesme', '2- Boya', '3- Montaj'];
+        }
+        return list;
+      }
+
+      function getSavedAdimlar(e) {
+        try {
+          if (e && e.Adimlar && typeof e.Adimlar === 'string') return JSON.parse(e.Adimlar) || {};
+          if (e && e.Adimlar && typeof e.Adimlar === 'object') return e.Adimlar;
+        } catch (_) {}
+        return {};
+      }
+
+      function getRouteStepKey(stepName, idx) {
+        return `rota_${idx}_${String(stepName || '').trim()}`;
       }
 
       let toastTimer = null;
@@ -2033,7 +2125,7 @@
                     <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
                   </div>
                 </div>` : `
-                <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;">
                   <div class="min-w-0">
                     <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                     <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
@@ -2045,7 +2137,31 @@
                     </div>
                     <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
-                </button>`}`).join('')}</div>
+                </button>
+                ${(() => {
+                  const rotalar = getOrderRoutes(e);
+                  if (!rotalar.length) return '';
+                  const saved = getSavedAdimlar(e);
+                  const doneCount = rotalar.filter((r, i) => Boolean(saved[getRouteStepKey(r, i)])).length;
+                  const pct = Math.round((doneCount / rotalar.length) * 100);
+                  return `
+                    <div class="route-card-wrap ${rowStatusClass(e.Durum)}">
+                      <div class="route-progress-head">
+                        <span>Rota İlerlemesi</span>
+                        <span class="num">${doneCount} / ${rotalar.length} (${pct}%)</span>
+                      </div>
+                      <div class="route-progress-track">
+                        <div class="route-progress-fill" style="width:${pct}%;"></div>
+                      </div>
+                      <div class="route-steps-row">
+                        ${rotalar.map((r, i) => {
+                          const sKey = getRouteStepKey(r, i);
+                          const isDone = Boolean(saved[sKey]);
+                          return `<button type="button" class="route-step-chip ${isDone ? 'is-done' : ''}" data-action="toggle-route-step" data-id="${escapeHtml(e.ID)}" data-step-key="${escapeHtml(sKey)}">${isDone ? '✓' : '○'} ${escapeHtml(r)}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>`;
+                })()}`}`).join('')}</div>
             `;
           }).join('');
         }
@@ -2425,6 +2541,20 @@
             ${e.Mevcut_Istasyon ? `<div class="info-row"><span>Mevcut İstasyon</span><span>${escapeHtml(e.Mevcut_Istasyon)}</span></div>` : ''}
             ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
           </div>
+          ${(() => {
+            const rotalar = getOrderRoutes(e);
+            if (!rotalar.length) return '';
+            return `
+              <div class="receipt-form-card">
+                <div class="form-label" style="margin-bottom:8px;">Üretim Rotası</div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                  ${rotalar.map((r, i) => `
+                    <span class="badge badge-basladi" style="font-size:12px;padding:5px 10px;">${escapeHtml(r)}</span>
+                    ${i < rotalar.length - 1 ? '<span style="color:var(--text-subtle);font-weight:800;font-size:12px;">→</span>' : ''}
+                  `).join('')}
+                </div>
+              </div>`;
+          })()}
           ${finishSection}
           ${montajSection}
           ${montajFinishSection}
@@ -2837,6 +2967,16 @@
           state.emirFilter = el.dataset.f; render();
         } else if (act === 'open-detail') {
           openDetailModal(el.dataset.id);
+        } else if (act === 'toggle-route-step') {
+          const eRow = state.emirler.find(x => String(x.ID) === String(el.dataset.id));
+          if (!eRow) return;
+          const saved = getSavedAdimlar(eRow);
+          const sKey = el.dataset.stepKey;
+          saved[sKey] = !saved[sKey];
+          eRow.Adimlar = JSON.stringify(saved);
+          saveCache();
+          queueSteps(eRow.ID, saved);
+          render();
         } else if (act === 'start-hat-sort') {
           const hat = el.dataset.hat;
           const items = sortBySira(state.emirler.filter(x => isImalatOpenDurum(x.Durum) && String(x.Hat || 'Diğer').trim() === hat));
