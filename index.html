@@ -1432,7 +1432,12 @@
           const res = await fetch(state.apiUrl);
           const json = await res.json();
           if (res.ok && json && json.ok) {
-            state.emirler = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
+            const incoming = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
+            const prevIds = new Set(state.emirler.map(e => String(e.ID)));
+            const hasLoadedBefore = state.emirler.length > 0;
+            const addedCount = hasLoadedBefore ? incoming.filter(e => !prevIds.has(String(e.ID))).length : 0;
+
+            state.emirler = incoming;
             state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
             state.kullanicilar = Array.isArray(json.kullanicilar) ? json.kullanicilar : [];
             applyPending();
@@ -1441,7 +1446,12 @@
               populateLoginUsers();
             }
             render();
-            if (!silent) showToast('✓ Veriler güncellendi');
+            if (addedCount > 0 && silent) {
+              showToast(`🔔 ${addedCount} yeni iş emri eklendi`);
+              if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+            } else if (!silent) {
+              showToast('✓ Veriler güncellendi');
+            }
           }
         } catch (_) {
           if (!silent) showToast('Bağlantı hatası, önbellek gösteriliyor');
@@ -1592,8 +1602,26 @@
         return json;
       }
       window.addEventListener('online', () => flushQueue());
-      document.addEventListener('visibilitychange', () => flushQueue());
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          flushQueue();
+          if (state.apiUrl && isLoggedIn() && !state.isSyncing) fetchData(true);
+        }
+      });
       setInterval(() => flushQueue(), 30000);
+      // Arka planda otomatik yenileme (20 saniyede bir, ekran açıksa ve işlem yoksa)
+      setInterval(() => {
+        if (
+          document.visibilityState === 'visible' &&
+          state.apiUrl &&
+          isLoggedIn() &&
+          !state.isSyncing &&
+          !document.querySelector('.slide-page.is-open') &&
+          document.getElementById('login-screen').classList.contains('hidden')
+        ) {
+          fetchData(true);
+        }
+      }, 20000);
       setTimeout(() => { saveQueue(); flushQueue(); }, 0);
 
       function armConfirm(btn, message) {
