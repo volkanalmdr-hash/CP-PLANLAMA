@@ -236,35 +236,6 @@
     }
     .tab-view-enter { animation: tabViewReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Pull-to-refresh */
-    .ptr-indicator {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 0;
-      overflow: hidden;
-      opacity: 0;
-      color: var(--brand-blue);
-      font-size: 12px;
-      font-weight: 700;
-      transition: height 0.22s ease, opacity 0.2s ease, margin 0.2s ease;
-    }
-    .ptr-indicator.is-visible { opacity: 1; margin-bottom: 10px; }
-    .ptr-spinner {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--brand-blue-soft);
-      border: 1.5px solid var(--brand-blue);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-    }
-    .ptr-indicator.is-spinning .ptr-spinner { animation: ptrSpin 0.7s linear infinite; }
-    @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
     /* Hero Card */
     .hero-card {
       position: relative;
@@ -1100,10 +1071,6 @@
   </section>
 
   <div id="app" class="app-shell">
-    <div id="ptr-indicator" class="ptr-indicator" aria-hidden="true">
-      <span class="ptr-spinner">↻</span>
-      <span id="ptr-text">Yenilemek için aşağı çekin</span>
-    </div>
     <main id="main-content"></main>
   </div>
 
@@ -2544,81 +2511,6 @@
           closeModal(el.dataset.modal);
         }
       });
-
-      /* Pull-to-refresh */
-      (function initPTR() {
-        const app = document.getElementById('app');
-        const ind = document.getElementById('ptr-indicator');
-        const txt = document.getElementById('ptr-text');
-        const spinner = ind ? ind.querySelector('.ptr-spinner') : null;
-        if (!app || !ind || !txt) return;
-
-        const START_THRESHOLD = 16;
-        const TRIGGER_THRESHOLD = 110;
-        let startY = 0;
-        let currentDy = 0;
-        let pulling = false;
-        let refreshing = false;
-
-        function resetPTR() {
-          pulling = false;
-          currentDy = 0;
-          ind.style.height = '0px';
-          ind.classList.remove('is-visible', 'is-spinning');
-          if (spinner) spinner.style.transform = 'rotate(0deg)';
-          txt.textContent = 'Yenilemek için aşağı çekin';
-        }
-
-        app.addEventListener('touchstart', (e) => {
-          if (refreshing || e.touches.length !== 1) return;
-          if (window.scrollY > 2) return;
-          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
-          startY = e.touches[0].clientY;
-          currentDy = 0;
-          pulling = true;
-        }, { passive: true });
-
-        app.addEventListener('touchmove', (e) => {
-          if (!pulling || refreshing) return;
-          if (window.scrollY > 2) { resetPTR(); return; }
-          const dy = e.touches[0].clientY - startY;
-          if (dy <= START_THRESHOLD) {
-            currentDy = 0;
-            ind.style.height = '0px';
-            ind.classList.remove('is-visible');
-            return;
-          }
-          currentDy = dy;
-          const clamped = Math.min(72, (dy - START_THRESHOLD) * 0.65);
-          ind.style.height = `${Math.round(clamped)}px`;
-          ind.classList.add('is-visible');
-          if (spinner) spinner.style.transform = `rotate(${Math.min(360, (dy - START_THRESHOLD) * 3)}deg)`;
-          txt.textContent = dy >= TRIGGER_THRESHOLD ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
-        }, { passive: true });
-
-        const finishPTR = async () => {
-          if (!pulling || refreshing) return;
-          const shouldRefresh = currentDy >= TRIGGER_THRESHOLD;
-          pulling = false;
-          if (!shouldRefresh) {
-            resetPTR();
-            return;
-          }
-          refreshing = true;
-          ind.style.height = '44px';
-          ind.classList.add('is-visible', 'is-spinning');
-          txt.textContent = 'Yenileniyor...';
-          try {
-            await fetchData(false);
-          } finally {
-            refreshing = false;
-            resetPTR();
-          }
-        };
-
-        app.addEventListener('touchend', finishPTR, { passive: true });
-        app.addEventListener('touchcancel', resetPTR, { passive: true });
-      })();
 
       /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma */
       (function initImalatSwipe() {
