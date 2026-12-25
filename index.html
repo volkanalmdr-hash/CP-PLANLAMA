@@ -1268,7 +1268,6 @@
         const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || '');
         if (!raw) return true;
         const perms = String(raw).split(',').map(s => s.trim()).filter(Boolean);
-        // Eski e-tablo yetki anahtarları ile uyumluluk
         if (key === 'emirler' && (perms.includes('tum_emirler') || perms.includes('kapanmis_emirler'))) return true;
         return perms.includes(key);
       }
@@ -1711,6 +1710,71 @@
         const text = `*ÇETİNKAYA PANO - İŞ EMRİ*\n• İş Emri No: ${no}\n• Stok Kodu: ${e.Urun_Kodu || '-'}\n• Ürün: ${cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-'}\n• Miktar: ${miktar} Adet\n• Hat: ${e.Hat || '-'}\n• Durum: ${e.Durum || 'Bekliyor'}${e.Termin_Tarihi ? `\n• Termin: ${e.Termin_Tarihi}` : ''}\n• Operatör: ${e.Montaj_Operator || getOperatorName() || '-'}`;
         if (navigator.share) { navigator.share({ title: 'Çetinkaya Pano İş Emri', text }).catch(() => {}); return; }
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      function printWorkOrder(id) {
+        const item = state.emirler.find((x) => String(x.ID) === String(id));
+        if (!item) return;
+
+        const kod = escapeHtml(item.Urun_Kodu || '');
+        const ad = escapeHtml(cleanUrunAdi(item.Urun_Adi, item.Urun_Kodu) || '');
+        const plan = Number(item.Uretilecek_Miktar || 0);
+        const uretilen = Number(item.Uretilen_Miktar || 0);
+        const no = escapeHtml(item.Is_Emri_No || '');
+
+        const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${kod}</title>
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: Arial, sans-serif; color: #000; margin: 0; }
+          .meta { font-size: 11px; margin-bottom: 6px; color: #333; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+          th, td { border: 1.5px solid #000; padding: 8px; vertical-align: middle; }
+          th { font-size: 13px; text-align: center; }
+          .kod { font-size: 20px; font-weight: 700; text-align: center; }
+          .ad { font-size: 12px; text-align: center; }
+          .qty { font-size: 22px; font-weight: 700; text-align: center; }
+          .sec { font-size: 15px; font-weight: 700; text-align: center; background: #fff; }
+          .chk-title { font-weight: 700; text-align: center; margin-bottom: 4px; }
+          .chk-list { font-size: 11px; line-height: 1.45; white-space: pre-line; }
+          .sign { font-size: 12px; vertical-align: top; height: 84px; }
+          .info-row td { font-size: 12px; height: 28px; }
+        </style></head><body>
+        <div class="meta">İş Emri No: <strong>${no}</strong></div>
+        <table>
+          <colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>
+          <tr><th>ÜRÜN KODU</th><th>ÜRETİLECEK MİKTAR</th><th>ÜRETİLEN</th></tr>
+          <tr><td class="kod">${kod}</td><td rowspan="2" class="qty">${plan}</td><td rowspan="2" class="qty">${uretilen > 0 ? uretilen : ''}</td></tr>
+          <tr><td class="ad">${ad}</td></tr>
+          <tr><td colspan="3" class="sec">PRES HATTI</td></tr>
+          <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
+          <tr>
+            <td><div class="chk-title">TÜM PARÇALAR BASILDI + KESİLDİ</div><div class="chk-list">*Sistem üzerindeki dosyalar referans alındı.\n*Ölçüsel kontrolleri yapıldı</div></td>
+            <td colspan="2" class="sign">İMZA:</td>
+          </tr>
+          <tr><td colspan="3" class="sec">EKO SERİ HAT</td></tr>
+          <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
+          <tr>
+            <td><div class="chk-title">TÜM PARÇALAR KAYNAK VE MONTAJA TESLİM EDİLDİ</div><div class="chk-list">*Sistem üzerindeki büküm resimleri referans alındı.\n*Ölçüsel kontrolleri yapıldı\n*Teknik resimlere göre büküldü</div></td>
+            <td colspan="2" class="sign">İMZA:</td>
+          </tr>
+          <tr><td colspan="3" class="sec">BOYA</td></tr>
+          <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
+          <tr>
+            <td><div class="chk-title">TÜM PARÇALAR BOYANDI</div><div class="chk-list">*Boyaya uygun olmayan ürünler ayrıldı\n*Gözle kontrol gerçekleştirildi</div></td>
+            <td colspan="2" class="sign">İMZA:</td>
+          </tr>
+        </table>
+        <script>window.onload = () => { setTimeout(() => window.print(), 250); };<\/script>
+        </body></html>`;
+
+        const win = window.open('', '_blank', 'width=820,height=1000');
+        if (!win) {
+          showToast('Açılır pencere engellendi; tarayıcıdan izin verin.');
+          return;
+        }
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
       }
 
       /* Modal Helpers */
@@ -2223,17 +2287,6 @@
             <button type="button" class="btn-receipt-save" id="det-btn-mfinish" style="margin-top:8px;">✓ Montajı Bitir ve Kapat</button>
           </div>` : '';
 
-        const hatItems = sortBySira(state.emirler.filter(x => isImalatOpenDurum(x.Durum) && String(x.Hat || '').trim() === String(e.Hat || '').trim()));
-        const curIdx = hatItems.findIndex(x => String(x.ID) === String(e.ID));
-        const prioSection = (isAdmin() && isImalatOpenDurum(d) && curIdx !== -1 && hatItems.length > 1) ? `
-          <div class="receipt-form-card">
-            <div class="form-label" style="margin-bottom:8px;">Öncelik Sırası (${escapeHtml(e.Hat)} · #${curIdx + 1} / ${hatItems.length})</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button type="button" class="btn-secondary" id="det-btn-up" ${curIdx === 0 ? 'disabled' : ''}>↑ Yukarı Taşı</button>
-              <button type="button" class="btn-secondary" id="det-btn-down" ${curIdx === hatItems.length - 1 ? 'disabled' : ''}>↓ Aşağı Taşı</button>
-            </div>
-          </div>` : '';
-
         document.getElementById('detail-modal-body').innerHTML = `
           <div class="receipt-form-card">
             <div class="detail-hero-head">
@@ -2254,6 +2307,7 @@
           ${finishSection}
           ${montajSection}
           ${montajFinishSection}
+          <button type="button" class="btn-secondary" id="det-btn-print">🖨️ İş Emrini Yazdır (A4)</button>
           <button type="button" class="btn-whatsapp" id="det-btn-wa">💬 WhatsApp ile Paylaş</button>
           ${hasPermission('silme') ? `<button type="button" class="btn-receipt-delete" id="det-btn-del">🗑️ İş Emrini Sil</button>` : ''}
         `;
@@ -2307,6 +2361,9 @@
         });
 
         document.getElementById('det-btn-wa').onclick = () => shareToWhatsApp(e);
+        if (document.getElementById('det-btn-print')) {
+          document.getElementById('det-btn-print').onclick = () => printWorkOrder(e.ID);
+        }
         if (document.getElementById('det-btn-baslat')) {
           document.getElementById('det-btn-baslat').onclick = async (ev) => {
             const res = await postAction({ action: 'baslat', ID: e.ID }, ev.target);
