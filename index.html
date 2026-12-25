@@ -707,17 +707,15 @@
       color: var(--text-secondary);
       border-radius: 999px;
       padding: 4px 9px;
-      min-height: 28px;
+      min-height: 26px;
       font-size: 11px;
       font-weight: 700;
       font-family: inherit;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.15s ease;
+      pointer-events: none;
     }
-    .route-step-chip:active { transform: scale(0.96); }
     .route-step-chip.is-done {
       background: var(--accent-soft);
       border-color: var(--accent-border);
@@ -2118,7 +2116,7 @@
                 <div class="tx-row ${rowStatusClass(e.Durum)}" style="cursor:default;">
                   <div class="min-w-0">
                     <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                    ${e.Termin_Tarihi ? `<div class="tx-meta">Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
                   </div>
                   <div class="sort-row-controls">
                     <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
@@ -2128,7 +2126,7 @@
                 <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;">
                   <div class="min-w-0">
                     <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
+                    ${e.Termin_Tarihi ? `<div class="tx-meta">Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
                   </div>
                   <div class="tx-row-right">
                     <div class="tx-qty-stack">
@@ -2157,7 +2155,7 @@
                         ${rotalar.map((r, i) => {
                           const sKey = getRouteStepKey(r, i);
                           const isDone = Boolean(saved[sKey]);
-                          return `<button type="button" class="route-step-chip ${isDone ? 'is-done' : ''}" data-action="toggle-route-step" data-id="${escapeHtml(e.ID)}" data-step-key="${escapeHtml(sKey)}">${isDone ? '✓' : '○'} ${escapeHtml(r)}</button>`;
+                          return `<span class="route-step-chip ${isDone ? 'is-done' : ''}">${isDone ? '✓' : '○'} ${escapeHtml(r)}</span>`;
                         }).join('')}
                       </div>
                     </div>`;
@@ -2544,14 +2542,27 @@
           ${(() => {
             const rotalar = getOrderRoutes(e);
             if (!rotalar.length) return '';
+            const doneCount = rotalar.filter((r, i) => Boolean(savedAdimlar[getRouteStepKey(r, i)])).length;
             return `
               <div class="receipt-form-card">
-                <div class="form-label" style="margin-bottom:8px;">Üretim Rotası</div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                  ${rotalar.map((r, i) => `
-                    <span class="badge badge-basladi" style="font-size:12px;padding:5px 10px;">${escapeHtml(r)}</span>
-                    ${i < rotalar.length - 1 ? '<span style="color:var(--text-subtle);font-weight:800;font-size:12px;">→</span>' : ''}
-                  `).join('')}
+                <div class="slide-page-row-between" style="margin-bottom:8px;">
+                  <span class="form-label" style="margin:0;">Üretim Rotası</span>
+                  <span id="det-route-count" class="section-cnt num">${doneCount} / ${rotalar.length} tamamlandı</span>
+                </div>
+                <div id="det-route-steps">
+                  ${rotalar.map((r, i) => {
+                    const sKey = getRouteStepKey(r, i);
+                    const op = e[`Rota_${i + 1}_Operator`] || '';
+                    const checked = Boolean(savedAdimlar[sKey]);
+                    return `
+                      <label class="checklist-item ${checked ? 'checked' : ''}">
+                        <input type="checkbox" class="det-route-cb" data-step="${escapeHtml(sKey)}" ${checked ? 'checked' : ''} />
+                        <div>
+                          <div class="checklist-item-title">${escapeHtml(r)}</div>
+                          ${op ? `<div class="checklist-item-sub">👤 ${escapeHtml(op)}</div>` : ''}
+                        </div>
+                      </label>`;
+                  }).join('')}
                 </div>
               </div>`;
           })()}
@@ -2583,12 +2594,12 @@
                 splitWrap.classList.toggle('checked', willSplit);
               }
               qtyWarn.textContent = willSplit
-                ? `⚠️ Kısmi teslimat: ${val} ad gönderilecek, kalan ${rem} ad için devam iş emri açılacak.`
-                : `⚠️ Eksik miktar: ${val} ad gönderilecek, kalan ${rem} ad için yeni iş emri açılmayacak.`;
+                ? `Kısmi teslimat: ${val} ad kapatılacak, kalan ${rem} ad için yeni devam emri açılacak.`
+                : `Planlanan ${planned} ad, girilen ${val} ad. Fark: -${rem} ad.`;
               qtyWarn.classList.remove('hidden');
-            } else if (planned > 0 && val !== planned) {
+            } else if (planned > 0 && val > planned) {
               if (splitWrap) splitWrap.classList.add('hidden');
-              qtyWarn.textContent = `⚠️ Planlanan miktar ${planned} ad, girilen ${val} ad.`;
+              qtyWarn.textContent = `Planlanan ${planned} ad, girilen ${val} ad. Fazla üretim: +${val - planned} ad.`;
               qtyWarn.classList.remove('hidden');
             } else {
               if (splitWrap) splitWrap.classList.add('hidden');
@@ -2597,7 +2608,24 @@
           };
           qtyInp.oninput = syncQtyWarn;
           if (splitCb) splitCb.onchange = syncQtyWarn;
+          syncQtyWarn();
         }
+
+        document.querySelectorAll('.det-route-cb').forEach(cb => {
+          cb.onchange = () => {
+            const lbl = cb.closest('.checklist-item');
+            if (lbl) lbl.classList.toggle('checked', cb.checked);
+            savedAdimlar[cb.dataset.step] = cb.checked;
+            e.Adimlar = JSON.stringify(savedAdimlar);
+            saveCache();
+            const rotalar = getOrderRoutes(e);
+            const doneCnt = rotalar.filter((r, i) => Boolean(savedAdimlar[getRouteStepKey(r, i)])).length;
+            const cntEl = document.getElementById('det-route-count');
+            if (cntEl) cntEl.textContent = `${doneCnt} / ${rotalar.length} tamamlandı`;
+            queueSteps(e.ID, savedAdimlar);
+            render();
+          };
+        });
 
         document.querySelectorAll('.det-montaj-cb').forEach(cb => {
           cb.onchange = () => {
@@ -2967,16 +2995,6 @@
           state.emirFilter = el.dataset.f; render();
         } else if (act === 'open-detail') {
           openDetailModal(el.dataset.id);
-        } else if (act === 'toggle-route-step') {
-          const eRow = state.emirler.find(x => String(x.ID) === String(el.dataset.id));
-          if (!eRow) return;
-          const saved = getSavedAdimlar(eRow);
-          const sKey = el.dataset.stepKey;
-          saved[sKey] = !saved[sKey];
-          eRow.Adimlar = JSON.stringify(saved);
-          saveCache();
-          queueSteps(eRow.ID, saved);
-          render();
         } else if (act === 'start-hat-sort') {
           const hat = el.dataset.hat;
           const items = sortBySira(state.emirler.filter(x => isImalatOpenDurum(x.Durum) && String(x.Hat || 'Diğer').trim() === hat));
