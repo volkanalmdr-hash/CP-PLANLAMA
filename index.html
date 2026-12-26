@@ -352,41 +352,6 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
-    .hat-pills-scroll {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      padding: 2px 4px 0;
-      margin-bottom: 6px;
-      border-bottom: 1px solid var(--border-card);
-      -webkit-overflow-scrolling: touch;
-    }
-    .hat-tab-btn {
-      appearance: none;
-      background: transparent;
-      border: none;
-      border-bottom: 2.5px solid transparent;
-      color: var(--text-muted);
-      padding: 8px 2px 10px;
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex: 0 0 auto;
-    }
-    .hat-tab-btn .ht-cnt {
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0.7;
-    }
-    .hat-tab-btn.active {
-      color: var(--brand-blue);
-      border-bottom-color: var(--brand-blue);
-    }
     .seg-control {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -421,26 +386,6 @@
       color: var(--text-primary);
       box-shadow: 0 1px 4px rgba(7, 33, 70, 0.10);
     }
-    .imalat-pager-viewport {
-      width: 100%;
-      overflow: hidden;
-      touch-action: pan-y;
-    }
-    .imalat-pager-track {
-      display: flex;
-      width: 100%;
-      will-change: transform;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .imalat-pager-track.is-dragging {
-      transition: none;
-    }
-    .imalat-pager-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      min-width: 0;
-      padding: 0 1px;
-    }
     .week-pill {
       appearance: none;
       background: var(--hero-pill-bg);
@@ -464,6 +409,122 @@
       color: var(--pill-active-fg);
       border-color: var(--pill-active-bg);
       box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
+    }
+
+    /* Dinamik Akıllı Filtre Çip Şeridi */
+    .smart-chip-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 2px;
+      margin-top: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .smart-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .smart-chip.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .smart-chip.active {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+    .smart-chip.is-danger.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .smart-chip-cnt {
+      font-size: 11px;
+      opacity: 0.78;
+      font-weight: 800;
+    }
+
+    /* 1. KATMAN: Akordeon Hat Kartı */
+    .hat-band {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-left: 4px solid var(--brand-blue);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 10px 0 6px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .hat-band.has-overdue { border-left-color: var(--danger); }
+    .hat-band:active { background: var(--bg-subtle); }
+    .hat-band-main { min-width: 0; flex: 1; }
+    .hat-band-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+    .hat-band-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .hat-band-overdue { color: var(--danger); font-weight: 800; }
+    .hat-band-chevron {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-subtle);
+      transition: transform 0.2s ease;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .hat-band.is-open .hat-band-chevron { transform: rotate(180deg); }
+
+    /* 2. KATMAN: Bağımsız Öncelik Sırası Rozeti */
+    .prio-badge {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+    .prio-badge.is-top1 {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+    .prio-badge.is-top3 {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue-text);
+      border-color: var(--brand-blue-border);
     }
 
     /* Hat / Order Cards */
@@ -637,7 +698,7 @@
       width: 100%;
       background: transparent;
       border: none;
-      border-left: 3px solid transparent;
+      border-left: 4px solid transparent;
       border-bottom: 1px solid var(--border-card);
       padding: 12px 14px 12px 12px;
       display: flex;
@@ -663,7 +724,7 @@
     .route-card-wrap {
       padding: 0 12px 12px 12px;
       border-bottom: 1px solid var(--border-card);
-      border-left: 3px solid transparent;
+      border-left: 4px solid transparent;
     }
     .route-card-wrap.st-basladi { border-left-color: var(--brand-blue); }
     .route-card-wrap.st-bekliyor { border-left-color: var(--warn); }
@@ -671,23 +732,13 @@
     .route-card-wrap.st-bitti { border-left-color: var(--accent); }
     .route-card-wrap.is-overdue { border-left-color: var(--danger); }
     .route-card-wrap:last-child { border-bottom: none; }
-    .route-progress-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
     .route-progress-track {
       width: 100%;
-      height: 6px;
+      height: 4px;
       background: var(--bg-track);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .route-progress-fill {
       height: 100%;
@@ -698,28 +749,40 @@
     .route-steps-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      align-items: center;
+      gap: 4px;
     }
     .route-step-chip {
       appearance: none;
       border: 1px solid var(--border-card);
       background: var(--bg-subtle);
-      color: var(--text-secondary);
+      color: var(--text-subtle);
       border-radius: 999px;
-      padding: 4px 9px;
-      min-height: 26px;
-      font-size: 11px;
+      padding: 3px 8px;
+      min-height: 24px;
+      font-size: 10.5px;
       font-weight: 700;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       pointer-events: none;
     }
     .route-step-chip.is-done {
       background: var(--accent-soft);
       border-color: var(--accent-border);
       color: var(--accent);
+    }
+    .route-step-chip.is-next {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue-border);
+      color: var(--brand-blue-text);
+    }
+    .route-arrow {
+      font-size: 10px;
+      color: var(--text-subtle);
+      opacity: 0.65;
+      pointer-events: none;
     }
     .sort-mode-btn {
       appearance: none;
@@ -763,6 +826,7 @@
     .sort-arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
     .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta.is-overdue { color: var(--danger); font-weight: 700; }
     .section-cnt { font-size: 12px; font-weight: 700; color: var(--text-subtle); }
     .hero-admin-link {
       appearance: none;
@@ -1131,11 +1195,8 @@
     .tx-meta, .checklist-item-sub { line-height: 1.4; }
     .num { font-variant-numeric: tabular-nums; }
     button, select, input:not([type="checkbox"]), label.checklist-item { min-height: 44px; }
-    .hero-more-btn, .hat-tab-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
+    .hero-more-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
     [data-theme="light"] body:not(.dark-theme) :is(.tx-list-card, .receipt-form-card) { border-color: transparent; }
-    .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
-    .pager-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--border-input); transition: width .2s; }
-    .pager-dots i.active { width: 16px; background: var(--brand-blue); }
     #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
     #queue-badge[hidden] { display: none; }
   </style>
@@ -1292,7 +1353,9 @@
         isSyncing: false,
         bulkQueue: [],
         sortingHat: null,
-        sortDraftIds: []
+        sortDraftIds: [],
+        smartFilter: 'all',
+        openHats: {}
       };
 
       try {
@@ -1340,6 +1403,14 @@
       function isImalatOpenDurum(d) {
         const s = String(d || '').trim();
         return s !== 'Bitti' && !isMontajDurum(s);
+      }
+      function isImalatOverdue(e) {
+        if (!e || !isImalatOpenDurum(e.Durum)) return false;
+        const raw = String(e.Termin_Tarihi || '').trim().slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        return raw < today;
       }
       function isMontajOverdue(e) {
         const raw = String(e.Montaj_Baslangic_Tarihi || e.Baslama_Tarihi || '').trim();
@@ -1405,6 +1476,50 @@
 
       function getRouteStepKey(stepName, idx) {
         return `rota_${idx}_${String(stepName || '').trim()}`;
+      }
+      function cleanStepName(r) {
+        return String(r || '').replace(/^\s*\d+\s*-\s*/, '').trim();
+      }
+      function buildSmartChips(openOrders) {
+        const counts = { overdue: 0, mine: 0, stations: {} };
+        const opName = toTrLower(getOperatorName());
+        openOrders.forEach(e => {
+          if (isImalatOverdue(e)) counts.overdue++;
+          const routes = getOrderRoutes(e);
+          const saved = getSavedAdimlar(e);
+          let assignedToMe = false;
+          routes.forEach((r, i) => {
+            if (saved[getRouteStepKey(r, i)]) return;
+            const clean = cleanStepName(r);
+            if (clean) counts.stations[clean] = (counts.stations[clean] || 0) + 1;
+            const op = toTrLower(e[`Rota_${i + 1}_Operator`] || '');
+            if (opName && op && op.includes(opName)) assignedToMe = true;
+          });
+          if (assignedToMe) counts.mine++;
+        });
+        const chips = [{ key: 'all', label: 'Tümü', cnt: openOrders.length }];
+        if (counts.overdue > 0) chips.push({ key: 'overdue', label: '⚠️ Geciken', cnt: counts.overdue, danger: true });
+        if (counts.mine > 0) chips.push({ key: 'mine', label: '👤 Bana Atanan', cnt: counts.mine });
+        Object.keys(counts.stations).forEach(st => {
+          chips.push({ key: `st:${st}`, label: st, cnt: counts.stations[st] });
+        });
+        return chips;
+      }
+      function matchesSmartFilter(e) {
+        const f = state.smartFilter || 'all';
+        if (f === 'all') return true;
+        if (f === 'overdue') return isImalatOverdue(e);
+        const routes = getOrderRoutes(e);
+        const saved = getSavedAdimlar(e);
+        if (f === 'mine') {
+          const opName = toTrLower(getOperatorName());
+          return routes.some((r, i) => !saved[getRouteStepKey(r, i)] && toTrLower(e[`Rota_${i + 1}_Operator`] || '').includes(opName));
+        }
+        if (f.startsWith('st:')) {
+          const target = f.slice(3);
+          return routes.some((r, i) => !saved[getRouteStepKey(r, i)] && cleanStepName(r) === target);
+        }
+        return true;
       }
 
       let toastTimer = null;
@@ -1745,7 +1860,6 @@
         }
       });
       setInterval(() => flushQueue(), 30000);
-      // Arka planda otomatik yenileme (20 saniyede bir, ekran açıksa ve işlem yoksa)
       setInterval(() => {
         if (
           document.visibilityState === 'visible' &&
@@ -1818,112 +1932,22 @@
         <style>
           @page { size: A4 portrait; margin: 10mm; }
           * { box-sizing: border-box; }
-          html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #000;
-            background: #fff;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-          .sheet {
-            width: 100%;
-            min-height: 274mm;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-          }
-          .meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 13px;
-            padding: 2px 2px 4px;
-            border-bottom: 1.5px solid #000;
-          }
+          html, body { width: 100%; height: 100%; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .sheet { width: 100%; min-height: 274mm; display: flex; flex-direction: column; gap: 8px; }
+          .meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; padding: 2px 2px 4px; border-bottom: 1.5px solid #000; }
           .meta strong { font-size: 14px; }
-          table {
-            width: 100%;
-            flex: 1;
-            border-collapse: collapse;
-            table-layout: fixed;
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
-          th, td {
-            border: 2px solid #000;
-            padding: 10px 12px;
-            vertical-align: middle;
-          }
-          th {
-            font-size: 15px;
-            font-weight: 700;
-            text-align: center;
-            letter-spacing: 0.03em;
-            height: 44px;
-            background: #f3f4f6;
-          }
-          .kod {
-            font-size: 28px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 0.01em;
-            height: 62px;
-          }
-          .ad {
-            font-size: 15px;
-            font-weight: 600;
-            text-align: center;
-            height: 42px;
-          }
-          .qty {
-            font-size: 36px;
-            font-weight: 800;
-            text-align: center;
-          }
-          .sec {
-            font-size: 19px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 0.05em;
-            height: 46px;
-            background: #f3f4f6;
-          }
-          .info-row td {
-            font-size: 15px;
-            font-weight: 700;
-            height: 44px;
-            vertical-align: middle;
-          }
-          .chk-cell {
-            vertical-align: middle;
-            height: 156px;
-            padding: 14px 16px;
-          }
-          .chk-title {
-            font-size: 15px;
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 10px;
-            line-height: 1.3;
-          }
-          .chk-list {
-            font-size: 13.5px;
-            line-height: 1.6;
-            white-space: pre-line;
-            text-align: left;
-            padding-left: 6px;
-          }
-          .sign {
-            font-size: 15px;
-            font-weight: 700;
-            vertical-align: top;
-            padding: 14px 16px;
-          }
+          table { width: 100%; flex: 1; border-collapse: collapse; table-layout: fixed; page-break-inside: avoid; break-inside: avoid; }
+          th, td { border: 2px solid #000; padding: 10px 12px; vertical-align: middle; }
+          th { font-size: 15px; font-weight: 700; text-align: center; letter-spacing: 0.03em; height: 44px; background: #f3f4f6; }
+          .kod { font-size: 28px; font-weight: 800; text-align: center; letter-spacing: 0.01em; height: 62px; }
+          .ad { font-size: 15px; font-weight: 600; text-align: center; height: 42px; }
+          .qty { font-size: 36px; font-weight: 800; text-align: center; }
+          .sec { font-size: 19px; font-weight: 800; text-align: center; letter-spacing: 0.05em; height: 46px; background: #f3f4f6; }
+          .info-row td { font-size: 15px; font-weight: 700; height: 44px; vertical-align: middle; }
+          .chk-cell { vertical-align: middle; height: 156px; padding: 14px 16px; }
+          .chk-title { font-size: 15px; font-weight: 800; text-align: center; margin-bottom: 10px; line-height: 1.3; }
+          .chk-list { font-size: 13.5px; line-height: 1.6; white-space: pre-line; text-align: left; padding-left: 6px; }
+          .sign { font-size: 15px; font-weight: 700; vertical-align: top; padding: 14px 16px; }
         </style></head><body>
         <div class="sheet">
           <div class="meta">
@@ -1933,56 +1957,25 @@
           </div>
           <table>
             <colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>
-            <tr>
-              <th>ÜRÜN KODU</th>
-              <th>ÜRETİLECEK MİKTAR</th>
-              <th>ÜRETİLEN</th>
-            </tr>
-            <tr>
-              <td class="kod">${kod}</td>
-              <td rowspan="2" class="qty">${plan}</td>
-              <td rowspan="2" class="qty">${uretilen > 0 ? uretilen : ''}</td>
-            </tr>
-            <tr>
-              <td class="ad">${ad}</td>
-            </tr>
+            <tr><th>ÜRÜN KODU</th><th>ÜRETİLECEK MİKTAR</th><th>ÜRETİLEN</th></tr>
+            <tr><td class="kod">${kod}</td><td rowspan="2" class="qty">${plan}</td><td rowspan="2" class="qty">${uretilen > 0 ? uretilen : ''}</td></tr>
+            <tr><td class="ad">${ad}</td></tr>
             <tr><td colspan="3" class="sec">PRES HATTI</td></tr>
             <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr>
-              <td class="chk-cell">
-                <div class="chk-title">TÜM PARÇALAR BASILDI + KESİLDİ</div>
-                <div class="chk-list">* Sistem üzerindeki dosyalar referans alındı.\n* Ölçüsel kontrolleri yapıldı</div>
-              </td>
-              <td colspan="2" class="sign">İMZA:</td>
-            </tr>
+            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR BASILDI + KESİLDİ</div><div class="chk-list">* Sistem üzerindeki dosyalar referans alındı.\n* Ölçüsel kontrolleri yapıldı</div></td><td colspan="2" class="sign">İMZA:</td></tr>
             <tr><td colspan="3" class="sec">EKO SERİ HAT</td></tr>
             <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr>
-              <td class="chk-cell">
-                <div class="chk-title">TÜM PARÇALAR KAYNAK VE MONTAJA TESLİM EDİLDİ</div>
-                <div class="chk-list">* Sistem üzerindeki büküm resimleri referans alındı.\n* Ölçüsel kontrolleri yapıldı\n* Teknik resimlere göre büküldü</div>
-              </td>
-              <td colspan="2" class="sign">İMZA:</td>
-            </tr>
+            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR KAYNAK VE MONTAJA TESLİM EDİLDİ</div><div class="chk-list">* Sistem üzerindeki büküm resimleri referans alındı.\n* Ölçüsel kontrolleri yapıldı\n* Teknik resimlere göre büküldü</div></td><td colspan="2" class="sign">İMZA:</td></tr>
             <tr><td colspan="3" class="sec">BOYA</td></tr>
             <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr>
-              <td class="chk-cell">
-                <div class="chk-title">TÜM PARÇALAR BOYANDI</div>
-                <div class="chk-list">* Boyaya uygun olmayan ürünler ayrıldı\n* Gözle kontrol gerçekleştirildi</div>
-              </td>
-              <td colspan="2" class="sign">İMZA:</td>
-            </tr>
+            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR BOYANDI</div><div class="chk-list">* Boyaya uygun olmayan ürünler ayrıldı\n* Gözle kontrol gerçekleştirildi</div></td><td colspan="2" class="sign">İMZA:</td></tr>
           </table>
         </div>
         <script>window.onload = () => { setTimeout(() => window.print(), 250); };<\/script>
         </body></html>`;
 
         const win = window.open('', '_blank', 'width=820,height=1000');
-        if (!win) {
-          showToast('Açılır pencere engellendi; tarayıcıdan izin verin.');
-          return;
-        }
+        if (!win) { showToast('Açılır pencere engellendi; tarayıcıdan izin verin.'); return; }
         win.document.open();
         win.document.write(html);
         win.document.close();
@@ -2022,25 +2015,6 @@
 
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
 
-      /* TAB 1: İMALAT EMİR TAKİP */
-      function getImalatDurumCounts(hatKey) {
-        const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const scoped = hatKey === 'TUMU'
-          ? allOpen
-          : allOpen.filter(e => String(e.Hat || 'Diğer').trim() === hatKey);
-        const basladiList = scoped.filter(e => String(e.Durum || '').trim() === 'Başladı');
-        const bekliyorList = scoped.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-        const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
-        return {
-          total: scoped.length,
-          basladi: basladiList.length,
-          bekliyor: bekliyorList.length,
-          totalQty: sumQty(scoped),
-          basladiQty: sumQty(basladiList),
-          bekliyorQty: sumQty(bekliyorList)
-        };
-      }
-
       function heroOf(counts, activeDurum) {
         if (activeDurum === 'BASLADI') return { count: counts.basladi, qty: counts.basladiQty };
         if (activeDurum === 'BEKLIYOR') return { count: counts.bekliyor, qty: counts.bekliyorQty };
@@ -2058,18 +2032,28 @@
         });
       }
 
+      /* TAB 1: İMALAT EMİR TAKİP */
       function renderImalat() {
         const activeDurum = ['TUMU', 'BASLADI', 'BEKLIYOR'].includes(state.selectedImalatDurum) ? state.selectedImalatDurum : 'TUMU';
 
-        const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const durumCounts = getImalatDurumCounts('TUMU');
+        const allOpenRaw = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+        const smartChips = buildSmartChips(allOpenRaw);
+        const allOpen = allOpenRaw.filter(matchesSmartFilter);
+        const basladiList = allOpen.filter(e => String(e.Durum || '').trim() === 'Başladı');
+        const bekliyorList = allOpen.filter(e => String(e.Durum || '').trim() !== 'Başladı');
+        const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
+        const durumCounts = {
+          total: allOpen.length,
+          basladi: basladiList.length,
+          bekliyor: bekliyorList.length,
+          totalQty: sumQty(allOpen),
+          basladiQty: sumQty(basladiList),
+          bekliyorQty: sumQty(bekliyorList)
+        };
 
         let list = allOpen;
-        if (activeDurum === 'BASLADI') {
-          list = list.filter(e => String(e.Durum || '').trim() === 'Başladı');
-        } else if (activeDurum === 'BEKLIYOR') {
-          list = list.filter(e => String(e.Durum || '').trim() !== 'Başladı');
-        }
+        if (activeDurum === 'BASLADI') list = basladiList;
+        else if (activeDurum === 'BEKLIYOR') list = bekliyorList;
 
         let groupedHtml = '';
         if (!list.length) {
@@ -2094,44 +2078,68 @@
           groupedHtml = sortedHats.map(hat => {
             const itemsRaw = sortBySira(grouped.get(hat));
             const isSorting = isAdmin() && state.sortingHat === hat;
+            const isOpen = isSorting || Boolean(state.openHats[hat]);
             const items = isSorting
               ? state.sortDraftIds.map(id => itemsRaw.find(x => String(x.ID) === String(id))).filter(Boolean)
               : itemsRaw;
             const icon = HAT_ICONS[hat] || '⚙️';
+            const hatQty = sumQty(items);
+            const hatActive = items.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
+            const hatWaiting = items.length - hatActive;
+            const hatOverdue = items.filter(isImalatOverdue).length;
+            const hatDesc = [
+              `${items.length} iş`,
+              `${hatQty.toLocaleString('tr-TR')} adet`,
+              hatActive ? `${hatActive} çalışıyor` : '',
+              hatWaiting ? `${hatWaiting} bekliyor` : ''
+            ].filter(Boolean).join(' · ') + (hatOverdue ? ` · <span class="hat-band-overdue">⚠️ ${hatOverdue} geciken</span>` : '');
+
             return `
-              <div class="section-header">
-                <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
-                <div style="display:inline-flex;align-items:center;gap:8px;">
-                  <span class="section-cnt num">${items.length} iş</span>
-                  ${isAdmin() && items.length > 1 ? `
+              <div class="hat-band ${isOpen ? 'is-open' : ''} ${hatOverdue ? 'has-overdue' : ''}" data-action="toggle-hat-accordion" data-hat="${escapeHtml(hat)}">
+                <div class="hat-band-main">
+                  <div class="hat-band-title">${icon} ${escapeHtml(hat.toLocaleUpperCase('tr-TR'))}</div>
+                  <div class="hat-band-desc num">${hatDesc}</div>
+                </div>
+                <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+                  ${isAdmin() && isOpen && items.length > 1 ? `
                     <button type="button" class="sort-mode-btn ${isSorting ? 'is-saving' : ''}" data-action="${isSorting ? 'save-hat-sort' : 'start-hat-sort'}" data-hat="${escapeHtml(hat)}">
                       ${isSorting ? '✓ Kaydet' : '↕ Sırala'}
                     </button>
                     ${isSorting ? `<button type="button" class="sort-mode-btn" data-action="cancel-hat-sort" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft);">Vazgeç</button>` : ''}
                   ` : ''}
+                  <span class="hat-band-chevron" aria-hidden="true">⌄</span>
                 </div>
               </div>
-              <div class="tx-list-card">${items.map((e, idx) => `
+              ${isOpen ? `<div class="tx-list-card">${items.map((e, idx) => {
+                const prioCls = idx === 0 ? 'is-top1' : (idx < 3 ? 'is-top3' : '');
+                const over = isImalatOverdue(e);
+                return `
                 ${isSorting ? `
-                <div class="tx-row ${rowStatusClass(e.Durum)}" style="cursor:default;">
-                  <div class="min-w-0">
-                    <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    ${e.Termin_Tarihi ? `<div class="tx-meta">Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
+                <div class="tx-row ${rowStatusClass(e.Durum, over)}" style="cursor:default;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      ${e.Termin_Tarihi ? `<div class="tx-meta ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
+                    </div>
                   </div>
                   <div class="sort-row-controls">
                     <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
                     <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
                   </div>
                 </div>` : `
-                <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;">
-                  <div class="min-w-0">
-                    <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                    ${e.Termin_Tarihi ? `<div class="tx-meta">Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;align-items:center;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      ${e.Termin_Tarihi ? `<div class="tx-meta ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</div>` : ''}
+                    </div>
                   </div>
                   <div class="tx-row-right">
                     <div class="tx-qty-stack">
                       <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                      <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
                     </div>
                     <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
@@ -2142,12 +2150,9 @@
                   const saved = getSavedAdimlar(e);
                   const doneCount = rotalar.filter((r, i) => Boolean(saved[getRouteStepKey(r, i)])).length;
                   const pct = Math.round((doneCount / rotalar.length) * 100);
+                  const nextIdx = rotalar.findIndex((r, i) => !saved[getRouteStepKey(r, i)]);
                   return `
-                    <div class="route-card-wrap ${rowStatusClass(e.Durum)}">
-                      <div class="route-progress-head">
-                        <span>Rota İlerlemesi</span>
-                        <span class="num">${doneCount} / ${rotalar.length} (${pct}%)</span>
-                      </div>
+                    <div class="route-card-wrap ${rowStatusClass(e.Durum, over)}">
                       <div class="route-progress-track">
                         <div class="route-progress-fill" style="width:${pct}%;"></div>
                       </div>
@@ -2155,11 +2160,14 @@
                         ${rotalar.map((r, i) => {
                           const sKey = getRouteStepKey(r, i);
                           const isDone = Boolean(saved[sKey]);
-                          return `<span class="route-step-chip ${isDone ? 'is-done' : ''}">${isDone ? '✓' : '○'} ${escapeHtml(r)}</span>`;
+                          const isNext = !isDone && i === nextIdx;
+                          const arrow = i < rotalar.length - 1 ? '<span class="route-arrow">→</span>' : '';
+                          return `<span class="route-step-chip ${isDone ? 'is-done' : (isNext ? 'is-next' : '')}">${isDone ? '✓ ' : (isNext ? '○ ' : '')}${escapeHtml(cleanStepName(r))}</span>${arrow}`;
                         }).join('')}
                       </div>
                     </div>`;
-                })()}`}`).join('')}</div>
+                })()}`}`;
+              }).join('')}</div>` : ''}
             `;
           }).join('');
         }
@@ -2192,6 +2200,14 @@
               <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
                 <span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span>
               </button>
+            </div>
+            <div class="smart-chip-bar">
+              ${smartChips.map(c => `
+                <button type="button" class="smart-chip ${c.danger ? 'is-danger' : ''} ${state.smartFilter === c.key ? 'active' : ''}" data-action="filter-smart" data-val="${escapeHtml(c.key)}">
+                  <span>${escapeHtml(c.label)}</span>
+                  <span class="smart-chip-cnt num">${c.cnt}</span>
+                </button>
+              `).join('')}
             </div>
           </section>
 
@@ -2360,20 +2376,23 @@
                   <span class="section-kicker">${icon} ${escapeHtml(hat)}</span>
                   <span class="section-cnt num">${items.length} iş</span>
                 </div>
-                <div class="tx-list-card">${items.map((e, idx) => `
-                  <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
+                <div class="tx-list-card">${items.map((e, idx) => {
+                  const over = isImalatOverdue(e);
+                  return `
+                  <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
                     <div class="min-w-0">
                       <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
+                      <div class="tx-meta ${over ? 'is-overdue' : ''}">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · ${over ? '⚠️ ' : ''}Termin: ${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}` : ''}</div>
                     </div>
                     <div class="tx-row-right">
                       <div class="tx-qty-stack">
                         <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                        <span class="${badgeClass(e.Durum)}">${escapeHtml(e.Durum || 'Bekliyor')}</span>
+                        <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
                       </div>
                       <span class="tx-chevron" aria-hidden="true">›</span>
                     </div>
-                  </button>`).join('')}</div>
+                  </button>`;
+                }).join('')}</div>
               `;
             }).join('')
           : `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Kayıt bulunamadı</div>Arama veya filtre kriterinizi değiştirin.</div>`;
@@ -2439,8 +2458,6 @@
 
         main.innerHTML = html;
         saveUi();
-        const pill = main.querySelector('#imalat-hat-pills .hat-tab-btn.active');
-        if (pill) pill.parentElement.scrollLeft = pill.offsetLeft - (pill.parentElement.clientWidth - pill.clientWidth) / 2;
 
         const searchEl = document.getElementById('emir-search-input');
         const clearEl = document.getElementById('emir-search-clear');
@@ -2522,6 +2539,7 @@
             <button type="button" class="btn-receipt-save" id="det-btn-mfinish" style="margin-top:8px;">✓ Montajı Bitir ve Kapat</button>
           </div>` : '';
 
+        const over = isImalatOverdue(e);
         document.getElementById('detail-modal-body').innerHTML = `
           <div class="receipt-form-card">
             <div class="detail-hero-head">
@@ -2529,15 +2547,39 @@
                 <div class="detail-hero-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div>
                 <div class="detail-hero-name">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu) || '-')}</div>
               </div>
-              <span class="${badgeClass(d)}">${escapeHtml(d || 'Bekliyor')}</span>
+              <span class="${over ? 'badge badge-danger' : badgeClass(d)}">${over ? '⚠️ Geciken' : escapeHtml(d || 'Bekliyor')}</span>
             </div>
-            <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || '-')}</span></div>
-            <div class="info-row"><span>İmalat Hattı</span><span>${escapeHtml(e.Hat || '-')}</span></div>
-            <div class="info-row"><span>Planlanan Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
-            ${Number(e.Uretilen_Miktar || 0) > 0 ? `<div class="info-row"><span>Üretilen Miktar</span><span>${Number(e.Uretilen_Miktar || 0)} Adet</span></div>` : ''}
-            ${e.Termin_Tarihi ? `<div class="info-row"><span>Termin Tarihi</span><span>${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</span></div>` : ''}
-            ${e.Mevcut_Istasyon ? `<div class="info-row"><span>Mevcut İstasyon</span><span>${escapeHtml(e.Mevcut_Istasyon)}</span></div>` : ''}
-            ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
+            <div id="det-info-view">
+              <div class="info-row"><span>İş Emri No</span><span>${escapeHtml(e.Is_Emri_No || '-')}</span></div>
+              <div class="info-row"><span>İmalat Hattı</span><span>${escapeHtml(e.Hat || '-')}</span></div>
+              <div class="info-row"><span>Planlanan Miktar</span><span>${Number(e.Uretilecek_Miktar || 0)} Adet</span></div>
+              ${Number(e.Uretilen_Miktar || 0) > 0 ? `<div class="info-row"><span>Üretilen Miktar</span><span>${Number(e.Uretilen_Miktar || 0)} Adet</span></div>` : ''}
+              ${e.Termin_Tarihi ? `<div class="info-row"><span>Termin Tarihi</span><span style="${over ? 'color:var(--danger);' : ''}">${over ? '⚠️ ' : ''}${escapeHtml(String(e.Termin_Tarihi).slice(0, 10))}</span></div>` : ''}
+              ${e.Mevcut_Istasyon ? `<div class="info-row"><span>Mevcut İstasyon</span><span>${escapeHtml(e.Mevcut_Istasyon)}</span></div>` : ''}
+              ${e.Montaj_Hatti ? `<div class="info-row"><span>Montaj Hattı</span><span>${escapeHtml(e.Montaj_Hatti)}</span></div>` : ''}
+              ${isAdmin() ? `<button type="button" class="btn-secondary" id="det-btn-edit-toggle" style="margin-top:10px;min-height:40px;padding:8px 12px;">✏️ Bilgileri Düzenle</button>` : ''}
+            </div>
+            ${isAdmin() ? `
+            <div id="det-info-edit" class="hidden" style="margin-top:6px;">
+              <div class="receipt-field-group">
+                <label class="form-label" for="det-edit-hat">İmalat Hattı</label>
+                <select id="det-edit-hat" class="receipt-select">
+                  ${HATLAR.map(h => `<option value="${escapeHtml(h)}" ${h === e.Hat ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="receipt-field-group">
+                <label class="form-label" for="det-edit-qty">Planlanan Miktar</label>
+                <input id="det-edit-qty" type="number" min="1" class="receipt-input num" value="${Number(e.Uretilecek_Miktar || 0)}" />
+              </div>
+              <div class="receipt-field-group">
+                <label class="form-label" for="det-edit-termin">Termin Tarihi</label>
+                <input id="det-edit-termin" type="date" class="receipt-input" value="${e.Termin_Tarihi ? escapeHtml(String(e.Termin_Tarihi).slice(0, 10)) : ''}" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn-secondary" id="det-btn-edit-cancel" style="min-height:42px;padding:8px;">Vazgeç</button>
+                <button type="button" class="btn-receipt-save" id="det-btn-edit-save" style="height:42px;">Kaydet</button>
+              </div>
+            </div>` : ''}
           </div>
           ${(() => {
             const rotalar = getOrderRoutes(e);
@@ -2575,6 +2617,41 @@
         `;
 
         openModal('detail-modal');
+
+        const editToggle = document.getElementById('det-btn-edit-toggle');
+        const editCancel = document.getElementById('det-btn-edit-cancel');
+        const editSave = document.getElementById('det-btn-edit-save');
+        const infoView = document.getElementById('det-info-view');
+        const infoEdit = document.getElementById('det-info-edit');
+        if (editToggle && infoView && infoEdit) {
+          editToggle.onclick = () => { infoView.classList.add('hidden'); infoEdit.classList.remove('hidden'); };
+        }
+        if (editCancel && infoView && infoEdit) {
+          editCancel.onclick = () => { infoEdit.classList.add('hidden'); infoView.classList.remove('hidden'); };
+        }
+        if (editSave) {
+          editSave.onclick = async () => {
+            const newHat = document.getElementById('det-edit-hat').value;
+            const newQty = Number(document.getElementById('det-edit-qty').value);
+            const newTermin = document.getElementById('det-edit-termin').value.trim();
+            if (!Number.isFinite(newQty) || newQty < 1) { showToast('Planlanan miktar en az 1 olmalı'); return; }
+            const res = await postAction({
+              action: 'editEmir',
+              ID: e.ID,
+              Hat: newHat,
+              Uretilecek_Miktar: newQty,
+              Termin_Tarihi: newTermin
+            }, editSave);
+            if (res) {
+              e.Hat = newHat;
+              e.Uretilecek_Miktar = newQty;
+              e.Termin_Tarihi = newTermin;
+              saveCache();
+              render();
+              openDetailModal(e.ID);
+            }
+          };
+        }
 
         const qtyInp = document.getElementById('det-miktar');
         const qtyWarn = document.getElementById('det-miktar-warn');
@@ -2776,11 +2853,7 @@
               existing.Uretilecek_Miktar = Number(existing.Uretilecek_Miktar || 1) + 1;
               showToast(`${kod} miktarı +1 artırıldı (${existing.Uretilecek_Miktar} ad)`);
             } else {
-              state.bulkQueue.push({
-                Urun_Kodu: kod, Urun_Adi: c.Stok_Adi || '',
-                Hat: hat,
-                Uretilecek_Miktar: 1
-              });
+              state.bulkQueue.push({ Urun_Kodu: kod, Urun_Adi: c.Stok_Adi || '', Hat: hat, Uretilecek_Miktar: 1 });
             }
             inp.value = ''; drop.classList.remove('open'); renderQueue();
           });
@@ -2969,24 +3042,19 @@
         if (!el) return;
         const act = el.dataset.action;
         if (act === 'switch-tab') {
-          if (!hasPermission(el.dataset.tab)) {
-            showToast('Bu modüle erişim yetkiniz yok');
-            return;
-          }
+          if (!hasPermission(el.dataset.tab)) { showToast('Bu modüle erişim yetkiniz yok'); return; }
           if (state.tab === el.dataset.tab) { state.selectedHat = 'TUMU'; state.selectedMontajHat = null; }
           state.tab = el.dataset.tab;
           render();
-        } else if (act === 'select-imalat-hat' || act === 'open-hat') {
-          if (state.tab === 'imalat' && document.getElementById('imalat-pager-track')) {
-            syncImalatPagerUI(el.dataset.hat, true);
-          } else {
-            state.selectedHat = el.dataset.hat;
-            render();
-          }
-        } else if (act === 'back-imalat-hats') {
-          state.selectedHat = 'TUMU'; render();
         } else if (act === 'filter-imalat-durum') {
           state.selectedImalatDurum = el.dataset.durum; render();
+        } else if (act === 'filter-smart') {
+          state.smartFilter = el.dataset.val; render();
+        } else if (act === 'toggle-hat-accordion') {
+          if (e.target.closest('.sort-mode-btn')) return;
+          const hat = el.dataset.hat;
+          state.openHats[hat] = !state.openHats[hat];
+          render();
         } else if (act === 'open-mhat') {
           state.selectedMontajHat = el.dataset.mhat; render();
         } else if (act === 'back-montaj-hats') {
@@ -2998,6 +3066,7 @@
         } else if (act === 'start-hat-sort') {
           const hat = el.dataset.hat;
           const items = sortBySira(state.emirler.filter(x => isImalatOpenDurum(x.Durum) && String(x.Hat || 'Diğer').trim() === hat));
+          state.openHats[hat] = true;
           state.sortingHat = hat;
           state.sortDraftIds = items.map(x => String(x.ID));
           render();
@@ -3039,80 +3108,6 @@
           closeModal(el.dataset.modal);
         }
       });
-
-      /* İmalat Hat Grupları Arası Canlı Yatay Kaydırma */
-      (function initImalatSwipe() {
-        const app = document.getElementById('app');
-        if (!app) return;
-        let sx = 0, sy = 0, dx = 0, tracking = false, isHoriz = null;
-        let startPct = 0, viewportW = 1, curIdx = 0;
-
-        app.addEventListener('touchstart', (e) => {
-          if (state.tab !== 'imalat' || e.touches.length !== 1) return;
-          if (document.querySelector('.slide-page.is-open') || !document.getElementById('login-screen').classList.contains('hidden')) return;
-          if (e.target.closest('#imalat-hat-pills')) return;
-
-          const track = document.getElementById('imalat-pager-track');
-          const zone = document.getElementById('imalat-swipe-zone');
-          if (!track || !zone) return;
-
-          const hatOptions = ['TUMU'].concat(HATLAR);
-          curIdx = Math.max(0, hatOptions.indexOf(state.selectedHat || 'TUMU'));
-          startPct = -curIdx * 100;
-          viewportW = Math.max(1, zone.clientWidth);
-
-          sx = e.touches[0].clientX;
-          sy = e.touches[0].clientY;
-          dx = 0;
-          isHoriz = null;
-          tracking = true;
-        }, { passive: true });
-
-        app.addEventListener('touchmove', (e) => {
-          if (!tracking || state.tab !== 'imalat') return;
-          const track = document.getElementById('imalat-pager-track');
-          if (!track) return;
-
-          const curX = e.touches[0].clientX;
-          const curY = e.touches[0].clientY;
-          dx = curX - sx;
-          const dy = curY - sy;
-
-          if (isHoriz === null) {
-            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-            isHoriz = Math.abs(dx) > Math.abs(dy);
-            if (!isHoriz) { tracking = false; return; }
-          }
-
-          if (isHoriz) {
-            const hatOptions = ['TUMU'].concat(HATLAR);
-            let dragPct = (dx / viewportW) * 100;
-            if ((curIdx === 0 && dragPct > 0) || (curIdx === hatOptions.length - 1 && dragPct < 0)) {
-              dragPct *= 0.25;
-            }
-            track.classList.add('is-dragging');
-            track.style.transform = `translate3d(${startPct + dragPct}%, 0, 0)`;
-          }
-        }, { passive: true });
-
-        const finishSwipe = () => {
-          if (!tracking || state.tab !== 'imalat') return;
-          tracking = false;
-          const track = document.getElementById('imalat-pager-track');
-          if (!track || !isHoriz) return;
-
-          const hatOptions = ['TUMU'].concat(HATLAR);
-          const threshold = Math.min(75, viewportW * 0.18);
-          let nextIdx = curIdx;
-          if (dx < -threshold && curIdx < hatOptions.length - 1) nextIdx = curIdx + 1;
-          else if (dx > threshold && curIdx > 0) nextIdx = curIdx - 1;
-
-          syncImalatPagerUI(hatOptions[nextIdx], true);
-        };
-
-        app.addEventListener('touchend', finishSwipe, { passive: true });
-        app.addEventListener('touchcancel', finishSwipe, { passive: true });
-      })();
 
       /* Login Events */
       document.getElementById('login-submit-btn').onclick = handleLoginSubmit;
