@@ -742,6 +742,11 @@
       color: #FFFFFF;
       box-shadow: 0 8px 22px rgba(7, 33, 70, 0.22);
       position: relative;
+      height: 204px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
     }
     .hero-exec-close {
       position: absolute;
@@ -838,6 +843,77 @@
       gap: 8px;
       margin-top: 12px;
     }
+    .hero-exec-idle-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-exec-idle-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38BDF8;
+    }
+    .hero-exec-idle-big {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      margin-top: 6px;
+    }
+    .hero-exec-idle-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0;
+    }
+    .hero-exec-idle-badge {
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      padding: 6px 12px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .hero-exec-idle-badge-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .hero-exec-idle-badge-val {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .hero-exec-idle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hero-exec-idle-kpi {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+    .hero-exec-idle-kpi-val {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .hero-exec-idle-kpi-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+    }
     .hero-exec-kpi {
       background: rgba(255, 255, 255, 0.10);
       border-radius: 10px;
@@ -861,7 +937,7 @@
     }
     .hero-exec-btn {
       width: 100%;
-      margin-top: 12px;
+      margin-top: 0;
       height: 40px;
       min-height: 40px;
       border-radius: 10px;
@@ -874,11 +950,17 @@
       cursor: pointer;
     }
     .hero-exec-idle-hint {
-      margin-top: 10px;
+      margin-top: 0;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       font-size: 11px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.58);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
     }
     .tx-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
@@ -2232,29 +2314,32 @@
           const overCnt = allOpen.filter(isImalatOverdue).length;
           const totalQty = allOpen.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
           return `
-            <div class="hero-exec-card">
-              <div class="hero-exec-mid">
-                <div class="hero-exec-kicker">
-                  <span>Genel İmalat Özeti</span>
-                  ${overCnt ? `<span style="opacity:0.4;">•</span><span class="hero-exec-rem is-over num">⚠️ ${overCnt} geciken</span>` : ''}
+            <div class="hero-exec-card" style="padding:16px;">
+              <div class="hero-exec-idle-head">
+                <div>
+                  <div class="hero-exec-idle-kicker">Genel İmalat Özeti</div>
+                  <div class="hero-exec-idle-big num">${totalQty.toLocaleString('tr-TR')} <span class="hero-exec-idle-unit">adet</span></div>
                 </div>
-                <div class="hero-exec-code num">${totalQty.toLocaleString('tr-TR')} <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.68);">adet açık iş</span></div>
-              </div>
-              <div class="hero-exec-grid">
-                <div class="hero-exec-kpi">
-                  <div class="hero-exec-kpi-lbl">Çalışan</div>
-                  <div class="hero-exec-kpi-val num" style="color:#34D399;">${activeCnt} iş</div>
-                </div>
-                <div class="hero-exec-kpi">
-                  <div class="hero-exec-kpi-lbl">Bekleyen</div>
-                  <div class="hero-exec-kpi-val num" style="color:#FDE68A;">${waitCnt} iş</div>
-                </div>
-                <div class="hero-exec-kpi">
-                  <div class="hero-exec-kpi-lbl">Geciken</div>
-                  <div class="hero-exec-kpi-val num" style="color:${overCnt ? '#FCA5A5' : '#FFFFFF'};">${overCnt} iş</div>
+                <div class="hero-exec-idle-badge">
+                  <div class="hero-exec-idle-badge-lbl">Toplam</div>
+                  <div class="hero-exec-idle-badge-val num">${allOpen.length} iş</div>
                 </div>
               </div>
-              <div class="hero-exec-idle-hint">Önizleme için aşağıdan bir iş emri seçin</div>
+              <div class="hero-exec-idle-grid">
+                <div class="hero-exec-idle-kpi">
+                  <div class="hero-exec-idle-kpi-val num" style="color:#34D399;">${activeCnt}</div>
+                  <div class="hero-exec-idle-kpi-lbl">Çalışan</div>
+                </div>
+                <div class="hero-exec-idle-kpi">
+                  <div class="hero-exec-idle-kpi-val num" style="color:#FDE68A;">${waitCnt}</div>
+                  <div class="hero-exec-idle-kpi-lbl">Bekleyen</div>
+                </div>
+                <div class="hero-exec-idle-kpi">
+                  <div class="hero-exec-idle-kpi-val num" style="color:${overCnt ? '#FCA5A5' : 'rgba(255,255,255,0.9)'};">${overCnt}</div>
+                  <div class="hero-exec-idle-kpi-lbl">Geciken</div>
+                </div>
+              </div>
+              <div class="hero-exec-idle-hint" style="height:36px;">Önizleme için aşağıdan bir iş emri seçin</div>
             </div>
           `;
         }
@@ -3313,7 +3398,14 @@
         } else if (act === 'toggle-hat-accordion') {
           if (e.target.closest('.sort-mode-btn')) return;
           const hat = el.dataset.hat;
-          state.openHats[hat] = !state.openHats[hat];
+          const willOpen = !state.openHats[hat];
+          state.openHats[hat] = willOpen;
+          if (!willOpen && state.selectedEmirId) {
+            const selEmir = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
+            if (selEmir && (String(selEmir.Hat || 'Diğer').trim() || 'Diğer') === hat) {
+              state.selectedEmirId = null;
+            }
+          }
           render();
         } else if (act === 'open-mhat') {
           state.selectedMontajHat = el.dataset.mhat; render();
