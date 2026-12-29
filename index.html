@@ -73,7 +73,7 @@
       --hero-pill-bg: #F5F7FA;
       --hero-pill-border: #E6EBF1;
       --hero-track-bg: #E6EBF1;
-      --pill-active-bg: #008744;
+      --pill-active-bg: #0066B3;
       --pill-active-fg: #FFFFFF;
       --cat-icon-bg: #EBF5FF;
       --cat-icon-fg: #0066B3;
@@ -129,8 +129,8 @@
       --hero-pill-bg: #1E2228;
       --hero-pill-border: transparent;
       --hero-track-bg: #242931;
-      --pill-active-bg: #00A859;
-      --pill-active-fg: #FFFFFF;
+      --pill-active-bg: #38BDF8;
+      --pill-active-fg: #0B0D10;
       --cat-icon-bg: #1E2228;
       --cat-icon-fg: #38BDF8;
       --nav-plus-bg: #FFFFFF;
@@ -408,7 +408,7 @@
       background: var(--pill-active-bg);
       color: var(--pill-active-fg);
       border-color: var(--pill-active-bg);
-      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 102, 179, 0.22);
     }
 
     /* Dinamik Akıllı Filtre Çip Şeridi */
@@ -750,18 +750,18 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
+      gap: 4px 6px;
     }
+    /* Don Norman affordance: salt okunur rota adımları buton/çip gibi değil sade metin/ikon durum göstergesi */
     .route-step-chip {
       appearance: none;
-      border: 1px solid var(--border-card);
-      background: var(--bg-subtle);
+      border: none;
+      background: transparent;
       color: var(--text-subtle);
-      border-radius: 999px;
-      padding: 3px 8px;
-      min-height: 24px;
-      font-size: 10.5px;
-      font-weight: 700;
+      padding: 1px 2px;
+      min-height: auto;
+      font-size: 11px;
+      font-weight: 600;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
@@ -769,20 +769,29 @@
       pointer-events: none;
     }
     .route-step-chip.is-done {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
       color: var(--accent);
+      font-weight: 700;
     }
     .route-step-chip.is-next {
-      background: var(--brand-blue-soft);
-      border-color: var(--brand-blue-border);
       color: var(--brand-blue-text);
+      font-weight: 800;
     }
     .route-arrow {
       font-size: 10px;
       color: var(--text-subtle);
-      opacity: 0.65;
+      opacity: 0.55;
       pointer-events: none;
+    }
+    .sort-hint-bar {
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
     }
     .sort-mode-btn {
       appearance: none;
@@ -827,6 +836,7 @@
     .tx-merchant { font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
     .tx-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-meta.is-overdue { color: var(--danger); font-weight: 700; }
+    /* Steve Krug: Normal vadeli termin sakin kontrastta, yalnızca geciken işler tam kırmızı vurguda */
     .termin-pill {
       display: inline-flex;
       align-items: center;
@@ -834,10 +844,10 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-card);
       white-space: nowrap;
       line-height: 1.3;
     }
@@ -845,132 +855,89 @@
       background: var(--danger);
       color: #FFFFFF;
       border-color: var(--danger);
+      font-weight: 800;
     }
-    .section-cnt { font-size: 12px; font-weight: 700; color: var(--text-subtle); }
-    .hero-admin-link {
-      appearance: none;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 6px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    /* Donut KPI Card for Montaj */
-    .donut-duo-grid {
+    .tx-row-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      padding: 4px 0;
-    }
-    .donut-unit {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: center;
-    }
-    .donut-svg-box {
-      position: relative;
-      width: 112px;
-      height: 112px;
-    }
-    .donut-svg-box svg {
+      gap: 10px;
       width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
     }
-    .donut-track-ring {
-      fill: none;
-      stroke: var(--bg-track);
-      stroke-width: 11;
-    }
-    .donut-progress-ring { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
-    .donut-center-copy {
-      position: absolute;
-      inset: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-    .donut-center-val { font-size: 18px; font-weight: 800; color: var(--text-primary); }
-    .donut-center-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 520px;
-      background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-card);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 40;
-    }
-    .bottom-nav .nav-btn {
-      background: transparent;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: var(--nav-inactive-color);
-      cursor: pointer;
-      min-height: 50px;
-      font-family: inherit;
-    }
-    .bottom-nav button.active { color: var(--nav-active-color); }
-    .bottom-nav button.is-disabled { opacity: 0.35; pointer-events: none; }
-    .bottom-nav button svg { width: 21px; height: 21px; stroke-width: 1.9; display: block; }
-    .bottom-nav button span { font-size: 11px; font-weight: 600; }
-    .nav-plus-circle {
-      width: 28px; height: 28px;
-      border-radius: 50%;
-      background: var(--nav-plus-bg);
-      color: var(--nav-plus-fg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0, 135, 68, 0.28);
-    }
-    .nav-plus-circle svg { width: 16px !important; height: 16px !important; stroke: var(--nav-plus-fg); stroke-width: 2.4; }
-
-    /* Slide Full-Page Modals */
-    .slide-page {
-      position: fixed;
-      inset: 0;
-      z-index: 1300;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      display: flex;
-      flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .slide-page.is-open { transform: translateX(0); pointer-events: auto; }
-    .tx-detail-shell { width: 100%; max-width: 520px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; background: var(--bg-app); }
-    .tx-detail-topbar {
+    .tx-row-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: var(--bg-app);
-      border-bottom: 1px solid var(--border-card);
+      min-width: 0;
+    }
+    .tx-row-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+    .tx-row-right-end {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
       flex-shrink: 0;
+    }
+
+    /* Samsung Galaxy A36 (384px) ve dar mobil ekranlar için ferah kart düzeni */
+    @media (max-width: 440px) {
+      .app-shell {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .tx-row-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        row-gap: 6px;
+        column-gap: 8px;
+      }
+      .tx-row-center {
+        grid-column: 1 / -1;
+        order: -1;
+        justify-content: center;
+        margin-bottom: 2px;
+      }
+      .tx-row-left {
+        grid-column: 1;
+      }
+      .tx-row-right-end {
+        grid-column: 2;
+      }
+    }
+
+    /* Geniş/Masaüstü ekranda isteğe bağlı Samsung Galaxy A36 (384x840) telefon çerçevesi önizlemesi */
+    @media (min-width: 520px) {
+      body.frame-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 18px 0 28px;
+        background: #E2E8F0;
+      }
+      body.dark-theme.frame-preview {
+        background: #050608;
+      }
+      body.frame-preview .app-shell {
+        width: 384px;
+        max-width: 384px;
+        min-height: 840px;
+        border-radius: 36px;
+        border: 8px solid #1E293B;
+        box-shadow: 0 24px 60px rgba(7, 33, 70, 0.25);
+        overflow-x: hidden;
+      }
+      body.frame-preview .bottom-nav {
+        width: 368px;
+        max-width: 368px;
+        border-bottom-left-radius: 28px;
+        border-bottom-right-radius: 28px;
+      }
     }
     .tx-detail-back-btn {
       width: 38px; height: 38px;
@@ -1206,6 +1173,175 @@
     }
     body.modal-scroll-locked { overflow: hidden !important; }
     .slide-page-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-card);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 900;
+    }
+    .nav-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--nav-inactive-color);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+      min-height: 48px;
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+    .nav-btn.active {
+      color: var(--nav-active-color);
+    }
+    .nav-btn.is-disabled {
+      opacity: 0.35;
+    }
+    .nav-plus-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--nav-plus-bg);
+      color: var(--nav-plus-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.28);
+    }
+    .nav-plus-circle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    /* Fullscreen Slide Pages (Modals) */
+    .slide-page {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--bg-app);
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .slide-page.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .tx-detail-shell {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+    }
+    .tx-detail-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+
+    /* Montaj Donut Charts */
+    .donut-duo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 6px 0 2px;
+    }
+    .donut-unit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+    }
+    .donut-svg-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-track-ring {
+      fill: none;
+      stroke: var(--bg-track);
+      stroke-width: 10;
+    }
+    .donut-progress-ring {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+    .donut-center-copy {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .donut-center-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.05;
+    }
+    .donut-center-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .hero-admin-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      min-height: 32px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--hero-pill-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
     .search-clear { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: none; color: inherit; opacity: .6; font-size: 24px; cursor: pointer; }
     .defter-search-input::-webkit-search-cancel-button { display: none; }
     .tx-row, .tx-row-right { align-items: baseline; }
@@ -1216,7 +1352,7 @@
     button, select, input:not([type="checkbox"]), label.checklist-item { min-height: 44px; }
     .hero-more-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
     [data-theme="light"] body:not(.dark-theme) :is(.tx-list-card, .receipt-form-card) { border-color: transparent; }
-    #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
+    #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
     #queue-badge[hidden] { display: none; }
   </style>
 </head>
@@ -1329,7 +1465,8 @@
         ADMIN_PIN: 'cp_admin_pin',
         ACTIVE_USER: 'cp_active_user',
         THEME: 'cp_color_theme_v1',
-        UI: 'cp_ui_state_v1'
+        UI: 'cp_ui_state_v1',
+        FRAME_PREVIEW: 'cp_frame_preview_v1'
       };
 
       const HATLAR = ['Seri İmalat', 'Kollektör', 'Punch-Lazer', 'Etanj-KE', '-5 Pres'];
@@ -1360,6 +1497,7 @@
       const state = {
         apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
         theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
+        framePreview: localStorage.getItem(STORAGE_KEYS.FRAME_PREVIEW) === '1',
         tab: 'imalat',
         emirler: [],
         katalog: [],
@@ -1575,6 +1713,7 @@
         document.documentElement.setAttribute('data-theme', mode);
         document.body.setAttribute('data-theme', mode);
         document.body.classList.toggle('dark-theme', isDark);
+        document.body.classList.toggle('frame-preview', state.framePreview);
         document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', isDark ? '#0B0D10' : '#F2F4F7'));
       }
 
@@ -1752,7 +1891,7 @@
 
       async function postAction(payload, btn) {
         if (!state.apiUrl) { showToast('Önce sunucu bağlantı adresini ayarlayın'); return null; }
-        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
+        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'batchSortEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
           payload.adminPin = getAdminPin();
         }
         if (QUEUEABLE.includes(payload.action)) return sendQueued(payload, btn);
@@ -1803,7 +1942,7 @@
           document.body.appendChild(badge);
         }
         badge.hidden = !queue.length;
-        badge.textContent = `Bekleyen ${queue.length} işlem`;
+        badge.textContent = `Bekleyen ${queue.length} işlem · Gönder`;
       }
       function applyPending() {
         queue.forEach(({ payload: p }) => {
@@ -2148,42 +2287,43 @@
                   <span class="hat-band-chevron" aria-hidden="true">⌄</span>
                 </div>
               </div>
+              ${isSorting ? `<div class="sort-hint-bar">Kaydedildiğinde sıra ve 5 iş günü terminleri otomatik güncellenir.</div>` : ''}
               ${isOpen ? `<div class="tx-list-card">${items.map((e, idx) => {
                 const prioCls = idx === 0 ? 'is-top1' : (idx < 3 ? 'is-top3' : '');
                 const over = isImalatOverdue(e);
                 return `
                 ${isSorting ? `
-                <div class="tx-row ${rowStatusClass(e.Durum, over)}" style="cursor:default;">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                    <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
-                    <div class="min-w-0">
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</span>
-                        ${e.Termin_Tarihi ? `<span class="termin-pill ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}</span>` : ''}
-                      </div>
+                <div class="tx-row ${rowStatusClass(e.Durum, over)}" style="cursor:default;padding:14px 14px;">
+                  <div class="tx-row-grid">
+                    <div class="tx-row-left">
+                      <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
+                      <span class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</span>
                     </div>
-                  </div>
-                  <div class="sort-row-controls">
-                    <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
-                    <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
+                    <div class="tx-row-center">
+                      ${e.Termin_Tarihi ? `<span class="termin-pill ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}</span>` : ''}
+                    </div>
+                    <div class="sort-row-controls" style="justify-content:flex-end;">
+                      <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
+                      <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
+                    </div>
                   </div>
                 </div>` : `
-                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;align-items:center;">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                    <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
-                    <div class="min-w-0">
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</span>
-                        ${e.Termin_Tarihi ? `<span class="termin-pill ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}</span>` : ''}
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding:14px 14px 10px;">
+                  <div class="tx-row-grid">
+                    <div class="tx-row-left">
+                      <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
+                      <span class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</span>
+                    </div>
+                    <div class="tx-row-center">
+                      ${e.Termin_Tarihi ? `<span class="termin-pill ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}</span>` : ''}
+                    </div>
+                    <div class="tx-row-right-end">
+                      <div class="tx-qty-stack">
+                        <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
+                        <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
                       </div>
+                      <span class="tx-chevron" aria-hidden="true">›</span>
                     </div>
-                  </div>
-                  <div class="tx-row-right">
-                    <div class="tx-qty-stack">
-                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
-                    </div>
-                    <span class="tx-chevron" aria-hidden="true">›</span>
                   </div>
                 </button>
                 ${(() => {
@@ -2939,6 +3079,13 @@
             </div>
           </div>
 
+          <div class="receipt-form-card">
+            <div class="slide-page-row-between">
+              <div><div class="tx-merchant">Telefon Çerçevesi (A36)</div><div class="tx-meta">${state.framePreview ? 'Geniş ekranda 384×840 çerçeve açık' : 'Tam ekran masaüstü görünümü'}</div></div>
+              <button type="button" class="theme-toggle-btn" id="menu-btn-frame">${state.framePreview ? 'Açık' : 'Kapalı'}</button>
+            </div>
+          </div>
+
           ${admin ? `
           <div class="receipt-form-card">
             <div class="section-header" style="margin-top:0;">
@@ -2993,6 +3140,11 @@
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
           applyTheme(); openMenuModal(); render();
+        };
+        document.getElementById('menu-btn-frame').onclick = () => {
+          state.framePreview = !state.framePreview;
+          localStorage.setItem(STORAGE_KEYS.FRAME_PREVIEW, state.framePreview ? '1' : '0');
+          applyTheme(); openMenuModal();
         };
 
         if (admin) {
@@ -3144,9 +3296,10 @@
           });
           saveCache();
           render();
-          el.disabled = true;
-          Promise.all(updates.map(u => postAction({ action: 'editEmir', ID: u.ID, Sira_No: u.Sira_No, Termin_Tarihi: u.Termin_Tarihi })))
-            .then(() => showToast('✓ Sıralama ve termin tarihleri (5 iş günü) güncellendi'));
+          postAction({ action: 'batchSortEmir', updates }, el)
+            .then((res) => {
+              if (res) showToast('✓ Sıralama ve termin tarihleri (5 iş günü) tek istekte güncellendi');
+            });
         } else if (act === 'open-new-emir') {
           openNewEmirModal();
         } else if (act === 'open-menu') {
