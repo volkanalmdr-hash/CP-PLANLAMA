@@ -476,6 +476,17 @@
     }
     .hat-band.has-overdue { border-left-color: var(--danger); }
     .hat-band:active { background: var(--bg-subtle); }
+    .hat-band.is-open {
+      margin-bottom: 0;
+      border-bottom: none;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .hat-band.is-open + .tx-list-card {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      border-top: 1px solid var(--border-card);
+    }
     .hat-band-main { min-width: 0; flex: 1; }
     .hat-band-title {
       font-size: 14px;
@@ -716,6 +727,159 @@
     .tx-row.is-overdue { border-left-color: var(--danger); }
     .tx-row:last-child { border-bottom: none; }
     .tx-row:active { background: var(--bg-subtle); }
+    .tx-row.is-selected,
+    .route-card-wrap.is-selected {
+      background: var(--brand-blue-soft);
+    }
+    .tx-row.is-selected {
+      box-shadow: inset 0 1px 0 var(--brand-blue-border);
+    }
+    .hero-exec-card {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #072146;
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(7, 33, 70, 0.22);
+      position: relative;
+    }
+    .hero-exec-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-exec-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 32px;
+    }
+    .hero-exec-donut {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+    }
+    .hero-exec-donut svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .hero-exec-donut-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .hero-exec-mid {
+      min-width: 0;
+      flex: 1;
+    }
+    .hero-exec-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #38BDF8;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+    .hero-exec-rem {
+      color: #FDE68A;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .hero-exec-rem.is-over {
+      color: #FCA5A5;
+    }
+    .hero-exec-code {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-exec-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .hero-exec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hero-exec-kpi {
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+    .hero-exec-kpi-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.62);
+    }
+    .hero-exec-kpi-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-exec-btn {
+      width: 100%;
+      margin-top: 12px;
+      height: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: #FFFFFF;
+      color: #072146;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hero-exec-idle-hint {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.58);
+    }
     .tx-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .tx-qty-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .tx-qty-val { font-size: 16px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
@@ -1374,7 +1538,8 @@
         sortingHat: null,
         sortDraftIds: [],
         smartFilter: 'all',
-        openHats: {}
+        openHats: {},
+        selectedEmirId: null
       };
 
       try {
@@ -2059,6 +2224,112 @@
         return { count: counts.total, qty: counts.totalQty };
       }
 
+      function renderHeroSelectedBar() {
+        if (!state.selectedEmirId) {
+          const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+          const activeCnt = allOpen.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
+          const waitCnt = allOpen.length - activeCnt;
+          const overCnt = allOpen.filter(isImalatOverdue).length;
+          const totalQty = allOpen.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
+          return `
+            <div class="hero-exec-card">
+              <div class="hero-exec-mid">
+                <div class="hero-exec-kicker">
+                  <span>Genel İmalat Özeti</span>
+                  ${overCnt ? `<span style="opacity:0.4;">•</span><span class="hero-exec-rem is-over num">⚠️ ${overCnt} geciken</span>` : ''}
+                </div>
+                <div class="hero-exec-code num">${totalQty.toLocaleString('tr-TR')} <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.68);">adet açık iş</span></div>
+              </div>
+              <div class="hero-exec-grid">
+                <div class="hero-exec-kpi">
+                  <div class="hero-exec-kpi-lbl">Çalışan</div>
+                  <div class="hero-exec-kpi-val num" style="color:#34D399;">${activeCnt} iş</div>
+                </div>
+                <div class="hero-exec-kpi">
+                  <div class="hero-exec-kpi-lbl">Bekleyen</div>
+                  <div class="hero-exec-kpi-val num" style="color:#FDE68A;">${waitCnt} iş</div>
+                </div>
+                <div class="hero-exec-kpi">
+                  <div class="hero-exec-kpi-lbl">Geciken</div>
+                  <div class="hero-exec-kpi-val num" style="color:${overCnt ? '#FCA5A5' : '#FFFFFF'};">${overCnt} iş</div>
+                </div>
+              </div>
+              <div class="hero-exec-idle-hint">Önizleme için aşağıdan bir iş emri seçin</div>
+            </div>
+          `;
+        }
+        const e = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
+        if (!e) return '';
+
+        const rotalar = getOrderRoutes(e);
+        const saved = getSavedAdimlar(e);
+        const totalSteps = rotalar.length;
+        const doneSteps = rotalar.filter((r, i) => Boolean(saved[getRouteStepKey(r, i)])).length;
+        const pct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : (String(e.Durum || '').trim() === 'Bitti' ? 100 : 0);
+        const nextIdx = rotalar.findIndex((r, i) => !saved[getRouteStepKey(r, i)]);
+        const activeStation = nextIdx !== -1 ? cleanStepName(rotalar[nextIdx]) : (totalSteps > 0 ? 'Tamamlandı' : (e.Mevcut_Istasyon || '-'));
+
+        const r = 15;
+        const circ = 2 * Math.PI * r;
+        const offset = circ * (1 - pct / 100);
+
+        const over = isImalatOverdue(e);
+        let remLabel = '';
+        if (e.Termin_Tarihi) {
+          const raw = String(e.Termin_Tarihi).trim().slice(0, 10);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(Number(raw.slice(0, 4)), Number(raw.slice(5, 7)) - 1, Number(raw.slice(8, 10)));
+            const diffDays = Math.round((target - today) / 86400000);
+            if (diffDays < 0) remLabel = `⚠️ ${Math.abs(diffDays)} gün gecikti`;
+            else if (diffDays === 0) remLabel = 'Bugün Termin';
+            else remLabel = `Son ${diffDays} gün`;
+          }
+        }
+
+        const durumText = over ? 'Geciken' : (e.Durum || 'Bekliyor');
+        const durumColor = over ? '#FCA5A5' : (String(e.Durum || '').trim() === 'Başladı' ? '#34D399' : '#FDE68A');
+
+        return `
+          <div class="hero-exec-card">
+            <button type="button" class="hero-exec-close" data-action="clear-select-emir" aria-label="Seçimi kaldır">×</button>
+            <div class="hero-exec-top">
+              <div class="hero-exec-donut">
+                <svg viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3.5" />
+                  <circle cx="18" cy="18" r="${r}" fill="none" stroke="${over ? '#F87171' : '#34D399'}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
+                </svg>
+                <div class="hero-exec-donut-val num">%${pct}</div>
+              </div>
+              <div class="hero-exec-mid">
+                <div class="hero-exec-kicker">
+                  <span>${escapeHtml(e.Hat || 'İmalat')}</span>
+                  ${remLabel ? `<span style="opacity:0.4;">•</span><span class="hero-exec-rem num ${over ? 'is-over' : ''}">${escapeHtml(remLabel)}</span>` : ''}
+                </div>
+                <div class="hero-exec-code">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No || '-')}</div>
+                <div class="hero-exec-sub">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))} · ${getDisplayQty(e).toLocaleString('tr-TR')} Adet</div>
+              </div>
+            </div>
+            <div class="hero-exec-grid">
+              <div class="hero-exec-kpi">
+                <div class="hero-exec-kpi-lbl">Termin</div>
+                <div class="hero-exec-kpi-val num">${e.Termin_Tarihi ? escapeHtml(formatDateTr(e.Termin_Tarihi)) : '-'}</div>
+              </div>
+              <div class="hero-exec-kpi">
+                <div class="hero-exec-kpi-lbl">Aktif İstasyon</div>
+                <div class="hero-exec-kpi-val" style="color:#38BDF8;">${escapeHtml(activeStation)}</div>
+              </div>
+              <div class="hero-exec-kpi">
+                <div class="hero-exec-kpi-lbl">Durum</div>
+                <div class="hero-exec-kpi-val" style="color:${durumColor};">${escapeHtml(durumText)}</div>
+              </div>
+            </div>
+            <button type="button" class="hero-exec-btn" data-action="open-detail" data-id="${escapeHtml(e.ID)}">İş Emri Detayını Aç →</button>
+          </div>
+        `;
+      }
+
       function sortBySira(items) {
         return items.slice().sort((a, b) => {
           const sa = Number(a.Sira_No || 0);
@@ -2151,6 +2422,7 @@
               ${isOpen ? `<div class="tx-list-card">${items.map((e, idx) => {
                 const prioCls = idx === 0 ? 'is-top1' : (idx < 3 ? 'is-top3' : '');
                 const over = isImalatOverdue(e);
+                const isSel = String(state.selectedEmirId) === String(e.ID);
                 return `
                 ${isSorting ? `
                 <div class="tx-row ${rowStatusClass(e.Durum, over)}" style="cursor:default;">
@@ -2168,47 +2440,18 @@
                     <button type="button" class="sort-arrow-btn" data-action="move-hat-sort" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
                   </div>
                 </div>` : `
-                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}" style="border-bottom:none;padding-bottom:8px;align-items:center;">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)} ${isSel ? 'is-selected' : ''}" data-action="select-emir" data-id="${escapeHtml(e.ID)}" style="align-items:center;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                     <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
-                    <div class="min-w-0">
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</span>
-                        ${e.Termin_Tarihi ? `<span class="termin-pill ${over ? 'is-overdue' : ''}">${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}</span>` : ''}
-                      </div>
+                    <div class="min-w-0" style="flex:1;">
+                      <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                      <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
                     </div>
                   </div>
                   <div class="tx-row-right">
-                    <div class="tx-qty-stack">
-                      <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
-                    </div>
-                    <span class="tx-chevron" aria-hidden="true">›</span>
+                    <div class="tx-qty-val num">${Number(e.Uretilecek_Miktar || 0).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                   </div>
-                </button>
-                ${(() => {
-                  const rotalar = getOrderRoutes(e);
-                  if (!rotalar.length) return '';
-                  const saved = getSavedAdimlar(e);
-                  const doneCount = rotalar.filter((r, i) => Boolean(saved[getRouteStepKey(r, i)])).length;
-                  const pct = Math.round((doneCount / rotalar.length) * 100);
-                  const nextIdx = rotalar.findIndex((r, i) => !saved[getRouteStepKey(r, i)]);
-                  return `
-                    <div class="route-card-wrap ${rowStatusClass(e.Durum, over)}">
-                      <div class="route-progress-track">
-                        <div class="route-progress-fill" style="width:${pct}%;"></div>
-                      </div>
-                      <div class="route-steps-row">
-                        ${rotalar.map((r, i) => {
-                          const sKey = getRouteStepKey(r, i);
-                          const isDone = Boolean(saved[sKey]);
-                          const isNext = !isDone && i === nextIdx;
-                          const arrow = i < rotalar.length - 1 ? '<span class="route-arrow">→</span>' : '';
-                          return `<span class="route-step-chip ${isDone ? 'is-done' : (isNext ? 'is-next' : '')}">${isDone ? '✓ ' : (isNext ? '○ ' : '')}${escapeHtml(cleanStepName(r))}</span>${arrow}`;
-                        }).join('')}
-                      </div>
-                    </div>`;
-                })()}`}`;
+                </button>`}`;
               }).join('')}</div>` : ''}
             `;
           }).join('');
@@ -2218,7 +2461,7 @@
           <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
             <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
-              <span class="hero-kicker" id="imalat-durum-title">TÜM HATLAR DURUMU</span>
+              <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }))}</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
                   ${isAdmin() ? '🔓 Admin' : `👤 ${escapeHtml(getOperatorName() || 'Operatör')}`}
@@ -2226,31 +2469,7 @@
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Ayarlar">${moreSvg()}</button>
               </div>
             </div>
-            <div class="hero-main-row" style="margin-bottom:10px;">
-              <div class="hero-amount num" style="font-size: 32px;">
-                <span id="imalat-qty-total">${heroOf(durumCounts, activeDurum).qty.toLocaleString('tr-TR')}</span><span class="hero-amount-unit">adet</span>
-              </div>
-              <span class="section-cnt num" id="imalat-durum-total">${heroOf(durumCounts, activeDurum).count} iş</span>
-            </div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${activeDurum === 'TUMU' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="TUMU">
-                <span>Tümü</span><span class="seg-cnt num" id="imalat-cnt-tumu">${durumCounts.total}</span>
-              </button>
-              <button type="button" class="seg-btn ${activeDurum === 'BASLADI' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BASLADI">
-                <span>Başladı</span><span class="seg-cnt num" id="imalat-cnt-basladi">${durumCounts.basladi}</span>
-              </button>
-              <button type="button" class="seg-btn ${activeDurum === 'BEKLIYOR' ? 'active' : ''}" data-action="filter-imalat-durum" data-durum="BEKLIYOR">
-                <span>Bekliyor</span><span class="seg-cnt num" id="imalat-cnt-bekliyor">${durumCounts.bekliyor}</span>
-              </button>
-            </div>
-            <div class="smart-chip-bar">
-              ${smartChips.map(c => `
-                <button type="button" class="smart-chip ${c.danger ? 'is-danger' : ''} ${state.smartFilter === c.key ? 'active' : ''}" data-action="filter-smart" data-val="${escapeHtml(c.key)}">
-                  <span>${escapeHtml(c.label)}</span>
-                  <span class="smart-chip-cnt num">${c.cnt}</span>
-                </button>
-              `).join('')}
-            </div>
+            ${renderHeroSelectedBar()}
           </section>
 
           <div id="imalat-grouped-list">
@@ -2295,18 +2514,15 @@
             </div>
             ${list.length ? `<div class="tx-list-card">${list.map(e => {
               const over = isMontajOverdue(e);
+              const isSel = String(state.selectedEmirId) === String(e.ID);
               return `
-                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                  <div class="min-w-0">
+                <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)} ${isSel ? 'is-selected' : ''}" data-action="select-emir" data-id="${escapeHtml(e.ID)}" style="align-items:center;">
+                  <div class="min-w-0" style="flex:1;">
                     <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                     <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
                   </div>
                   <div class="tx-row-right">
-                    <div class="tx-qty-stack">
-                      <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                      <span class="${over ? 'badge badge-danger' : 'badge badge-montaj'}">${over ? '⚠️ Geciken' : 'Montajda'}</span>
-                    </div>
-                    <span class="tx-chevron" aria-hidden="true">›</span>
+                    <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                   </div>
                 </button>`;
             }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-title">Aktif iş yok</div>Bu montaj hattında aktif kayıt bulunmuyor.</div>`}
@@ -2335,6 +2551,7 @@
               ${buildDonut('Montajda', montajdaList.length, totalMontaj, '#6D28D9')}
               ${buildDonut('Bekliyor', bekleyenList.length, totalMontaj, '#D97706')}
             </div>
+            ${renderHeroSelectedBar()}
           </section>
 
           <div class="section-header"><span class="section-kicker">Aktif Montaj Hatları</span></div>
@@ -2357,20 +2574,19 @@
           </div>
 
           <div class="section-header"><span class="section-kicker">Montaj Bekleyen Emirler</span><span class="section-cnt num">${bekleyenList.length} iş</span></div>
-          ${bekleyenList.length ? `<div class="tx-list-card">${bekleyenList.map(e => `
-            <button type="button" class="tx-row ${rowStatusClass(e.Durum)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-              <div class="min-w-0">
+          ${bekleyenList.length ? `<div class="tx-list-card">${bekleyenList.map(e => {
+            const isSel = String(state.selectedEmirId) === String(e.ID);
+            return `
+            <button type="button" class="tx-row ${rowStatusClass(e.Durum)} ${isSel ? 'is-selected' : ''}" data-action="select-emir" data-id="${escapeHtml(e.ID)}" style="align-items:center;">
+              <div class="min-w-0" style="flex:1;">
                 <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
                 <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
               </div>
               <div class="tx-row-right">
-                <div class="tx-qty-stack">
-                  <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                  <span class="badge badge-montaj">Başlat</span>
-                </div>
-                <span class="tx-chevron" aria-hidden="true">›</span>
+                <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
               </div>
-            </button>`).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Montaj bekleyen iş yok</div></div>`}
+            </button>`;
+          }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-title">Montaj bekleyen iş yok</div></div>`}
         `;
       }
 
@@ -2420,18 +2636,19 @@
                 </div>
                 <div class="tx-list-card">${items.map((e, idx) => {
                   const over = isImalatOverdue(e);
+                  const isSel = String(state.selectedEmirId) === String(e.ID);
+                  const prioCls = idx === 0 ? 'is-top1' : (idx < 3 ? 'is-top3' : '');
                   return `
-                  <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)}" data-action="open-detail" data-id="${escapeHtml(e.ID)}">
-                    <div class="min-w-0">
-                      <div class="tx-merchant"><span style="color:var(--brand-blue);font-size:12px;margin-right:4px;">#${idx + 1}</span>${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
-                      <div class="tx-meta ${over ? 'is-overdue' : ''}">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}${e.Termin_Tarihi ? ` · ${over ? '⚠️ ' : ''}Termin: ${escapeHtml(formatDateTr(e.Termin_Tarihi))}` : ''}</div>
+                  <button type="button" class="tx-row ${rowStatusClass(e.Durum, over)} ${isSel ? 'is-selected' : ''}" data-action="select-emir" data-id="${escapeHtml(e.ID)}" style="align-items:center;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                      <span class="prio-badge ${prioCls} num">#${idx + 1}</span>
+                      <div class="min-w-0" style="flex:1;">
+                        <div class="tx-merchant">${escapeHtml(e.Urun_Kodu || e.Is_Emri_No)}</div>
+                        <div class="tx-meta">${escapeHtml(cleanUrunAdi(e.Urun_Adi, e.Urun_Kodu))}</div>
+                      </div>
                     </div>
                     <div class="tx-row-right">
-                      <div class="tx-qty-stack">
-                        <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
-                        <span class="${over ? 'badge badge-danger' : badgeClass(e.Durum)}">${over ? '⚠️ Geciken' : escapeHtml(e.Durum || 'Bekliyor')}</span>
-                      </div>
-                      <span class="tx-chevron" aria-hidden="true">›</span>
+                      <div class="tx-qty-val num">${getDisplayQty(e).toLocaleString('tr-TR')}<span class="tx-qty-unit">ad</span></div>
                     </div>
                   </button>`;
                 }).join('')}</div>
@@ -2463,6 +2680,7 @@
               <button type="button" class="week-pill ${f === 'BITTI' ? 'active' : ''}" data-action="filter-emir" data-f="BITTI"><span class="wp-title">Bitti</span><span class="wp-dates">Geçmiş</span></button>
               <button type="button" class="week-pill ${f === 'TUMU' ? 'active' : ''}" data-action="filter-emir" data-f="TUMU"><span class="wp-title">Tümü</span><span class="wp-dates">Hepsi</span></button>
             </div>
+            ${renderHeroSelectedBar()}
           </section>
           ${listHtml}
         `;
@@ -3103,6 +3321,13 @@
           state.selectedMontajHat = null; render();
         } else if (act === 'filter-emir') {
           state.emirFilter = el.dataset.f; render();
+        } else if (act === 'select-emir') {
+          const clickedId = String(el.dataset.id);
+          state.selectedEmirId = String(state.selectedEmirId) === clickedId ? null : clickedId;
+          render();
+        } else if (act === 'clear-select-emir') {
+          state.selectedEmirId = null;
+          render();
         } else if (act === 'open-detail') {
           openDetailModal(el.dataset.id);
         } else if (act === 'start-hat-sort') {
