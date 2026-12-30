@@ -248,6 +248,55 @@
       box-shadow: var(--hero-shadow);
       margin-bottom: 11px;
     }
+    .hero-card.hero-card-exec {
+      background: #072146;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 26px rgba(7, 33, 70, 0.24);
+      padding: 14px 16px 16px;
+    }
+    .hero-card.hero-card-exec .hero-card-header-row {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      min-height: 34px;
+    }
+    .hero-card.hero-card-exec .hero-kicker {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .hero-card.hero-card-exec .hero-admin-link {
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 999px;
+      padding: 6px 12px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+    }
+    .hero-card.hero-card-exec .hero-more-btn {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+    }
+    .hero-card.hero-card-exec .hero-exec-card {
+      margin-top: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      height: 192px;
+    }
+    .hero-card.hero-card-exec .hero-exec-close {
+      top: 0;
+      right: 0;
+    }
     body.dark-theme .hero-card { border-color: var(--hero-border); box-shadow: none; }
     .hero-sync-bar {
       position: absolute;
@@ -2548,9 +2597,9 @@
         }
 
         return `
-          <section class="hero-card" id="imalat-durum-hero" style="padding:12px 14px;">
+          <section class="hero-card hero-card-exec" id="imalat-durum-hero">
             <div class="hero-sync-bar ${state.isSyncing ? 'is-syncing' : ''}"></div>
-            <div class="hero-card-header-row" style="margin-bottom:6px;min-height:28px;">
+            <div class="hero-card-header-row">
               <span class="hero-kicker" id="imalat-durum-title">${escapeHtml(new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }))}</span>
               <div class="hero-top-actions">
                 <button type="button" class="hero-admin-link" data-action="switch-user" title="Kullanıcı Değiştir">
