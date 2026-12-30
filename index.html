@@ -1511,8 +1511,7 @@
     button, select, input:not([type="checkbox"]), label.checklist-item { min-height: 44px; }
     .hero-more-btn, .theme-toggle-btn { min-width: 44px; justify-content: center; }
     [data-theme="light"] body:not(.dark-theme) :is(.tx-list-card, .receipt-form-card) { border-color: transparent; }
-    #queue-badge { position: fixed; left: 50%; transform: translateX(-50%); top: env(safe-area-inset-top, 0px); z-index: 9999; min-height: 32px; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--warn-border); background: var(--bg-card); color: var(--warn); font-family: inherit; font-size: 12px; font-weight: 700; }
-    #queue-badge[hidden] { display: none; }
+    #queue-badge { display: none !important; }
   </style>
 </head>
 <body>
