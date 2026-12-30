@@ -3113,11 +3113,12 @@
             queueSteps(e.ID, savedAdimlar);
           };
         });
-
-        document.getElementById('det-btn-wa').onclick = () => shareToWhatsApp(e);
-        if (document.getElementById('det-btn-print')) {
-          document.getElementById('det-btn-print').onclick = () => printWorkOrder(e.ID);
-        }
+      function queueSteps(id, steps) {
+        enqueue({ action: 'updateAdimlar', ID: id, Adimlar: steps });
+        setStepStatus('Kaydediliyor…');
+        clearTimeout(stepTimer);
+        stepTimer = setTimeout(() => { flushQueue(); }, 350);
+      }
         if (document.getElementById('det-btn-baslat')) {
           document.getElementById('det-btn-baslat').onclick = async (ev) => {
             const res = await postAction({ action: 'baslat', ID: e.ID }, ev.target);
