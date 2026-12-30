@@ -2139,7 +2139,8 @@
             let json;
             try {
               const res = await fetch(state.apiUrl, {
-                method: 'POST', keepalive: true,
+                method: 'POST',
+                redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(withAuth(item.payload))
               });
