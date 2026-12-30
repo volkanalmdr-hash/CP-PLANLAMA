@@ -2159,7 +2159,11 @@
             if (!json || json.ok !== true) showToast((json && json.error) || 'Bir işlem sunucu tarafından reddedildi');
             else setStepStatus('✓ Kaydedildi');
           }
-          if (sent) await fetchData(true);
+          if (sent) {
+            applyPending();
+            saveCache();
+            render();
+          }
         })().finally(() => { flushing = null; });
         return flushing;
       }
