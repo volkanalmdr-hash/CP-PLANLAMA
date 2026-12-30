@@ -2991,7 +2991,10 @@
               <div class="receipt-form-card">
                 <div class="slide-page-row-between" style="margin-bottom:8px;">
                   <span class="form-label" style="margin:0;">Üretim Rotası</span>
-                  <span id="det-route-count" class="section-cnt num">${doneCount} / ${rotalar.length} tamamlandı</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="det-step-status" role="status" style="font-size:11px;font-weight:700;color:var(--brand-blue-text);"></span>
+                    <span id="det-route-count" class="section-cnt num">${doneCount} / ${rotalar.length} tamamlandı</span>
+                  </div>
                 </div>
                 <div id="det-route-steps">
                   ${rotalar.map((r, i) => {
@@ -3117,12 +3120,6 @@
             queueSteps(e.ID, savedAdimlar);
           };
         });
-      function queueSteps(id, steps) {
-        enqueue({ action: 'updateAdimlar', ID: id, Adimlar: steps });
-        setStepStatus('Kaydediliyor…');
-        clearTimeout(stepTimer);
-        stepTimer = setTimeout(() => { flushQueue(); }, 350);
-      }
         if (document.getElementById('det-btn-baslat')) {
           document.getElementById('det-btn-baslat').onclick = async (ev) => {
             const res = await postAction({ action: 'baslat', ID: e.ID }, ev.target);
