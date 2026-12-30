@@ -1621,7 +1621,8 @@
         sortDraftIds: [],
         smartFilter: 'all',
         openHats: {},
-        selectedEmirId: null
+        selectedEmirId: null,
+        selectedSummaryHat: null
       };
 
       try {
@@ -2296,7 +2297,12 @@
 
       function renderHeroSelectedBar() {
         if (!state.selectedEmirId) {
-          const allOpen = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+          const allOpenBase = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
+          const activeHat = state.selectedSummaryHat;
+          const allOpen = activeHat
+            ? allOpenBase.filter(e => (String(e.Hat || 'Diğer').trim() || 'Diğer') === activeHat)
+            : allOpenBase;
+          const summaryTitle = activeHat ? `${activeHat.toLocaleUpperCase('tr-TR')} ÖZETİ` : 'Genel İmalat Özeti';
           const activeCnt = allOpen.filter(e => String(e.Durum || '').trim() === 'Başladı').length;
           const waitCnt = allOpen.length - activeCnt;
           const overCnt = allOpen.filter(isImalatOverdue).length;
@@ -2305,7 +2311,7 @@
             <div class="hero-exec-card" style="padding:16px;">
               <div class="hero-exec-idle-head">
                 <div>
-                  <div class="hero-exec-idle-kicker">Genel İmalat Özeti</div>
+                  <div class="hero-exec-idle-kicker">${escapeHtml(summaryTitle)}</div>
                   <div class="hero-exec-idle-big num">${totalQty.toLocaleString('tr-TR')} <span class="hero-exec-idle-unit">adet</span></div>
                 </div>
                 <div class="hero-exec-idle-badge">
@@ -3399,10 +3405,18 @@
           const hat = el.dataset.hat;
           const willOpen = !state.openHats[hat];
           state.openHats[hat] = willOpen;
-          if (!willOpen && state.selectedEmirId) {
-            const selEmir = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
-            if (selEmir && (String(selEmir.Hat || 'Diğer').trim() || 'Diğer') === hat) {
-              state.selectedEmirId = null;
+          if (willOpen) {
+            state.selectedSummaryHat = hat;
+          } else {
+            if (state.selectedSummaryHat === hat) {
+              const otherOpen = Object.keys(state.openHats).find(h => state.openHats[h]);
+              state.selectedSummaryHat = otherOpen || null;
+            }
+            if (state.selectedEmirId) {
+              const selEmir = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
+              if (selEmir && (String(selEmir.Hat || 'Diğer').trim() || 'Diğer') === hat) {
+                state.selectedEmirId = null;
+              }
             }
           }
           render();
