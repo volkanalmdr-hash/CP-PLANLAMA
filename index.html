@@ -2145,18 +2145,6 @@
         }
       });
       setInterval(() => flushQueue(), 30000);
-      setInterval(() => {
-        if (
-          document.visibilityState === 'visible' &&
-          state.apiUrl &&
-          isLoggedIn() &&
-          !state.isSyncing &&
-          !document.querySelector('.slide-page.is-open') &&
-          document.getElementById('login-screen').classList.contains('hidden')
-        ) {
-          fetchData(true);
-        }
-      }, 20000);
       setTimeout(() => { saveQueue(); flushQueue(); }, 0);
 
       function armConfirm(btn, message) {
@@ -2352,7 +2340,18 @@
         const doneSteps = rotalar.filter((r, i) => Boolean(saved[getRouteStepKey(r, i)])).length;
         const pct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : (String(e.Durum || '').trim() === 'Bitti' ? 100 : 0);
         const nextIdx = rotalar.findIndex((r, i) => !saved[getRouteStepKey(r, i)]);
-        const activeStation = nextIdx !== -1 ? cleanStepName(rotalar[nextIdx]) : (totalSteps > 0 ? 'Tamamlandı' : (e.Mevcut_Istasyon || '-'));
+        const durumRaw = String(e.Durum || '').trim();
+        const isStarted = durumRaw === 'Başladı' || durumRaw === 'Montajda';
+        let activeStation = '-';
+        if (durumRaw === 'Bitti' || (totalSteps > 0 && doneSteps === totalSteps)) {
+          activeStation = 'Tamamlandı';
+        } else if (doneSteps === 0 && !isStarted) {
+          activeStation = 'Beklemede';
+        } else if (e.Mevcut_Istasyon) {
+          activeStation = cleanStepName(e.Mevcut_Istasyon);
+        } else if (nextIdx !== -1) {
+          activeStation = cleanStepName(rotalar[nextIdx]);
+        }
 
         const r = 15;
         const circ = 2 * Math.PI * r;
