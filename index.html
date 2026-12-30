@@ -3404,14 +3404,17 @@
           if (e.target.closest('.sort-mode-btn')) return;
           const hat = el.dataset.hat;
           const willOpen = !state.openHats[hat];
-          state.openHats[hat] = willOpen;
+          state.openHats = willOpen ? { [hat]: true } : {};
           if (willOpen) {
             state.selectedSummaryHat = hat;
-          } else {
-            if (state.selectedSummaryHat === hat) {
-              const otherOpen = Object.keys(state.openHats).find(h => state.openHats[h]);
-              state.selectedSummaryHat = otherOpen || null;
+            if (state.selectedEmirId) {
+              const selEmir = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
+              if (selEmir && (String(selEmir.Hat || 'Diğer').trim() || 'Diğer') !== hat) {
+                state.selectedEmirId = null;
+              }
             }
+          } else {
+            state.selectedSummaryHat = null;
             if (state.selectedEmirId) {
               const selEmir = state.emirler.find(x => String(x.ID) === String(state.selectedEmirId));
               if (selEmir && (String(selEmir.Hat || 'Diğer').trim() || 'Diğer') === hat) {
