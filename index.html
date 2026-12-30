@@ -2401,10 +2401,10 @@
           activeStation = 'Tamamlandı';
         } else if (doneSteps === 0 && !isStarted) {
           activeStation = 'Beklemede';
-        } else if (e.Mevcut_Istasyon) {
-          activeStation = cleanStepName(e.Mevcut_Istasyon);
         } else if (nextIdx !== -1) {
           activeStation = cleanStepName(rotalar[nextIdx]);
+        } else if (e.Mevcut_Istasyon) {
+          activeStation = cleanStepName(e.Mevcut_Istasyon);
         }
 
         const r = 15;
