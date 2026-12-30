@@ -1,11 +1,12 @@
 /**
  * Çetinkaya Pano Saha Takip - Service Worker
  * Strateji:
- *  - Google Apps Script API istekleri (google.com / googleusercontent.com): Doğrudan ağ (cache yok)
+ *  - Google Apps Script API istekleri (google.com / googleusercontent.com) ve GET dışı istekler:
+ *    Service Worker hiç müdahale etmez (doğrudan tarayıcı ağına gider, CORS/302 çakışması yaşanmaz).
  *  - Uygulama arayüz dosyaları: Network-First (önce ağ, çevrimdışıysa önbellek)
  */
 
-const CACHE_NAME = 'cp-saha-v1';
+const CACHE_NAME = 'cp-saha-v2';
 
 const CORE_ASSETS = [
   './',
@@ -43,13 +44,12 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = req.url || '';
 
-  // Google Apps Script API isteklerini ve GET dışındaki istekleri önbelleğe almadan doğrudan ağa gönder
+  // Google Apps Script API isteklerine ve GET dışındaki isteklerine hiç müdahale etme
   if (
     req.method !== 'GET' ||
     url.includes('google.com') ||
     url.includes('googleusercontent.com')
   ) {
-    event.respondWith(fetch(req));
     return;
   }
 
