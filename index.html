@@ -1714,8 +1714,8 @@
         if (!active || !active.Kullanici_Adi) return false;
         const fresh = state.kullanicilar.find(k => toTrLower(k.Kullanici_Adi) === toTrLower(active.Kullanici_Adi));
         const raw = fresh ? fresh.Yetkiler : (active.Yetkiler || '');
-        if (!raw) return true;
-        const perms = String(raw).split(',').map(s => s.trim()).filter(Boolean);
+        const perms = String(raw || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (!perms.length) return false;
         if (key === 'emirler' && (perms.includes('tum_emirler') || perms.includes('kapanmis_emirler'))) return true;
         return perms.includes(key);
       }
@@ -2014,29 +2014,41 @@
         state.isSyncing = true;
         document.querySelectorAll('.hero-sync-bar').forEach(b => b.classList.add('is-syncing'));
         try {
-          const res = await fetch(state.apiUrl);
+          const res = isLoggedIn()
+            ? await fetch(state.apiUrl, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(withAuth({ action: 'getData' }))
+              })
+            : await fetch(state.apiUrl);
           const json = await res.json();
           if (res.ok && json && json.ok) {
-            const incoming = Array.isArray(json.Uretim_Is_Emirleri) ? json.Uretim_Is_Emirleri : [];
-            const prevIds = new Set(state.emirler.map(e => String(e.ID)));
-            const hasLoadedBefore = state.emirler.length > 0;
-            const addedCount = hasLoadedBefore ? incoming.filter(e => !prevIds.has(String(e.ID))).length : 0;
+            if (Array.isArray(json.Uretim_Is_Emirleri)) {
+              const incoming = json.Uretim_Is_Emirleri;
+              const prevIds = new Set(state.emirler.map(e => String(e.ID)));
+              const hasLoadedBefore = state.emirler.length > 0;
+              const addedCount = hasLoadedBefore ? incoming.filter(e => !prevIds.has(String(e.ID))).length : 0;
 
-            state.emirler = incoming;
-            state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
-            state.kullanicilar = Array.isArray(json.kullanicilar) ? json.kullanicilar : [];
+              state.emirler = incoming;
+              state.katalog = Array.isArray(json.Urun_Katalogu) ? json.Urun_Katalogu : [];
+              if (addedCount > 0 && silent) {
+                showToast(`🔔 ${addedCount} yeni iş emri eklendi`);
+                if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+              }
+            }
+            if (Array.isArray(json.kullanicilar)) {
+              state.kullanicilar = json.kullanicilar;
+            }
             applyPending();
             saveCache();
             if (!document.getElementById('login-screen').classList.contains('hidden')) {
               populateLoginUsers();
             }
             render();
-            if (addedCount > 0 && silent) {
-              showToast(`🔔 ${addedCount} yeni iş emri eklendi`);
-              if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (_) {}
-            } else if (!silent) {
-              showToast('✓ Veriler güncellendi');
-            }
+            if (!silent) showToast('✓ Veriler güncellendi');
+          } else if (json && json.code === 'AUTH_ERROR' && isLoggedIn()) {
+            endSession(json.error || 'Oturum süresi doldu');
           }
         } catch (_) {
           if (!silent) showToast('Bağlantı hatası, önbellek gösteriliyor');
@@ -2048,7 +2060,7 @@
 
       async function postAction(payload, btn) {
         if (!state.apiUrl) { showToast('Önce sunucu bağlantı adresini ayarlayın'); return null; }
-        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
+        if (['addEmir', 'bulkCreateEmir', 'editEmir', 'bulkReorder', 'sil', 'deleteEmir', 'saveKullanici', 'deleteKullanici'].includes(payload.action)) {
           payload.adminPin = getAdminPin();
         }
         if (QUEUEABLE.includes(payload.action)) return sendQueued(payload, btn);
@@ -2057,6 +2069,7 @@
         try {
           const res = await fetch(state.apiUrl, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(['adminLogin', 'userLogin'].includes(payload.action) ? payload : withAuth(payload))
           });
@@ -2105,7 +2118,12 @@
         queue.forEach(({ payload: p }) => {
           const row = state.emirler.find(x => String(x.ID) === String(p.ID));
           if (!row) return;
-          if (p.action === 'updateAdimlar') { row.Adimlar = JSON.stringify(p.Adimlar); return; }
+          if (p.action === 'updateAdimlar') {
+            let ex = {};
+            try { ex = row.Adimlar ? JSON.parse(row.Adimlar) : {}; } catch (_) {}
+            row.Adimlar = JSON.stringify(Object.assign({}, ex, p.StepDelta || p.Adimlar || {}));
+            return;
+          }
           row.Durum = p.action === 'baslat' ? 'Başladı' : p.Durum;
           ['Uretilen_Miktar', 'Notlar', 'Montaj_Hatti', 'Montaj_Operator'].forEach(k => { if (p[k] !== undefined) row[k] = p[k]; });
         });
@@ -2123,7 +2141,12 @@
       function enqueue(payload) {
         const same = payload.action === 'updateAdimlar' && queue.find(q => !q.sending && q.payload.action === 'updateAdimlar' && q.payload.ID === payload.ID);
         const item = same || { qid: `${Date.now()}-${Math.random()}` };
-        item.payload = JSON.parse(JSON.stringify({ ...payload, Islem_Yapan: getOperatorName() }));
+        if (same && payload.StepDelta) {
+          item.payload.StepDelta = Object.assign({}, item.payload.StepDelta || {}, payload.StepDelta);
+          item.payload.Islem_Yapan = getOperatorName();
+        } else {
+          item.payload = JSON.parse(JSON.stringify({ ...payload, Islem_Yapan: getOperatorName() }));
+        }
         if (!same) queue.push(item);
         saveQueue(); applyPending(); saveCache();
         return item.qid;
@@ -2168,8 +2191,8 @@
         })().finally(() => { flushing = null; });
         return flushing;
       }
-      function queueSteps(id, steps) {
-        enqueue({ action: 'updateAdimlar', ID: id, Adimlar: steps });
+      function queueSteps(id, delta) {
+        enqueue({ action: 'updateAdimlar', ID: id, StepDelta: delta });
         setStepStatus('Kaydediliyor…');
         clearTimeout(stepTimer);
         stepTimer = setTimeout(flushQueue, 500);
@@ -2255,6 +2278,15 @@
         const hat = escapeHtml(item.Hat || '-');
         const termin = item.Termin_Tarihi ? escapeHtml(formatDateTr(item.Termin_Tarihi)) : '';
 
+        const routeRows = getOrderRoutes(item).map((rName, idx) => {
+          const title = escapeHtml(cleanStepName(rName).toLocaleUpperCase('tr-TR') || rName);
+          const op = escapeHtml(item['Rota_' + (idx + 1) + '_Operator'] || '');
+          return `
+            <tr><td colspan="3" class="sec">${idx + 1}. ${title}</td></tr>
+            <tr class="info-row"><td>İSİM: ${op}</td><td colspan="2">TARİH:</td></tr>
+            <tr><td class="chk-cell"><div class="chk-title">${title} İŞLEMİ TAMAMLANDI</div><div class="chk-list">* Teknik resim ve dosya referans alındı\n* Ölçüsel ve görsel kontrol yapıldı</div></td><td colspan="2" class="sign">İMZA:</td></tr>`;
+        }).join('');
+
         const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${kod}</title>
         <style>
           @page { size: A4 portrait; margin: 10mm; }
@@ -2271,7 +2303,7 @@
           .qty { font-size: 36px; font-weight: 800; text-align: center; }
           .sec { font-size: 19px; font-weight: 800; text-align: center; letter-spacing: 0.05em; height: 46px; background: #f3f4f6; }
           .info-row td { font-size: 15px; font-weight: 700; height: 44px; vertical-align: middle; }
-          .chk-cell { vertical-align: middle; height: 156px; padding: 14px 16px; }
+          .chk-cell { vertical-align: middle; height: 140px; padding: 14px 16px; }
           .chk-title { font-size: 15px; font-weight: 800; text-align: center; margin-bottom: 10px; line-height: 1.3; }
           .chk-list { font-size: 13.5px; line-height: 1.6; white-space: pre-line; text-align: left; padding-left: 6px; }
           .sign { font-size: 15px; font-weight: 700; vertical-align: top; padding: 14px 16px; }
@@ -2287,15 +2319,7 @@
             <tr><th>ÜRÜN KODU</th><th>ÜRETİLECEK MİKTAR</th><th>ÜRETİLEN</th></tr>
             <tr><td class="kod">${kod}</td><td rowspan="2" class="qty">${plan}</td><td rowspan="2" class="qty">${uretilen > 0 ? uretilen : ''}</td></tr>
             <tr><td class="ad">${ad}</td></tr>
-            <tr><td colspan="3" class="sec">PRES HATTI</td></tr>
-            <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR BASILDI + KESİLDİ</div><div class="chk-list">* Sistem üzerindeki dosyalar referans alındı.\n* Ölçüsel kontrolleri yapıldı</div></td><td colspan="2" class="sign">İMZA:</td></tr>
-            <tr><td colspan="3" class="sec">EKO SERİ HAT</td></tr>
-            <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR KAYNAK VE MONTAJA TESLİM EDİLDİ</div><div class="chk-list">* Sistem üzerindeki büküm resimleri referans alındı.\n* Ölçüsel kontrolleri yapıldı\n* Teknik resimlere göre büküldü</div></td><td colspan="2" class="sign">İMZA:</td></tr>
-            <tr><td colspan="3" class="sec">BOYA</td></tr>
-            <tr class="info-row"><td>İSİM:</td><td colspan="2">TARİH:</td></tr>
-            <tr><td class="chk-cell"><div class="chk-title">TÜM PARÇALAR BOYANDI</div><div class="chk-list">* Boyaya uygun olmayan ürünler ayrıldı\n* Gözle kontrol gerçekleştirildi</div></td><td colspan="2" class="sign">İMZA:</td></tr>
+            ${routeRows}
           </table>
         </div>
         <script>window.onload = () => { setTimeout(() => window.print(), 250); };<\/script>
@@ -2341,12 +2365,6 @@
       });
 
       function moreSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>`; }
-
-      function heroOf(counts, activeDurum) {
-        if (activeDurum === 'BASLADI') return { count: counts.basladi, qty: counts.basladiQty };
-        if (activeDurum === 'BEKLIYOR') return { count: counts.bekliyor, qty: counts.bekliyorQty };
-        return { count: counts.total, qty: counts.totalQty };
-      }
 
       function renderHeroSelectedBar() {
         if (!state.selectedEmirId) {
@@ -2489,19 +2507,10 @@
         const activeDurum = ['TUMU', 'BASLADI', 'BEKLIYOR'].includes(state.selectedImalatDurum) ? state.selectedImalatDurum : 'TUMU';
 
         const allOpenRaw = state.emirler.filter(e => isImalatOpenDurum(e.Durum));
-        const smartChips = buildSmartChips(allOpenRaw);
         const allOpen = allOpenRaw.filter(matchesSmartFilter);
         const basladiList = allOpen.filter(e => String(e.Durum || '').trim() === 'Başladı');
         const bekliyorList = allOpen.filter(e => String(e.Durum || '').trim() !== 'Başladı');
         const sumQty = (arr) => arr.reduce((acc, e) => acc + Number(e.Uretilecek_Miktar || 0), 0);
-        const durumCounts = {
-          total: allOpen.length,
-          basladi: basladiList.length,
-          bekliyor: bekliyorList.length,
-          totalQty: sumQty(allOpen),
-          basladiQty: sumQty(basladiList),
-          bekliyorQty: sumQty(bekliyorList)
-        };
 
         let list = allOpen;
         if (activeDurum === 'BASLADI') list = basladiList;
@@ -3024,6 +3033,9 @@
 
         openModal('detail-modal');
 
+        document.getElementById('det-btn-print').onclick = () => printWorkOrder(e.ID);
+        document.getElementById('det-btn-wa').onclick = () => shareToWhatsApp(e);
+
         const editToggle = document.getElementById('det-btn-edit-toggle');
         const editCancel = document.getElementById('det-btn-edit-cancel');
         const editSave = document.getElementById('det-btn-edit-save');
@@ -3105,7 +3117,7 @@
             const doneCnt = rotalar.filter((r, i) => Boolean(savedAdimlar[getRouteStepKey(r, i)])).length;
             const cntEl = document.getElementById('det-route-count');
             if (cntEl) cntEl.textContent = `${doneCnt} / ${rotalar.length} tamamlandı`;
-            queueSteps(e.ID, savedAdimlar);
+            queueSteps(e.ID, { [cb.dataset.step]: cb.checked });
             render();
           };
         });
@@ -3118,7 +3130,7 @@
             e.Adimlar = JSON.stringify(savedAdimlar);
             saveCache();
             document.getElementById('det-step-count').textContent = `${MONTAJ_ADIMLARI.filter(m => savedAdimlar[m.key]).length} / ${MONTAJ_ADIMLARI.length} adım tamamlandı`;
-            queueSteps(e.ID, savedAdimlar);
+            queueSteps(e.ID, { [cb.dataset.step]: cb.checked });
           };
         });
         if (document.getElementById('det-btn-baslat')) {
@@ -3388,7 +3400,7 @@
             inpPin.placeholder = 'Değiştirmek için yeni PIN';
             delBtn.classList.remove('hidden');
             const raw = String(u.Yetkiler || '').trim();
-            const allowed = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : MODULLER.map(m => m.key);
+            const allowed = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : [];
             cbs.forEach(cb => { cb.checked = allowed.includes(cb.value); });
             syncCheckStyles();
           };
@@ -3513,24 +3525,28 @@
           }
         } else if (act === 'save-hat-sort') {
           const ids = state.sortDraftIds.slice();
+          const updateTermin = confirm('Termin tarihleri de yeni sıraya göre (5 iş günü arayla) yeniden hesaplansın mı?\n\nTamam: Sıra + Termin güncelle\nİptal: Sadece sırayı değiştir');
           state.sortingHat = null;
           state.sortDraftIds = [];
           const today = new Date();
           const updates = ids.map((id, i) => {
             const newSira = i + 1;
-            const newTermin = addBusinessDays(today, (i + 1) * 5);
+            const item = { ID: id, Sira_No: newSira };
             const row = state.emirler.find(x => String(x.ID) === String(id));
-            if (row) {
-              row.Sira_No = newSira;
-              row.Termin_Tarihi = newTermin;
+            if (row) row.Sira_No = newSira;
+            if (updateTermin) {
+              const newTermin = addBusinessDays(today, (i + 1) * 5);
+              item.Termin_Tarihi = newTermin;
+              if (row) row.Termin_Tarihi = newTermin;
             }
-            return { ID: id, Sira_No: newSira, Termin_Tarihi: newTermin };
+            return item;
           });
           saveCache();
           render();
           el.disabled = true;
-          Promise.all(updates.map(u => postAction({ action: 'editEmir', ID: u.ID, Sira_No: u.Sira_No, Termin_Tarihi: u.Termin_Tarihi })))
-            .then(() => showToast('✓ Sıralama ve termin tarihleri (5 iş günü) güncellendi'));
+          postAction({ action: 'bulkReorder', items: updates }, el).then((res) => {
+            if (res) showToast(updateTermin ? '✓ Sıralama ve termin tarihleri güncellendi' : '✓ Yalnızca sıralama güncellendi');
+          });
         } else if (act === 'open-new-emir') {
           openNewEmirModal();
         } else if (act === 'open-menu') {
